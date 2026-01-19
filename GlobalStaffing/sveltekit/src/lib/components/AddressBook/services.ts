@@ -4,7 +4,7 @@ import { UpdateStore, storeUpdate } from '$lib/services/utilities/stores';
 import { ModalCreate } from '../modals/modalHandler';
 import { eDestinationTypes } from '$lib/services/misc/types';
 import { eStatus } from '$lib/services/misc/types';
-import { SpritzAppObject } from '$lib/components/Payments3/spritz';
+import { SpritzAppObject } from '$lib/components/Payments3/spritz-types';
 
 const updateStore = new UpdateStore();
 const modal = new ModalCreate();

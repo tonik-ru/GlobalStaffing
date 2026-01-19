@@ -5,7 +5,7 @@
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { Invoices, InvoicesInterface } from './services';
-	import { InvoicePaySupport } from '$lib/components/Payments/services';
+	// import { InvoicePaySupport } from '$lib/components/Payments3/services';
 	import { onMount } from 'svelte';
 	import { accountInformation, route } from '$lib/services/utilities/stores';
 	import { permissions } from '$lib/services/utilities/permissions';
@@ -35,7 +35,7 @@
 	};
 
 	const handleInitPayInvoice = async () => {
-		$InvoicePaySupport.isInvoice = true;
+		// $InvoicePaySupport.isInvoice = true;
 		// await gotoAdvanced('', { w: 'pay' }, { replaceParams: false, replaceState: false });
 		await gotoAdvanced('/payments', { type: 'invoice', id: `${$InvoicesInterface.objects.loadedInvoice?.invoices?.[0]?.publicURL}` }, { replaceParams: true, replaceState: false });
 	};

@@ -23,9 +23,8 @@ import {
 	NewProfileObject,
 	NewRecipientObject
 } from '$lib/components/AddressBook/services';
+import { SpritzAppObject, eSpritzUI } from './spritz-types';
 import {
-	SpritzAppObject,
-	eSpritzUI,
 	getSpritzApps,
 	refreshSpritzUser,
 	createSpritzUser,
@@ -678,7 +677,7 @@ export class Payments extends PaymentsBase {
 
 		if (state.transaction._profile) {
 			this.recipientDestinationSafeCheck({
-				toAddress: state.transaction._profile.toAddress,
+				toAddress: state.transaction._profile.toAddress ?? '',
 				toCoinCode: state.transaction._profile.toCoinCode,
 				preferredNetwork: state.transaction._profile.preferredNetwork
 			});
@@ -793,7 +792,7 @@ export class Payments extends PaymentsBase {
 		state.transaction.toCoin.coinCode = selectedProfile.toCoinCode;
 		state.transaction.toCoin.network = selectedProfile.preferredNetwork;
 
-		profileToAddress = selectedProfile.toAddress;
+		profileToAddress = selectedProfile.toAddress ?? '';
 		if ((selectedProfile.type === eDestinationTypes.Wallet || selectedProfile.type === eDestinationTypes.Withdraw) && !profileToAddress && state.ui.settings.paymentWizard.ignoreRecipient) {
 			// INSERT DYNAMIC WALLET ADDRESS CASE
 			const newProfile = get(NewProfile);
@@ -1440,40 +1439,41 @@ export class Payments extends PaymentsBase {
 		const profile = await profileGet(profileID);
 		let res: iProfileViewFull | undefined = undefined;
 		if (Array.isArray(profile) && profile.length) {
-			await this.recipientDestinationEditInit(profile[0]);
-			$payments.transaction.toProfileID = profile[0].id;
-			$payments.transaction._profile = profile[0];
-			$NewProfile = { ...$NewProfile, ...profile[0] };
-			console.log('profile[0]', profile[0]);
+			const profileData = profile[0];
+			const isDynamicWallet = !profileData.toAddress || profileData.destinationWalletOriginID > 0;
+			$payments.transaction.toProfileID = profileData.id;
+			$payments.transaction._profile = profileData;
+			$NewProfile = { ...$NewProfile, ...profileData, toAddress: profileData.toAddress ?? '', _dynamicWallet: isDynamicWallet };
+			console.log('profile[0]', profileData, 'isDynamicWallet', isDynamicWallet);
 			$payments.ui.settings.destinations.modalOpen = true;
 			$payments.ui.settings.destinations.mode = eDestinationsWizard.Edit;
-			$payments.ui.settings.destinations.type = profile[0].type;
+			$payments.ui.settings.destinations.type = profileData.type;
 			if (
-				profile[0].type === eDestinationTypes._SpritzUniversal ||
-				profile[0].type === eDestinationTypes.SpritzBank ||
-				profile[0].type === eDestinationTypes.SpritzCard ||
-				profile[0].type === eDestinationTypes.SpritzBill
+				profileData.type === eDestinationTypes._SpritzUniversal ||
+				profileData.type === eDestinationTypes.SpritzBank ||
+				profileData.type === eDestinationTypes.SpritzCard ||
+				profileData.type === eDestinationTypes.SpritzBill
 			) {
 				$payments.spritz.spritzApps = await getSpritzApps();
-				$payments.spritz.id = profile[0].withdrawAppID;
-				if (profile[0].type === eDestinationTypes.SpritzBill) {
+				$payments.spritz.id = profileData.withdrawAppID;
+				if (profileData.type === eDestinationTypes.SpritzBill) {
 					const billAccounts = await getSpritzBillAccounts($payments.spritz.id);
-					const matchBillAccount = billAccounts.find((i) => i.Id === profile[0].toAddress) ?? undefined;
+					const matchBillAccount = billAccounts.find((i) => i.Id === profileData.toAddress) ?? undefined;
 					if (matchBillAccount) {
 						$payments.spritz.spritzConstructor.billTypeID = Number(matchBillAccount.BillType);
 						$payments.spritz.spritzConstructor.institutionName = matchBillAccount.Institution;
-						$payments.spritz.spritzConstructor.destinationName = profile[0].name;
+						$payments.spritz.spritzConstructor.destinationName = profileData.name;
 					}
-				} else if (profile[0].type === eDestinationTypes.SpritzBank) {
-					$payments.spritz.spritzConstructor.bankInformation.accountNumber = profile[0]?.bankSettings?.AccountNumber ?? '****';
-					$payments.spritz.spritzConstructor.bankInformation.routingNumber = profile[0]?.bankSettings?.RoutingNumber ?? '****';
-					$payments.spritz.spritzConstructor.bankInformation.holder = profile[0].name;
+				} else if (profileData.type === eDestinationTypes.SpritzBank) {
+					$payments.spritz.spritzConstructor.bankInformation.accountNumber = profileData?.bankSettings?.AccountNumber ?? '****';
+					$payments.spritz.spritzConstructor.bankInformation.routingNumber = profileData?.bankSettings?.RoutingNumber ?? '****';
+					$payments.spritz.spritzConstructor.bankInformation.holder = profileData.name;
 				}
 			}
 			await storeUpdate(NewProfile, $NewProfile, { replace: true });
 
 			await this.updateState($payments);
-			res = profile[0];
+			res = profileData;
 		}
 		return res;
 	};
@@ -1537,11 +1537,10 @@ export class Payments extends PaymentsBase {
 	recipientDestinationsValidate = async (config: { profile: NewProfileObject; recipient: tPaymentMethodsRecipient }) => {
 		let { profile, recipient } = config;
 		const $payments = this.getState();
-
+debugger
 		if ($payments.ui.settings.destinations.type === eDestinationTypes.Wallet || $payments.ui.settings.destinations.type === eDestinationTypes.Withdraw) {
-			// not really withdrawal but CLASSIFICATION of withdrawal
 			if (profile._dynamicWallet) {
-				if (profile.toAddress === '' && profile.toCoinCode && profile.preferredNetwork && profile.name) {
+				if (profile.toCoinCode && profile.preferredNetwork && profile.name) {
 					return true;
 				}
 			} else {

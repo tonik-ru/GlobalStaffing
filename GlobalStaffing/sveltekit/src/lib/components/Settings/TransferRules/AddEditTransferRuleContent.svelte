@@ -8,8 +8,8 @@
 	import { onMount } from 'svelte';
 	import RecipientsTab from '$lib/components/AddressBook/RecipientsTab.svelte';
 	import { AddressBook, ProfileInterface, recipientsGet, profileRemove } from '$lib/components/AddressBook/services';
-	import { NewProfile } from '$lib/components/Payments/services';
-	import EditDestination from '$lib/components/Payments/Components/EditDestination.svelte';
+	import { NewProfile } from '$lib/components/Payments3/services';
+	// import EditDestination from '$lib/components/Payments3/Components/EditDestination.svelte';
 	import { RecurringModals } from '$lib/components/modals/recurringModals';
 	import { eFrequency } from '$lib/services/misc/types';
 	import ActivityLoader from '$lib/components/loaders/ActivityLoader.svelte';
@@ -283,7 +283,7 @@
 <!-- <Modal bind:open={recipientEdit} kind="crystal" title="Edit Recipient" on:close={handleRecipientEditClose}>
 	<RecipientsTab />
 </Modal> -->
-{#if $ProfileInterface.ui.editProfile}
+<!-- {#if $ProfileInterface.ui.editProfile}
 	<Modal
 		bind:open={$ProfileInterface.ui.editProfile}
 		kind="crystal"
@@ -304,4 +304,4 @@
 			/>
 		</div>
 	</Modal>
-{/if}
+{/if} -->

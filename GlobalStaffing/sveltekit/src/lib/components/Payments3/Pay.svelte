@@ -148,7 +148,7 @@
 									</div>
 									<div class="fs80 flex flex-row items-center justify-start gap-1">
 										{#each item.profilesFull.filter((i) => i.active && i.toCoinCode && i.toAddress) as profile}
-											<span class="lh-1 flex flex-row items-center justify-start gap-1"><SvgIcon size={11} showCoinCode={false} coinCode={profile.toCoinCode} /> {profile.toAddress.slice(-4)}</span>
+											<span class="lh-1 flex flex-row items-center justify-start gap-1"><SvgIcon size={11} showCoinCode={false} coinCode={profile.toCoinCode} /> {profile.toAddress?.slice(-4) ?? ''}</span>
 										{/each}
 									</div>
 									<div class="hidden">

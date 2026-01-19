@@ -31,7 +31,6 @@
 	import { sentryInit, sentrySetTag } from '$lib/services/sentry';
 	import { readColorScheme } from '$lib/components/Settings/Personal/readColorScheme';
 	import { pendingApprovalsInterface, pendingApprovalDetailsInterface } from '$lib/components/Approvals/services';
-	import AccountDetails from '$lib/components/Dashboard/AccountDetails.svelte';
 	import { AccountsInterface, Accounts as DashboardAccounts } from '$lib/components/Dashboard/services';
 	import { lastActivityTimestamp } from '$lib/services/utilities/fetch';
 	import { dateNowUTC } from '$lib/services/utilities/dates';
@@ -40,31 +39,16 @@
 
 	import AppShell from '$lib/layouts/AppShell.svelte';
 	import BSHandler from '$lib/components/modals/BSHandler.svelte';
-	import ActivityDetails from '$lib/components/Transactions/ActivityDetails.svelte';
 
 	import ReloadPrompt, { externalUpdatePWA } from '../ReloadPrompt.svelte';
 	import AuthGlobal from '$lib/components/modals/AuthGlobal.svelte';
 	import BBALoader from '$lib/components/loaders/BBALoader.svelte';
 	import CanvasOrbLoader from '$lib/components/loaders/CanvasOrbLoader.svelte';
-	import MpcGeneratingLoader from '$lib/components/MPC/MPCGeneratingLoader.svelte';
-	import NoKeyAvailableImport from '$lib/components/MPC/NoKeyAvailableImport.svelte';
-	import ProvideKeyMPCBulk from '$lib/components/MPC/ProvideKeyMPCBulk.svelte';
-	import DownloadMPCKeysRich from '$lib/components/MPC/DownloadMPCKeysRich.svelte';
-	import MPCBulkSigningLoader from '$lib/components/MPC/MPCBulkSigningLoader.svelte';
-	import MPCRecovery from '$lib/components/MPC/MPCRecovery.svelte';
-	import MPCRecoveryAdmin from '$lib/components/MPC/MPCRecoveryAdmin.svelte';
-	import ApprovalsModal from '$lib/components/Header/ApprovalsModal.svelte';
-	import ApprovalRequestNote from '$lib/components/Settings/Security/ApprovalRequestNote.svelte';
-	import PendingApprovalDetails from '$lib/components/Approvals/OtherApprovalDetails.svelte';
-	import ViewTransferRule from '$lib/components/Settings/TransferRules/ViewTransferRule.svelte';
-	import ViewTransferRules from '$lib/components/Settings/TransferRules/ViewTransferRules.svelte';
-	import UserInactivePrompt from '$lib/components/UserInactivePrompt.svelte';
-	import MPCKeyTransfer from '$lib/components/MPC/MPCTransferKey.svelte';
 	import ErrorModal from '$lib/components/elements/ErrorModal.svelte';
-	import MPCMultipleTransactionsApproval from '$lib/components/MPC/MPCMultipleTransactionsApproval.svelte';
-	import MpcKeyTest from '$lib/components/MPC/MPCKeyTest.svelte';
 
 	import { ApprovalRequestInterface } from '$lib/components/Settings/Security/services';
+	import { TransferRulesInterface } from '$lib/components/Settings/TransferRules/services';
+	import { TransactionDetailsInterface } from '$lib/components/Transactions/services';
 	import 'mobile-pull-to-refresh/dist/styles/ios/style.css';
 	import { initViewportHeight } from '$lib/services/misc/window-stores/viewport-height';
 	import { GlobalCommands } from '$lib/services/utilities/global';
@@ -266,66 +250,110 @@
 	{/if}
 
 	{#if $MPCWalletCreateInterface.generating}
-		<MpcGeneratingLoader floating type="generating" />
+		{#await import('$lib/components/MPC/MPCGeneratingLoader.svelte') then m}
+			<svelte:component this={m.default} floating type="generating" />
+		{/await}
 	{/if}
 	{#if $MPCSystemInterface?.signature?.signingInProgress}
-		<MpcGeneratingLoader floating type="signing" />
+		{#await import('$lib/components/MPC/MPCGeneratingLoader.svelte') then m}
+			<svelte:component this={m.default} floating type="signing" />
+		{/await}
 	{/if}
 	{#if $MPCSystemInterface?.signature?.importKeyNeeded}
-		<NoKeyAvailableImport bind:open={$MPCSystemInterface.signature.importKeyNeeded} modal />
+		{#await import('$lib/components/MPC/NoKeyAvailableImport.svelte') then m}
+			<svelte:component this={m.default} bind:open={$MPCSystemInterface.signature.importKeyNeeded} modal />
+		{/await}
 	{/if}
 
 	{#if $MPCBulkInterface?.signature?.open}
-		<ProvideKeyMPCBulk bind:open={$MPCBulkInterface.signature.open} />
+		{#await import('$lib/components/MPC/ProvideKeyMPCBulk.svelte') then m}
+			<svelte:component this={m.default} bind:open={$MPCBulkInterface.signature.open} />
+		{/await}
 	{/if}
 	{#if $pendingApprovalsInterface.bulkSigningInProgress}
-		<MPCBulkSigningLoader />
+		{#await import('$lib/components/MPC/MPCBulkSigningLoader.svelte') then m}
+			<svelte:component this={m.default} />
+		{/await}
 	{/if}
 
 	{#if $DownloadMPCKeyInterface.open}
-		<DownloadMPCKeysRich bind:open={$DownloadMPCKeyInterface.open} />
+		{#await import('$lib/components/MPC/DownloadMPCKeysRich.svelte') then m}
+			<svelte:component this={m.default} bind:open={$DownloadMPCKeyInterface.open} />
+		{/await}
 	{/if}
 	{#if $MPCRecoverInterface.open}
-		<MPCRecovery bind:open={$MPCRecoverInterface.open} />
+		{#await import('$lib/components/MPC/MPCRecovery.svelte') then m}
+			<svelte:component this={m.default} bind:open={$MPCRecoverInterface.open} />
+		{/await}
 	{/if}
 	{#if $MPCRecoverAdminInterface.open}
-		<MPCRecoveryAdmin bind:open={$MPCRecoverAdminInterface.open} />
+		{#await import('$lib/components/MPC/MPCRecoveryAdmin.svelte') then m}
+			<svelte:component this={m.default} bind:open={$MPCRecoverAdminInterface.open} />
+		{/await}
 	{/if}
 	{#if $AnnouncementsInterface.approvals.states.modalOpen}
-		<ApprovalsModal bind:open={$AnnouncementsInterface.approvals.states.modalOpen} />
+		{#await import('$lib/components/Header/ApprovalsModal.svelte') then m}
+			<svelte:component this={m.default} bind:open={$AnnouncementsInterface.approvals.states.modalOpen} />
+		{/await}
 	{/if}
 
 	{#if $ApprovalRequestInterface.open}
-		<ApprovalRequestNote />
+		{#await import('$lib/components/Settings/Security/ApprovalRequestNote.svelte') then m}
+			<svelte:component this={m.default} />
+		{/await}
 	{/if}
 
 	{#if $pendingApprovalDetailsInterface.open}
-		<PendingApprovalDetails />
+		{#await import('$lib/components/Approvals/OtherApprovalDetails.svelte') then m}
+			<svelte:component this={m.default} />
+		{/await}
 	{/if}
 
-	<ViewTransferRule />
-	<ViewTransferRules />
+	{#if $TransferRulesInterface.ui.viewRule}
+		{#await import('$lib/components/Settings/TransferRules/ViewTransferRule.svelte') then m}
+			<svelte:component this={m.default} />
+		{/await}
+	{/if}
+	{#if $TransferRulesInterface.ui.viewRules}
+		{#await import('$lib/components/Settings/TransferRules/ViewTransferRules.svelte') then m}
+			<svelte:component this={m.default} />
+		{/await}
+	{/if}
 
-	<ActivityDetails />
+	{#if $TransactionDetailsInterface.open}
+		{#await import('$lib/components/Transactions/ActivityDetails.svelte') then m}
+			<svelte:component this={m.default} />
+		{/await}
+	{/if}
 
 	{#if $AccountsInterface.objects.details}
-		<AccountDetails bind:open={$AccountsInterface.objects.details} data={$AccountsInterface.objects.detailsData} on:close={() => DashboardAccountsService.detailsClose()} />
+		{#await import('$lib/components/Dashboard/AccountDetails.svelte') then m}
+			<svelte:component this={m.default} bind:open={$AccountsInterface.objects.details} data={$AccountsInterface.objects.detailsData} on:close={() => DashboardAccountsService.detailsClose()} />
+		{/await}
 	{/if}
 
 	{#if $userInactivePromptStore}
-		<UserInactivePrompt bind:open={$userInactivePromptStore} />
+		{#await import('$lib/components/UserInactivePrompt.svelte') then m}
+			<svelte:component this={m.default} bind:open={$userInactivePromptStore} />
+		{/await}
 	{/if}
 
 	{#if $MPCKeyTransferStore.open}
-		<MPCKeyTransfer />
+		{#await import('$lib/components/MPC/MPCTransferKey.svelte') then m}
+			<svelte:component this={m.default} />
+		{/await}
 	{/if}
 
 	{#if $permissions.payment && $MPCKeyValidationStore.open}
-		<MpcKeyTest bind:open={$MPCKeyValidationStore.open} />
+		{#await import('$lib/components/MPC/MPCKeyTest.svelte') then m}
+			<svelte:component this={m.default} bind:open={$MPCKeyValidationStore.open} />
+		{/await}
 	{/if}
 
 	{#if $MPCMultipleTransactionsApprovalStore.open}
-		<MPCMultipleTransactionsApproval bind:open={$MPCMultipleTransactionsApprovalStore.open} />
+		{#await import('$lib/components/MPC/MPCMultipleTransactionsApproval.svelte') then m}
+			<svelte:component this={m.default} bind:open={$MPCMultipleTransactionsApprovalStore.open} />
+		{/await}
 	{/if}
 {:else}
 	<LoginLoader />

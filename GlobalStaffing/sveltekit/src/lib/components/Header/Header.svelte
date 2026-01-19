@@ -18,7 +18,6 @@
 	import Hamburger from './Hamburger.svelte';
 	import { device, src, runA11yKeyup, isProduction, assets, contentTheme } from '$lib/services/utilities/general';
 	import Notifications from './Notifications.svelte';
-	import Wizard from '../Payments/Wizard.svelte';
 	import { onDestroy, onMount } from 'svelte';
 	import { page } from '$app/stores';
 	import { afterNavigate, goto } from '$app/navigation';
@@ -201,10 +200,6 @@
 </div>
 {#if !$device.desktop && ($route.isDashboard || !$route.mobile.header)}
 	<div class="safe-area-top flex w-full! items-center justify-center"></div>
-{/if}
-
-{#if isMounted && $tempStore.openWizard}
-	<Wizard bind:open={$tempStore.openWizard} bind:startingType={$tempStore.startingType} bind:openParams={$route.params} />
 {/if}
 
 <style>

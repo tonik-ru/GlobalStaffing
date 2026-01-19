@@ -8,7 +8,7 @@ import { generateAndDownloadTXT, sleep } from '$lib/services/utilities/general';
 import { accountInformation, accounts, storeUpdate } from '$lib/services/utilities/stores';
 import { RecurringModals } from '../modals/recurringModals';
 import { Approvals } from '$lib/components/Header/services';
-import { Payments, PaymentsInterface } from '$lib/components/Payments/services';
+import { Payments, PaymentsStore } from '$lib/components/Payments3/services';
 import fetch from '$lib/services/utilities/fetch';
 import * as bigintConversion from 'bigint-conversion';
 import { Accounts, getApp, paddedBigintToHex, saveApp } from '../Accounts/services';
@@ -420,15 +420,15 @@ export class MPCRecovery {
 
 	startRecovery = async (auth = false) => {
 		const payments = new Payments();
-		await payments.resetWizard();
+	//	await payments.resetWizard();
 		const _MPCRecoverInterface = get(MPCRecoverInterface);
-		const _PaymentsInterface = get(PaymentsInterface);
-		_PaymentsInterface.ui.allowCreateTransaction = true;
-		_PaymentsInterface.transactionInput.startRecovery = true;
-		_PaymentsInterface.transactionInput.prefill = 100;
-		_PaymentsInterface.transactionInput.fromAccountID = _MPCRecoverInterface.account.id;
-		_PaymentsInterface.transactionInput.toAddress = _MPCRecoverInterface.recoveryWalletAddress;
-		await storeUpdate(PaymentsInterface, _PaymentsInterface, { replace: true });
+		const _PaymentsInterface = get(PaymentsStore);
+		_PaymentsInterface.ui.settings.allowCreateTransaction = true;
+		_PaymentsInterface.transaction.startRecovery = true;
+		_PaymentsInterface.transaction.prefill = 100;
+		_PaymentsInterface.transaction.fromAccountID = _MPCRecoverInterface.account.id;
+		_PaymentsInterface.transaction.toAddress = _MPCRecoverInterface.recoveryWalletAddress;
+		await storeUpdate(PaymentsStore, _PaymentsInterface, { replace: true });
 		// _PaymentsInterface.transactionInput.fromCoin.coinCode = this.account.coins[0].coinCode;
 		// _PaymentsInterface.transactionInput.fromCoin.network = this.account.coins[0].network;
 		// _PaymentsInterface.transactionInput.toCoin.coinCode = this.account.coins[0].coinCode;

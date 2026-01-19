@@ -16,7 +16,7 @@
 	import { accountInformation, publicTokensConsolidated, apps } from '$lib/services/utilities/stores';
 	import { eAccountType, eExchangeTypes } from '$lib/services/misc/types';
 	import DeFiBadge from '$lib/components/Dashboard/components/DeFiBadge.svelte';
-	import DefiTradingWalletInfoModal from '$lib/components/Payments/Components/DefiTradingWalletInfoModal.svelte';
+	import DefiTradingWalletInfoModal from '$lib/components/Payments3/Components/DefiTradingWalletInfoModal.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import Note from '$lib/components/elements/Note.svelte';
 

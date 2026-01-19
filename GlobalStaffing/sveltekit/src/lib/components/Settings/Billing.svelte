@@ -4,16 +4,16 @@
 	import _ from '$lib/services/utilities/languages';
 	import { Billing, SettingsInterface } from './services';
 	import { FormatString, number } from '$lib/services/utilities/format';
-	import { escrow, accounts, accountInformation } from '$lib/services/utilities/stores';
+	import { escrow, accounts, accountInformation, accountsIncludingSub } from '$lib/services/utilities/stores';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { reportsGasExternalDownload } from '$lib/components/Reports/services';
 	import { getSessionSettings } from '$lib/main-shared';
 	import { Accounts } from '../Dashboard/services';
-	import { Payments, PaymentsInterface } from '../Payments/services';
+	// import { Payments, PaymentsStore } from '../Payments3/services';
 	import { device } from '$lib/services/utilities/general';
 	import CanvasBlobBackground from '$components/loaders/CanvasBlobBackground.svelte';
 	const coreSettings = new Billing();
-	const payments = new Payments();
+	// const payments = new Payments();
 
 	// export let permissions: any = undefined;
 	export let activeComponent: any = 'History';
@@ -34,9 +34,9 @@
 	onMount(async () => {
 		await getSessionSettings({ escrow: true });
 		await coreSettings.getTransactionFees();
-		await payments.wizardAccounts();
+		// await payments.wizardAccounts();
 
-		fromAccounts = $PaymentsInterface.objects.fromAccounts.filter((i: any) => i.type == 1 || i.type == 2);
+		fromAccounts = $accountsIncludingSub.filter((i: AddressBook.account) => i.type == 1 || i.type == 2);
 
 		if (!tabs.includes(activeComponent)) {
 			activeComponent = 'History';

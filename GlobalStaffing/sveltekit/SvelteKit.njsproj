@@ -1953,7 +1953,6 @@
     <Content Include="src\archive\Payments\Wizard.svelte" />
     <Content Include="src\lib\components\Reports\GeneratedReport.svelte" />
     <Content Include="src\lib\components\Reports\Reports.svelte" />
-    <Content Include="src\lib\components\Settings\AddressBook.svelte" />
     <Content Include="src\lib\components\Settings\Billing.svelte" />
     <Content Include="src\lib\components\Settings\BillingDetails.svelte" />
     <Content Include="src\lib\components\Settings\CustomerInfo.svelte" />

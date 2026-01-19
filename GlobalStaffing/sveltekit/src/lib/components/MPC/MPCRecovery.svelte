@@ -4,7 +4,7 @@
 	import { Button, Input, AuthCheck } from '$lib/services/elements';
 	import { Accounts } from '../Accounts/services';
 	import { MPCRecoverInterface, MPCRecovery } from './services';
-	import { PaymentsInterface, Payments } from '../Payments/services';
+	import { Payments, PaymentsStore } from '../Payments3/services';
 	import { fly, fade } from 'svelte/transition';
 	import { RecurringModals } from '../modals/recurringModals';
 
@@ -61,8 +61,8 @@
 	</div>
 {/if}
 
-{#if $PaymentsInterface.objects.authOpen}
-	<AuthCheck bind:open={$PaymentsInterface.objects.authOpen} bind:data={$PaymentsInterface.transactionInput.authentication} on:submit={handleTransactionCreate} />
+{#if $PaymentsStore.ui.authOpen}
+	<AuthCheck bind:open={$PaymentsStore.ui.authOpen} bind:data={$PaymentsStore.transaction.authentication} on:submit={handleTransactionCreate} />
 {/if}
 
 <style>

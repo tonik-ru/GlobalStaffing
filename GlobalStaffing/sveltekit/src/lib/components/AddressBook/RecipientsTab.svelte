@@ -6,25 +6,26 @@
 	import RowGroup from '$lib/components/elements/DataGrid/RowGroup.svelte';
 	import ModalHandler from '$lib/components/modals/ModalHandler.svelte';
 	import Label from '$lib/components/elements/Label.svelte';
-	import Modal from '$lib/components/elements/Modal.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
-	import { AddressBook, AddressBookInterface, ProfileInterface } from './services';
+	import { AddressBook, AddressBookInterface } from './services';
 	import { onMount, onDestroy } from 'svelte';
 	import MissingData from '../MissingData.svelte';
 	import RecipientModal from '../Invoices/RecipientModal.svelte';
 	import { device, jumpTo } from '$lib/services/utilities/general';
-	import Destination from '$lib/components/Payments/Components/Destination.svelte';
-	import EditDestination from '$lib/components/Payments/Components/EditDestination.svelte';
+	import Destination from '$lib/components/Payments3/Components/Destination.svelte';
 	import { profileArchive, profileRemove } from './services';
-	import { NewProfile } from '../Payments/services';
+	import { Payments, PaymentsStore, eDestinationsWizard } from '../Payments3/services';
 	import { route } from '$lib/services/utilities/stores';
+	import { storeUpdate } from '$lib/services/utilities/stores';
+	import SideModal from '$elements/SideModal.svelte';
+	import RecipientDestinations from '$lib/components/Payments3/RecipientDestinations.svelte';
+	import Button from '$lib/components/elements/Button.svelte';
 
 	const addressBook = new AddressBook();
+	const paymentsService = new Payments();
 
-	let modalOpen = false;
 	let modalDialogOpen = false;
 	let passData: iProfileViewFull | iAddress | number;
-	let isClone = false;
 
 	let goToRecipient;
 
@@ -52,6 +53,25 @@
 		modalDialogOpen = true;
 		passData = e;
 	};
+
+	const editDestination = async (profileID: number, recipient: iAddress) => {
+		await storeUpdate(PaymentsStore, { recipient: recipient }, { replace: false });
+		await paymentsService.recipientDestinationsEdit(profileID);
+	};
+
+	const handleDestinationsClose = async () => {
+		await paymentsService.recipientDestinationFormClear();
+		await addressBook.loadRecipients();
+	};
+
+	const handleDestinationsSave = async () => {
+		const result = await paymentsService.recipientDestinationsSave();
+		if (result) {
+			await addressBook.loadRecipients();
+		}
+	};
+
+	$: destinationInformationTitle = $PaymentsStore.ui.settings.destinations.mode === eDestinationsWizard.New ? 'New Destination' : 'Destinations';
 
 	const isRecipientIAddress = (recipient: iProfileViewFull | iAddress): recipient is iAddress => {
 		return 'accountingCategory' in recipient;
@@ -152,7 +172,7 @@
 									bind:recipient
 									bind:profile
 									selectedProfileID={profile.id}
-									editProfileFunction={() => addressBook.editProfile(profile.id, recipient, false)}
+									editProfileFunction={() => editDestination(profile.id, recipient)}
 									removeProfileFunction={async () => {
 										await profileRemove(profile);
 										await addressBook.loadRecipients();
@@ -187,28 +207,6 @@
 	/>
 {/if}
 
-{#if $ProfileInterface.ui.editProfile}
-	<Modal
-		bind:open={$ProfileInterface.ui.editProfile}
-		kind="crystal"
-		title="Edit Profile"
-		on:submit={async () => {
-			await addressBook.saveProfile($NewProfile);
-			await addressBook.loadRecipients();
-		}}
-		keepOpen={false}
-	>
-		<div class="row g-3">
-			<EditDestination
-				bind:profile={$ProfileInterface.profile}
-				bind:NewRecipient={$ProfileInterface.recipient}
-				reinitializePayments
-				reinitializePaymentsType={$ProfileInterface.ui.newProfile ? 'new' : 'edit'}
-			/>
-		</div>
-	</Modal>
-{/if}
-
 {#if modalDialogOpen}
 	<ModalHandler
 		kind="crystal"
@@ -225,6 +223,59 @@
 		}}
 		on:close={() => handleClose()}
 	/>
+{/if}
+
+{#if $PaymentsStore.ui.settings.destinations.modalOpen}
+	<SideModal
+		bind:open={$PaymentsStore.ui.settings.destinations.modalOpen}
+		title={destinationInformationTitle}
+		action={$PaymentsStore.ui.settings.destinations.mode !== eDestinationsWizard.View}
+		footerClass="gap-2"
+		keepOpen
+		on:submit={handleDestinationsSave}
+		on:close={handleDestinationsClose}
+	>
+		<div slot="titleAdditional" class="ms-auto me-2 flex">
+			<Button
+				kind="default"
+				icon="addressbook"
+				iconAlign="right"
+				iconSize={12}
+				text="Recipient Info"
+				size="xs"
+				className="fs80 t-6"
+				onClick={() => {
+					$PaymentsStore.ui.settings.destinations.modalOpen = false;
+					addressBook.newRecipient($PaymentsStore.recipient.id);
+				}}
+			/>
+		</div>
+
+		<RecipientDestinations />
+		<div slot="actionButton">
+			{#if $PaymentsStore.ui.settings.destinations.mode === eDestinationsWizard.New}
+				<Button
+					kind="default"
+					icon="arrow-left"
+					iconAlign="left"
+					iconSize={12}
+					text="Back"
+					size="lg"
+					onClick={() => paymentsService.recipientDestinationsView($PaymentsStore.recipient.id)}
+				/>
+			{:else if $PaymentsStore.ui.settings.destinations.mode === eDestinationsWizard.Edit}
+				<Button
+					kind="default"
+					icon="arrow-left"
+					iconAlign="left"
+					iconSize={12}
+					text="Back"
+					size="lg"
+					onClick={() => paymentsService.recipientDestinationsView($PaymentsStore.recipient.id)}
+				/>
+			{/if}
+		</div>
+	</SideModal>
 {/if}
 
 <style>

@@ -15,7 +15,7 @@
 		speed = 4;
 
 	export let background: 'success' | 'warning' | 'error' | 'info' | 'primary' | 'default' | 'white' = 'white';
-	export let kind: 'success' | 'warning' | 'error' | 'info' | 'primary' | 'default' = 'primary';
+	export let kind: 'success' | 'warning' | 'error' | 'info' | 'primary' | 'default' | 'danger' = 'primary';
 
 	$: shouldAnimate = animated && !$reducedMotionStore;
 

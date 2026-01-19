@@ -37,6 +37,9 @@ declare global {
 		exchangeProviderType: eExchangeProviderType;
 		exchangeProviderAppID: number;
 		lossAmountFiat: number;
+
+		_key?: Date;
+		_loading?: boolean;
 	};
 
 	type tCreateTransactionPayload = {
@@ -217,6 +220,7 @@ declare global {
 		name: string;
 		id: number;
 		data: iGetRecipientsResult & { receipt?: any[] };
+		recipient: iAddress;
 	};
 
 	type availableExchangeProvidersInput =
