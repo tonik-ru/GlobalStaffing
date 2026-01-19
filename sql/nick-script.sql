@@ -1745,7 +1745,8 @@ BEGIN
 
 	declare @depositWalletID int = null, @depositTypeID int = NULL, @depositAppId INT
 	DECLARE @withdrawWalletID int = null, @withdrawTypeID int = NULL, @withdrawAppId INT
-	DECLARE @availableBalanceDeposit DECIMAL(38,18), @availableBalanceWithdraw DECIMAL(38, 18), @availableBalanceFiatDeposit MONEY, @availableBalanceFiatWithdraw MONEY
+	DECLARE @availableBalanceDeposit DECIMAL(38,18), @availableBalanceWithdraw DECIMAL(38, 18), @availableBalanceFiatDeposit MONEY, @availableBalanceFiatWithdraw MONEY,
+	@pendingBalanceDeposit decimal(38,18), @pendingBalanceWithdraw DECIMAL(38, 18)
 
 	
 	/* declare variables */
@@ -1785,9 +1786,9 @@ BEGIN
 		SELECT @withdrawAppId = (select top 1 a.id from customerApp a with (nolock) WHERE a.customerID = @customerID and a.bankID = @fromWallet and isnull(a.bankName,'USDC') = @fromCoinCode AND ISNULL(a.network, '') <> '' AND a.deleteDate is NULL)
 
 		IF @depositAppId IS NOT NULL
-			SELECT @availableBalanceDeposit = b.amountCoin - b.amountCoinPending, @availableBalanceFiatDeposit = b.amountFiat - b.amountFiatPending FROM dbo.ftAvailableBalanace(@customerID, @toWallet, @id+1, @toCoinCode,0) b
+			SELECT @availableBalanceDeposit = b.amountCoin, @availableBalanceFiatDeposit = b.amountFiat - b.amountFiatPending FROM dbo.ftAvailableBalanace(@customerID, @toWallet, 0, @toCoinCode,0) b
 		IF @withdrawAppId IS NOT NULL
-			SELECT @availableBalanceWithdraw = b.amountCoin - b.amountCoinPending, @availableBalanceFiatWithdraw = b.amountFiat - b.amountFiatPending FROM dbo.ftAvailableBalanace(@customerID, @fromWallet, @id+1, @fromCoinCode,0) b
+			SELECT @availableBalanceWithdraw = b.amountCoin, @availableBalanceFiatWithdraw = b.amountFiat - b.amountFiatPending FROM dbo.ftAvailableBalanace(@customerID, @fromWallet, 0, @fromCoinCode,0) b
 
 		IF @depositAppId IS NOT NULL
 			EXEC dbo.spSaveCustomerAppBalance @appId = @depositAppId, @balance = @availableBalanceDeposit, @balanceFiat = @availableBalanceFiatDeposit
@@ -1797,23 +1798,28 @@ BEGIN
 	
 		if (@extConfirmStatus <> 2 and @confirmStatus = 2) or (@extConfirmStatus <> 3 and @confirmStatus = 3) or @rowAction = 'insert'
 		begin
-			if @depositWalletID is not null
+			IF @depositAppId IS NOT NULL
+				SELECT @availableBalanceDeposit = b.amountCoin, @pendingBalanceDeposit = 0, @availableBalanceFiatDeposit = b.amountFiat - b.amountFiatPending FROM dbo.ftAvailableBalanace(@customerID, @toWallet, @id+1, @toCoinCode,1) b
+			IF @withdrawAppId IS NOT NULL
+				SELECT @availableBalanceWithdraw = b.amountCoin, @pendingBalanceWithdraw = b.amountCoinPending, @availableBalanceFiatWithdraw = b.amountFiat - b.amountFiatPending FROM dbo.ftAvailableBalanace(@customerID, @fromWallet, @id+1, @fromCoinCode,1) b
+
+			if @depositWalletID is not null and @depositTypeID in (1,2,7) 
 			begin
-				if @depositTypeID in (1,2,7) 
-					if not exists(select 1 from customerAccountBalance with (nolock) where accountid = @depositWalletID and transactionid = @id)
-						insert into customerAccountBalance (accountID,transactionID,balanceFiat,balanceCoin)
-						select @depositWalletID,@id, @availableBalanceFiatDeposit,@availableBalanceDeposit
-					else
-						update customerAccountBalance set balanceFiat = @availableBalanceFiatDeposit, balanceCoin = @availableBalanceDeposit where accountid = @depositWalletID and transactionid = @id
+				if not exists(select 1 from customerAccountBalance with (nolock) where accountid = @depositWalletID and transactionid = @id)
+					insert into customerAccountBalance (accountID,transactionID,balanceFiat,balanceCoin)
+					select @depositWalletID,@id, @availableBalanceFiatDeposit,@availableBalanceDeposit - @pendingBalanceDeposit 
+				else
+					update customerAccountBalance set balanceFiat = @availableBalanceFiatDeposit, balanceCoin = @availableBalanceDeposit - @pendingBalanceDeposit 
+					where accountid = @depositWalletID and transactionid = @id
 			end
-			if @withdrawWalletID is not null
+			if @withdrawWalletID is not null and @withdrawTypeID in (1,2,7) 
 			begin
-				if @withdrawTypeID in (1,2,7) 
-					if not exists(select 1 from customerAccountBalance with (nolock) where accountid = @withdrawWalletID and transactionid = @id)
-						insert into customerAccountBalance (accountID,transactionID,balanceFiat,balanceCoin)
-						select @withdrawWalletID,@id, @availableBalanceFiatWithdraw,@availableBalanceWithdraw 
-					else
-						update customerAccountBalance set balanceFiat = @availableBalanceFiatWithdraw, balanceCoin = @availableBalanceWithdraw where accountid = @withdrawWalletID and transactionid = @id
+				if not exists(select 1 from customerAccountBalance with (nolock) where accountid = @withdrawWalletID and transactionid = @id)
+					insert into customerAccountBalance (accountID,transactionID,balanceFiat,balanceCoin)
+					select @withdrawWalletID,@id, @availableBalanceFiatWithdraw,@availableBalanceWithdraw - @pendingBalanceWithdraw 
+				else
+					update customerAccountBalance set balanceFiat = @availableBalanceFiatWithdraw, balanceCoin = @availableBalanceWithdraw - @pendingBalanceWithdraw  
+					where accountid = @withdrawWalletID and transactionid = @id
 			end
 		end
 

@@ -154,7 +154,7 @@ Namespace Controller.Auth
                         End If
                     Case "recipientsget"
                         'recipients new
-                        If p.IsInRole("AllowRecipient") OrElse p.IsInRole("AllowTransfer") Then
+                        If p.IsInRole("AllowRecipient") OrElse p.IsInRole("AllowInvoices") OrElse p.IsInRole("AllowInternalInvoices") OrElse p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
                     Case "recipientsave", "recipientcustomersearch", "saverecipientcategory", "getrecipientcategories"

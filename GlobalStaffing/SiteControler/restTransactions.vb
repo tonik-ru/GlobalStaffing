@@ -2779,9 +2779,9 @@ Public Class restTransactions
                                                                                   If r("Type") = 9 AndAlso Val(r("fromAmountFiat").ToString) = 0 Then
                                                                                       'floating wallet archive transaction
                                                                                       Return False
-                                                                                  ElseIf r("Type") = 8 AndAlso r("txID").ToString = "N/A" Then
-                                                                                      'fake refunds
-                                                                                      Return False
+                                                                                      'ElseIf r("Type") = 8 AndAlso r("txID").ToString = "N/A" Then
+                                                                                      '    'fake refunds
+                                                                                      '    Return False
                                                                                   ElseIf Common.ConvertBoolean(r("notVisible")) Then
                                                                                       'hidden internal transactions
                                                                                       Return False
@@ -2800,12 +2800,25 @@ Public Class restTransactions
                                                                                                                            End If
                                                                                                                        End Function).ToList
 
+        If output.transactions.Count > 0 Then
+            output.startBalance = output.transactions.Last.runningBalance
+            output.endBalance = output.transactions.First.runningBalance
+            Dim wallets As New HashSet(Of String)
+            For Each w In Split(req.walletAddress, ",")
+                wallets.Add(w.ToLower)
+            Next
+
+            output.debits = output.transactions.Where(Function(x) wallets.Contains(x.fromAddress.ToLower)).Sum(Function(x) x.fromAmountFiat)
+            output.credits = output.transactions.Where(Function(x) wallets.Contains(x.toAddress.ToLower)).Sum(Function(x) x.toAmountFiat)
+        End If
+
         If req.includePendingRefund Then
             Try
                 output.pendingRefund = SessionBasket.PendingRefunds.FirstOrDefault(Function(x) x.Key = ActiveCustomer.RefundWallet).Value
             Catch
             End Try
         End If
+
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
