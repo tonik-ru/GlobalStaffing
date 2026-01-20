@@ -137,6 +137,10 @@
 				{:else if header.dataType === 'link'}
 					<Link href={header.linkBindKey ? (item[header.linkBindKey] ?? originalValue ?? value) : (originalValue ?? value)} text={value} target="_blank" />
 				{/if}
+
+				{#if header.suffix}
+					{header.suffix}
+				{/if}
 			</span>
 		{:else}
 			<span class="nowrap" role="cell" tabindex="-1" on:mouseenter={$device.desktop ? handleMouseEnter : undefined} on:mouseleave={$device.desktop ? handleMouseLeave : undefined}>

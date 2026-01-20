@@ -9,6 +9,7 @@
 	import { permissions } from '$services/utilities/permissions';
 	import Label from '$components/elements/Label.svelte';
 	import { calculatePercentDifference } from '$services/utilities/math';
+	import { isProduction } from '$lib/services/utilities/general';
 
 	import Charts from '$lib/components/elements/Charts.svelte';
 	import ToggleButton from '$components/elements/ToggleButton.svelte';
@@ -91,6 +92,11 @@
 	};
 
 	const handleManageTabJump = () => {
+		$PoolUIStore.view = 'manage';
+		tabs?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	};
+
+	const handleAllPackagesManageTabJump = () => {
 		$PoolUIStore.view = 'manage';
 		tabs?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 	};
@@ -233,10 +239,10 @@
 						<div class="flex flex-1 flex-col md:flex-initial">
 							<Label text="Package *" className="fs80" />
 							{#if $PoolUIStore.loadingPackagesInit}
-								<ContentLoader width={$device.desktop ? 200 : '100%'} height={38} />
+								<ContentLoader width={$device.desktop ? 170 : '100%'} height={38} />
 							{:else}
 								<Dropdown
-									width={$device.desktop ? 200 : undefined}
+									width={$device.desktop ? 170 : undefined}
 									dropdownMinWidth={$device.desktop ? 500 : 320}
 									required
 									search
@@ -286,8 +292,9 @@
 						</div>
 						{#if $PoolStore.selectedPackageID && $permissions.isLoggedIn && ($permissions.wallets || $permissions.payment) && !$PoolStore.watcher && $PoolStore.poolPackages?.packages?.length}
 							<Button text="Manage" icon="outline/wand" iconSize={12} size="sm" kind="default" className="fs80 px-3" onClick={handleManageTabJump} />
+						{:else if !$PoolStore.selectedPackageID && $PoolStore.poolPackages?.packages?.length && $permissions.isLoggedIn && !$PoolStore.watcher && !isProduction}
+							<Button text="Manage" icon="outline/wand" iconSize={12} size="sm" kind="default" className="fs80 px-3" onClick={handleAllPackagesManageTabJump} />
 						{/if}
-						<!-- <div class="separator-vertical mx-3 hidden md:block" style="height:38px;"></div> -->
 					</div>
 				{/if}
 				{#if $PoolStore.selectedPackageID && $PoolStore.poolPackages?.packages?.length}

@@ -2349,11 +2349,16 @@ declare global {
 			earningLifecoin: number;
 			earningLifefiat: number;
 		}[];
+		locationID: number;
 		location: string;
-		locationCost: string;
 		locationCostExtra: iDataItem[];
+		locationCostHost:number;
 		locationCountry: string;
 		locationState: string;
+		locationCost:number;
+		locationCostAdmin:number;
+		locationCostRemote:number;
+		locationCostOnsite:number;
 		managerID: number;
 		managerName: string;
 		wallets: PoolWallet[];

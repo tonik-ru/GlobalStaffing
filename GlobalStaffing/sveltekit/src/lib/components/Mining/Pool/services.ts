@@ -961,6 +961,17 @@ export class PoolAllPackagesUIData {
 		{ text: 'Hashrate', id: 'currentHashrate', dataType: 'numberFormatted', sortable: true, align: 'end', customCellID: 'hashrate' },
 		{ text: '30D Earnings', id: 'earning30fiat', dataType: 'currency', sortable: true, align: 'end' }
 	];
+
+	managePackagesHeaders: iDataGridDynamicHeader[] = [
+		{ text: 'Package', id: 'name', sortable: true },
+		{ text: 'Facility', id: 'location', sortable: true },
+		{ text: 'Active', id: 'countActive', sortable: true, dataType:'boolean-graphic', maxWidth: 80 },
+		{ text: 'Cost', id: 'locationCost', dataType: 'number', sortable: true, suffix: '¢/kw' },
+		{ text: 'Cost Admin', id: 'locationCostAdmin', dataType: 'number', sortable: true, suffix: '¢/kw' },
+		{ text: 'Cost Remote', id: 'locationCostRemote', dataType: 'number', sortable: true, suffix: '¢/kw' },
+		{ text: 'Cost Onsite', id: 'locationCostOnsite', dataType: 'number', sortable: true, suffix: '¢/kw' },
+		{ text: 'Cost Host', id: 'locationCostHost', dataType: 'number', sortable: true, suffix: '¢/kw' },
+	];
 }
 
 export class PoolAllPackagesService {

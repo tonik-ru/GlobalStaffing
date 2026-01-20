@@ -40,6 +40,14 @@
 		"meta_content": "Enhance marketing outcomes with advanced metrics tools: Capture pivotal insights, analyze up-to-the-minute trends, and empower strategy with data-backed decisions. Designed for growth-driven organizations."
 	},
 	{
+		"id": 11,
+		"domain": "https://www.teaportal.xyz",
+		"name": "TEA Portal",
+		"api": "https://api.teaportal.xyz",
+		"cf": "tea",
+		"meta_content": "Drive smarter marketing evolution: Unlock real-time insights, reveal new trends, and activate decisions fueled by precision analytics. Crafted for organizations that demand data-driven progress."
+	},
+	{
 		"id": 1,
 		"domain": "https://chimpion.mintingdome.com",
 		"name": "Blockchain",

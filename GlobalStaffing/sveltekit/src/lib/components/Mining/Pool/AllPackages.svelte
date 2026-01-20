@@ -2,7 +2,10 @@
 	import { onMount, onDestroy } from 'svelte';
 	import { storeUpdate } from '$services/utilities/stores';
 	import { FormatString } from '$services/utilities/format';
-	import { device } from '$lib/services/utilities/general';
+	import { device, isProduction, jumpTo } from '$lib/services/utilities/general';
+	import { permissions } from '$services/utilities/permissions';
+	import { PoolAllPackagesService, PoolAllPackagesStore, PoolAllPackagesUIData, PoolService, PoolStore, PoolAllPackagesUIStore } from './services';
+
 	import Charts from '$components/elements/Charts.svelte';
 	import ChartsPie from '$components/elements/ChartsPie.svelte';
 	import Label from '$components/elements/Label.svelte';
@@ -11,10 +14,7 @@
 	import GridVirtualUnframed from '$components/elements/DataGrid/GridVirtualUnframed.svelte';
 	import DaysSelect from '$components/elements/DaysSelect.svelte';
 	import Dropdown from '$components/elements/Dropdown.svelte';
-
-	import { PoolAllPackagesService, PoolAllPackagesStore, PoolAllPackagesUIData, PoolService, PoolStore, PoolAllPackagesUIStore } from './services';
 	import Toggle from '$components/elements/Toggle.svelte';
-	import { jumpTo } from '$services/utilities/general';
 
 	const poolService = new PoolService();
 	const poolAllPackagesService = new PoolAllPackagesService();
@@ -391,7 +391,15 @@
 						{ title: 'Algos', name: 'algos' },
 						{ title: 'Facilities', name: 'facilities' },
 						{ title: 'Hardware', name: 'miners' },
-						{ title: 'Packages', name: 'packages' }
+						{ title: 'Packages', name: 'packages' },
+						{
+									title: 'Manage',
+									name: 'manage',
+									visibility: $permissions.isLoggedIn && ($permissions.wallets || $permissions.payment) && !$PoolStore.watcher && !isProduction,
+									icon: $device.desktop ? 'outline/wand' : undefined,
+									iconSize: 12,
+									classNames: $device.desktop ? 'ms-auto' : ''
+								}
 					]}
 					bind:activeComponent={$PoolAllPackagesUIStore.activeTab}
 					bind:_activeInternal={$PoolAllPackagesUIStore.activeTab}
@@ -741,6 +749,34 @@
 							</div>
 						</GridVirtualUnframed>
 					</div>
+
+				{:else if $PoolAllPackagesUIStore.activeTab === 'manage' && $permissions.isLoggedIn && !$PoolStore.watcher}
+				<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-2 md:p-3">
+					<GridVirtualUnframed
+						search
+						itemRowClassName="fs85 md:fs90"
+						items={$PoolAllPackagesStore.packages}
+						headerItems={uiData.managePackagesHeaders}
+						showCheckboxes={false}
+						enableReordering={false}
+						showActionsColumn={false}
+						enableResizing={false}
+						showGridLines={false}
+						rowClick={(item) => openPackage(item)}
+						toolbarClassName="items-center!"
+					>
+						<div slot="toolbar-left">
+							
+						</div>
+						<div slot="customCell" let:item let:header>
+							{#if header?.customCellID === 'down'}
+								<span class={item?.statusDown > 0 ? 'text-danger-orange' : 'text-success'}>{item?.statusDown}</span>
+							{:else if header?.customCellID === 'hashrate'}
+								<span>{Number(item.currentHashrate).toFixed(2)} {item.hashratePresentation}H/s</span>
+							{/if}
+						</div>
+					</GridVirtualUnframed>
+				</div>
 				{/if}
 			{/key}
 		</div>

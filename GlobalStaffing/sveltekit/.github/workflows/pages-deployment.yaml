@@ -61,4 +61,5 @@ jobs:
           CLOUDFLARE_API_TOKEN="${{ secrets.ZEPHYRMINING_CF_API }}" CLOUDFLARE_ACCOUNT_ID="${{ secrets.ZEPHYRMINING_CF_ID }}" wrangler pages deploy .svelte-kit/cloudflare --project-name dashboard &
           CLOUDFLARE_API_TOKEN="${{ secrets.EZB_CF_API }}" CLOUDFLARE_ACCOUNT_ID="${{ secrets.EZB_CF_ID }}" wrangler pages deploy .svelte-kit/cloudflare --project-name dashboard &
           CLOUDFLARE_API_TOKEN="${{ secrets.ALPHABCS_CF_API }}" CLOUDFLARE_ACCOUNT_ID="${{ secrets.ALPHABCS_CF_ID }}" wrangler pages deploy .svelte-kit/cloudflare --project-name dashboard &
+          CLOUDFLARE_API_TOKEN="${{ secrets.TEA_CF_API }}" CLOUDFLARE_ACCOUNT_ID="${{ secrets.TEA_CF_ID }}" wrangler pages deploy .svelte-kit/cloudflare --project-name dashboard &
           wait
