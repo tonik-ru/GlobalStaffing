@@ -38,7 +38,7 @@ namespace SCE.ViaBtc.Common.Services
             _logger?.LogError($"[{_serviceName}][{methodName}] {message}", ex);
         }
 
-        protected ViaBtcUser CheckUser(Settings setting, string apiKey)
+        protected ViaBtcUser CheckUser(Settings setting, string apiKey, bool skipTokenCheck = false)
         {
             if (string.IsNullOrEmpty(apiKey))
                 throw new ServiceException("ApiKey can't be empty");
@@ -47,7 +47,7 @@ namespace SCE.ViaBtc.Common.Services
             if (user == null)
                 throw new ServiceException("Api key is not valid!");
 
-            if (!TokenInfo(user).ViaBtcTokenIsActive)
+            if (skipTokenCheck || !TokenInfo(user).ViaBtcTokenIsActive)
                 throw new ServiceException("Token is not valid. Please come back later") { IsNotValidTokenException = true };
 
             lock (_lockObject)
@@ -322,7 +322,7 @@ namespace SCE.ViaBtc.Common.Services
                 _logger?.LogTrace($"{logPrefix} Started");
                 var setting = LocalConfig.Instance.GetSettings();
 
-                user = CheckUser(setting, request.ApiKey);
+                user = CheckUser(setting, request.ApiKey, true);
 
                 ViaBtcTokenInfo token = TokenInfo(user);
 
