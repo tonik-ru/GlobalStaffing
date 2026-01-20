@@ -24,7 +24,7 @@ Namespace Biz.Services.Rates
             Net.ServicePointManager.SecurityProtocol = Net.SecurityProtocolType.Tls12
 
             _providers.Add(RateProviderType.TES)
-            _providers.Add(RateProviderType.Binance)
+            '_providers.Add(RateProviderType.Binance)
             _providers.Add(RateProviderType.GateIo)
 
             _log = ServiceFactory.GetLogger()
