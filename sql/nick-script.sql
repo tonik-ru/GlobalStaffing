@@ -13,6 +13,9 @@ GO
 if  COL_LENGTH('nftMining.dbo.poolDeposits', 'ma7fiat') IS NULL
 	ALTER TABLE nftMining.dbo.poolDeposits ADD ma7fiat money NULL
 GO
+if  COL_LENGTH('nftMining.dbo.poolDeposits', 'locationCost') IS NULL
+	ALTER TABLE nftMining.dbo.poolDeposits ADD locationCost money NULL
+GO
 
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerAccountBalance') and name = 'balanceFiat')
 begin
@@ -6350,8 +6353,8 @@ SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
 		FROM [dbo].[transactions] t WITH(NOLOCK)
 			inner join @idTable ids on t.id = ids.id 
 			inner join dbo.customer c ON c.id = t.customerID
-			inner join [destinationProfile] p on p.id = t.destinationProfileID
-			inner join customerAddress aPr on aPr.id = p.addressID 
+			left join [destinationProfile] p on p.id = t.destinationProfileID
+			left join customerAddress aPr on aPr.id = p.addressID
 			left join @invoices i on t.externalPrivateInvoiceID = i.id 
 			left join customerApp app WITH(NOLOCK) on @fromDt is not null and app.id = p.withdrawAppID 
 			left join customerAddress aPu on apu.id = p.publicAddressID 
@@ -6504,8 +6507,8 @@ SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
 		FROM [dbo].[transactions] t WITH(NOLOCK)
 			inner join @idTable ids on t.id = ids.id 
 			inner join dbo.customer c ON c.id = t.customerID
-			inner join [destinationProfile] p on p.id = t.destinationProfileID
-			inner join customerAddress aPr on aPr.id = p.addressID 
+			left join [destinationProfile] p on p.id = t.destinationProfileID
+			left join customerAddress aPr on aPr.id = p.addressID 
 			left join customerApp app WITH(NOLOCK) on @fromDt is not null and app.id = p.withdrawAppID 
 			left join customerAddress aPu on apu.id = p.publicAddressID 
 			left join @invoices i on t.externalPrivateInvoiceID = i.id 
@@ -15856,6 +15859,8 @@ begin
 		if @fiatAmount is null
 			select @fiatAmount = isnull((select top 1 @coinCode * rate from globalStaffingLookup.dbo.coinRateHistoryHourly with(nolock) where quoteAsset in ('USDC','USDT') and baseAsset = @coinCode and dt < @createDate order by dt desc),0)
 
+		declare @locationCost money
+		select @locationCost = locationCost from customerNft where id = @nftID 
 
 		INSERT INTO nftMining.[dbo].[poolDeposits]
 				   ([nftID]
@@ -15869,7 +15874,8 @@ begin
 				   ,[txID]
 				   ,[confirmations]
 				   ,[fiatAmount]
-				   ,[minerShare])
+				   ,[minerShare]
+				   ,[locationCost])
 		select @nftID,
 			@poolTypeID,
 			getdate(),
@@ -15881,7 +15887,8 @@ begin
 			@txID,
 			@confirmations,
 			@fiatAmount,
-            @minerShare
+            @minerShare,
+			@locationCost 
 
 		select @dID = SCOPE_IDENTITY()
 
@@ -17836,7 +17843,8 @@ group by n.id, stat.poolTypeID
 
 
 select n.id, n.name, ids.managerID,ids.clientID,ids.managerName,ids.clientName, 
-	l.name 'location', l.state, l.country, n.vendorFees, n.harvestData, n.locationCost,  
+	n.locationID, l.name 'location', l.state, l.country, n.vendorFees, n.harvestData, 
+	n.locationCost, n.locAdminCost, n.locHostingCost, n.locOnsiteCost, n.locRemoteCost,
 	algorithm,ctAll,ctActive, ctPartial, currentHashrate, hourHashrate, daily.hashrate 'dailyHashrate', poolTypeId     
 from customerNft n 
 	inner join @ids ids on n.id = ids.id 
@@ -17930,12 +17938,12 @@ create or ALTER proc [dbo].[spGetPoolDepoits]
 @includeChart bit = null
 as
 
-declare @ids table (id int, managerID int, clientID int, locationID int, locationCost money, 
+declare @ids table (id int, managerID int, clientID int, locationID int, 
 					algo varchar(20), assetCount int, maxOutput decimal(12,6), maxPower decimal(38,6),
 					ratio numeric(38,0), presentation char(1))
 
-insert @ids (id, managerID,clientID,locationID,locationCost,algo,assetCount,maxOutput,maxPower,ratio,presentation)
-select n.id, n.customerID, max(app.customerID),n.locationID,n.locationCost, 
+insert @ids (id, managerID,clientID,locationID,algo,assetCount,maxOutput,maxPower,ratio,presentation)
+select n.id, n.customerID, max(app.customerID),n.locationID, 
 	asset.algorithm, asset.ct, asset.output,asset.power,
 	'ratio' = case 
 					when asset.algorithm = 'Scrypt' then 1
@@ -17962,7 +17970,7 @@ and (
 		(@nftID is not null and n.id = @nftID)
 		or (@nftID is null and (n.customerID = @customerID or app.customerID = @customerID))
     )
-group by n.id,n.customerID, n.locationID,n.locationCost,asset.algorithm, asset.ct, asset.output,asset.power 
+group by n.id,n.customerID, n.locationID,asset.algorithm, asset.ct, asset.output,asset.power 
 
 
 select top 1000 
@@ -17983,9 +17991,9 @@ select top 1000
 	'coinPerG' = avg(d.coinPerG),
 	'avghashrate' = avg(avghashrate),
 	'kwUsed' = sum(kwUsed),
-	'costPerG' = sum(kwUsed) * max(ids.locationCost) / avg(avghashrate),
+	'costPerG' = sum(kwUsed) * max(d.locationCost) / avg(avghashrate),
 	'fiatTotalGross' = sum(d.fiatAmount),
-	'fiatTotalCost' = sum(kwUsed) * max(ids.locationCost)
+	'fiatTotalCost' = sum(kwUsed) * max(d.locationCost)
 from nftMining.dbo.poolDeposits d
 	inner join @ids as ids on d.nftID = ids.id
 where (@fromDt is null or d.createDate > @fromDt)
@@ -18053,9 +18061,9 @@ begin
 		'coinPerG' = avg(d.coinPerG),
 		'avghashrate' = avg(avghashrate),
 		'kwUsed' = case when coinCode in ('LTC','PEP','LKY','BEL','JKC') then 0 else sum(kwUsed) end,
-		'costPerG' = case when coinCode in ('LTC','PEP','LKY','BEL','JKC') then 0 else sum(kwUsed) *  max(ids.locationCost) / avg(avghashrate) end,
+		'costPerG' = case when coinCode in ('LTC','PEP','LKY','BEL','JKC') then 0 else sum(kwUsed) *  max(d.locationCost) / avg(avghashrate) end,
 		'fiatTotalGross' = sum(d.fiatAmount),
-		'fiatTotalCost' = case when coinCode in ('LTC','PEP','LKY','BEL','JKC') then 0 else sum(kwUsed) *  max(ids.locationCost) end,
+		'fiatTotalCost' = case when coinCode in ('LTC','PEP','LKY','BEL','JKC') then 0 else sum(kwUsed) *  max(d.locationCost) end,
 		'ratio' = max(ratio),
 		'presentation' = max(presentation),
 		'dt' = cast(d.createDate as date)

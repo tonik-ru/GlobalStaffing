@@ -29,10 +29,15 @@ Public Class PoolPackagesResult
             If FullLoad Then
                 managerName = R("managerName").ToString
                 clientNamte = R("clientName").ToString
+                locationID = Common.ConvertInteger(R("locationID"))
                 location = R("location").ToString
                 locationState = R("state").ToString
                 locationCountry = R("Country").ToString
-                locationCost = Common.ConvertDecimal(R("locationCost"))
+                locationCostHost = Common.ConvertDecimal(R("locHostingCost"))
+                locationCostAdmin = Common.ConvertDecimal(R("locAdminCost"))
+                locationCostOnsite = Common.ConvertDecimal(R("locOnsiteCost"))
+                locationCostRemote = Common.ConvertDecimal(R("locRemoteCost"))
+                locationCost = locationCostHost + locationCostAdmin + locationCostOnsite + locationCostRemote
             End If
             name = R("name").ToString
             countAll = Common.ConvertInteger(R("ctAll"))
@@ -119,10 +124,15 @@ Public Class PoolPackagesResult
         Public Property clientID As Integer
         Public Property managerName As String
         Public Property clientNamte As String
+        Public Property locationID As Integer
         Public Property location As String
         Public Property locationState As String
         Public Property locationCountry As String
-        Public Property locationCost As String
+        Public Property locationCost As Decimal  'readonly for UI display
+        Public Property locationCostHost As Decimal
+        Public Property locationCostAdmin As Decimal
+        Public Property locationCostRemote As Decimal
+        Public Property locationCostOnsite As Decimal
         Public Property locationCostExtra As New List(Of DataItem)
         Public Property algorithm As String
         Public Property countAll As Integer

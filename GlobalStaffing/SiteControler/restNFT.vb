@@ -55,6 +55,31 @@ Public Class restNFT
 
         Return output
     End Function
+    Public Shared Function SaveNFTPoolPackage(Request As HttpRequestMessage, req As PoolPackagesResult.package) As HttpResponseMessage
+        If req.id <= 0 Then
+            Throw New gsException("ID required")
+        End If
+        If req.clientID <= 0 Then
+            Throw New gsException("Client ID required")
+        End If
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", req.id))
+        params.Add(New SqlParameter("@locHostingCost", req.locationCostHost))
+        params.Add(New SqlParameter("@locRemoteCost", req.locationCostRemote))
+        params.Add(New SqlParameter("@locOnsiteCost", req.locationCostOnsite))
+        params.Add(New SqlParameter("@locAdminCost", req.locationCostAdmin))
+        params.Add(New SqlParameter("@name", req.name))
+        params.Add(New SqlParameter("@locationID", req.locationID))
+
+        Dim DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray, True)
+
+        SessionBasket.PoolPackages(SessionBasket.CurrentVisitor.ActiveCustomer.ID, req.clientID) = Nothing
+
+        Return Nothing
+    End Function
+
     Public Shared Function SaveNFTDocument(Request As HttpRequestMessage, req As SaveNFTDocumentInput) As HttpResponseMessage
         Dim NFT As AccountNFT
         Dim activeCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
@@ -180,6 +205,8 @@ Public Class restNFT
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
+
+
 
     Public Shared Function GetNFTLocationHeatmap(Request As HttpRequestMessage, req As GetNFTLocationHeatmapInput) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -2804,31 +2831,31 @@ Public Class restNFT
         Dim dtSource = DB.ExecuteDT(CN, "spGetPoolDepoits", New SqlParameter() {New SqlParameter("@nftID", req.nftID), New SqlParameter("@fromdt", req.fromDt), New SqlParameter("@todt", req.toDt), New SqlParameter("@includeDeposit", 1)})
 
         Dim DT As New DataTable
-        DT.Columns.Add(New DataColumn("ID", GetType(Integer)))
-        DT.Columns.Add(New DataColumn("Pool Type", GetType(String)))
+        DT.Columns.Add(New DataColumn("payout_id", GetType(Integer)))
+        DT.Columns.Add(New DataColumn("pool_name", GetType(String)))
         DT.Columns.Add(New DataColumn("Create Date", GetType(DateTime)))
-        DT.Columns.Add(New DataColumn("Transaction Date", GetType(DateTime)))
-        DT.Columns.Add(New DataColumn("Coin", GetType(String)))
-        DT.Columns.Add(New DataColumn("Amount", GetType(Decimal)))
-        DT.Columns.Add(New DataColumn("Fiat Amount", GetType(Decimal)))
-        DT.Columns.Add(New DataColumn("From Wallet", GetType(String)))
-        DT.Columns.Add(New DataColumn("To Wallet", GetType(String)))
-        DT.Columns.Add(New DataColumn("txID", GetType(String)))
-        DT.Columns.Add(New DataColumn("Confirmations", GetType(Integer)))
+        DT.Columns.Add(New DataColumn("payout_datetime", GetType(DateTime)))
+        DT.Columns.Add(New DataColumn("coin_symbol", GetType(String)))
+        DT.Columns.Add(New DataColumn("net_doge_delivered_qty", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("pool_net_usd_value_supplemental", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("from_wallet", GetType(String)))
+        DT.Columns.Add(New DataColumn("receiving_wallet", GetType(String)))
+        DT.Columns.Add(New DataColumn("transaction_hash", GetType(String)))
+        DT.Columns.Add(New DataColumn("confirmations_count", GetType(Integer)))
 
         For Each sourceR As DataRow In dtSource.Rows
             Dim R = DT.NewRow
-            R("id") = sourceR("id")
-            R("Pool Type") = [Enum].GetName(GetType(Models.eNftContractType), Common.ConvertInteger((sourceR("poolTypeID"))))
+            R("payout_id") = sourceR("id")
+            R("pool_name") = [Enum].GetName(GetType(Models.eNftContractType), Common.ConvertInteger((sourceR("poolTypeID"))))
             R("Create Date") = Common.ConvertDate(sourceR("createDate"))
-            R("Transaction Date") = Common.ConvertDate(sourceR("transactionDate"))
-            R("Coin") = sourceR("coinCode").ToString
-            R("Amount") = Common.ConvertDecimal(sourceR("coinAmount"))
-            R("Fiat Amount") = Common.ConvertDecimal(sourceR("fiatAmount"))
-            R("From Wallet") = sourceR("fromAddress").ToString
-            R("To Wallet") = sourceR("toAddress")
-            R("txID") = sourceR("txID").ToString
-            R("Confirmations") = Common.ConvertInteger(sourceR("confirmations"))
+            R("payout_datetime") = Common.ConvertDate(sourceR("transactionDate"))
+            R("coin_symbol") = sourceR("coinCode").ToString
+            R("net_doge_delivered_qty") = Common.ConvertDecimal(sourceR("coinAmount"))
+            R("pool_net_usd_value_supplemental") = Common.ConvertDecimal(sourceR("fiatAmount"))
+            R("from_wallet") = sourceR("fromAddress").ToString
+            R("receiving_wallet") = sourceR("toAddress")
+            R("transaction_hash") = sourceR("txID").ToString
+            R("confirmations_count") = Common.ConvertInteger(sourceR("confirmations"))
 
             DT.Rows.Add(R)
         Next
@@ -3192,6 +3219,7 @@ Public Class restNFT
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(req), Encoding.UTF8, "application/json")
         Return res
     End Function
+
 
     Public Shared Function GetPoolPayoutOrigin(Request As HttpRequestMessage, req As GetPoolPayoutOriginInput) As HttpResponseMessage
         Dim DS = SessionBasket.PoolPackages(SessionBasket.CurrentVisitor.ActiveCustomer.ID, 0)

@@ -291,6 +291,10 @@ Namespace Controller.Auth
                     Case "poolpackages", "getnftstatsbygroup", "getnftasset", "poolearnings", "poolpayout"
                         'mining pool - check inside logic
                         Return True
+                    Case "savenftpoolpackage"
+                        If p.IsInRole("AllowNftAssetsEdit") AndAlso p.IsInRole("AllowTransfer") Then
+                            Return True
+                        End If
                     Case "savenftinvoicerules"
                         If p.IsInRole("AllowTransfer") Then
                             Return True

@@ -1098,6 +1098,17 @@ Public Class SiteController
     End Function
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveNFTPoolPackage(<FromBody> req As PoolPackagesResult.package) As HttpResponseMessage
+        Dim output = restNFT.SaveNFTPoolPackage(Request, req)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function GetNFTs(<FromBody> req As GetNFTsInput) As HttpResponseMessage
         If req.customerID = 0 Then
             Dim output = New GetNFTsResult

@@ -185,8 +185,8 @@ Public Class TransactionView1
         allowSlippage = (exchangeProviderType = eExchangeProviderType.Defi AndAlso (confirmStatus = eTransactionStatus.Step6 OrElse confirmStatus = eTransactionStatus.Step7))
 
         If confirmStatus <> eTransactionStatus.Cancelled Then 'not cancelled
-            inputNeeded = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString = ""
-            inputResetNeeded = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString <> "" AndAlso R("lastError").ToString <> ""
+            inputNeeded = Common.ConvertInteger(R("profileType")) = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString = ""
+            inputResetNeeded = Common.ConvertInteger(R("profileType")) = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString <> "" AndAlso R("lastError").ToString <> ""
         End If
 
         allowChangeSource = Common.ConvertDate(R("createDate")) > Now OrElse (confirmStatus = eTransactionStatus.Pending AndAlso lastError <> "")
