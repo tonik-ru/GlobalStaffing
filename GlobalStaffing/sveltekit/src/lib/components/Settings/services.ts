@@ -35,7 +35,8 @@ class SettingsMethods {
 		approvalForm: false,
 		approvalEdit: false,
 		saveMerchantSettings: false,
-		removeQB: false
+		removeQB: false,
+		loadingTransactions: false
 	};
 
 	objects = {
@@ -924,14 +925,18 @@ export class Approvals {
 export class Billing {
 	getTransactionFees = async () => {
 		const _SettingsInterface = get(SettingsInterface);
+		_SettingsInterface.states.loadingTransactions = true;
+		await storeUpdate(SettingsInterface, _SettingsInterface);
+
 		const response = await fetch.POST('getTransactionFees', {}, false, { cache: true, cacheMaxAgeSeconds: 60 });
 
 		if (response.ok) {
 			const res = await response.json();
 			_SettingsInterface.data.transactionFees = res.terms;
 			_SettingsInterface.data.transactions = res.transactions;
-			await storeUpdate(SettingsInterface, _SettingsInterface);
 		}
+		_SettingsInterface.states.loadingTransactions = false;
+		await storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 
 	getTransactionFeeDetails = async (event: any) => {
@@ -942,7 +947,7 @@ export class Billing {
 		const transactionID = fullTR.querySelector('#transactionID').textContent;
 
 		if (transactionID) {
-			const response = await fetch.POSTJSON('getTransactionFeeDetails', transactionID);
+			const response = await fetch.POSTJSON('getTransactionFeeDetails', transactionID, { cache: true, cacheMaxAgeSeconds: 60 * 3 });
 
 			if (response.ok) {
 				const res = await response.json();
@@ -990,10 +995,36 @@ export class Billing {
 		}
 
 		const _SettingsInterface = get(SettingsInterface);
-		const response = await fetch.POSTJSON('replenishFeeAccount', { replenishAmount: amount, fromAccountID });
+		const payload: ReplenishFeeAccountInput = { replenishAmount: amount, fromAccountID };
+		const response = await fetch.POSTJSON('replenishFeeAccount', payload);
 
 		if (response.ok) {
-			//   let res = await response.json();
+			_SettingsInterface.states.saveReplenish = true;
+		} else {
+			const res = await response.json();
+			_SettingsInterface.modal.text = res[0].Value;
+			_SettingsInterface.modal.type = 'error';
+			_SettingsInterface.modal.open = true;
+			_SettingsInterface.modal.error = true;
+		}
+
+		await storeUpdate(SettingsInterface, _SettingsInterface);
+	};
+
+	saveReplenishGasAmount = async (amount: number, fromAccountID: number, fromAccountBalanceFiat: number, dedicatedGasWallet: string) => {
+		const valid = await Validate('replenishGasModal');
+		if (!valid || !amount || !fromAccountID || !dedicatedGasWallet) return;
+
+		if (fromAccountBalanceFiat < amount) {
+			await recurringModals.notEnoughFundsToProceed();
+			return;
+		}
+
+		const _SettingsInterface = get(SettingsInterface);
+		const payload: ReplenishFeeAccountInput = { replenishAmount: amount, fromAccountID, dedicatedGasWallet };
+		const response = await fetch.POSTJSON('replenishFeeAccount', payload);
+
+		if (response.ok) {
 			_SettingsInterface.states.saveReplenish = true;
 		} else {
 			const res = await response.json();

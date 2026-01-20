@@ -12,6 +12,8 @@
 	// import { Payments, PaymentsStore } from '../Payments3/services';
 	import { device } from '$lib/services/utilities/general';
 	import CanvasBlobBackground from '$components/loaders/CanvasBlobBackground.svelte';
+	import GridLoader from '$components/loaders/components/GridLoader.svelte';
+	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 	const coreSettings = new Billing();
 	// const payments = new Payments();
 
@@ -23,15 +25,20 @@
 		fromAccountID: number,
 		fromAccountBalanceFiat: any,
 		fromAccounts: any,
+		gasAmount: number,
+		gasFromAccountID: number,
+		gasFromAccountBalanceFiat: any,
+		gasCustomAmount: any = null,
 		df: any,
 		de: any;
 
-	$: !$SettingsInterface.modal.open ? ((amount = 0), (fromAccountID = 0)) : '';
+	$: !$SettingsInterface.modal.open ? ((amount = 0), (fromAccountID = 0), (gasAmount = 0), (gasFromAccountID = 0)) : '';
 	$: customAmount = null;
 
 	let primaryAccount: any;
 
 	onMount(async () => {
+		$SettingsInterface.states.loadingTransactions = true;
 		await getSessionSettings({ escrow: true });
 		await coreSettings.getTransactionFees();
 		// await payments.wizardAccounts();
@@ -68,13 +75,32 @@
 		}, 500);
 	};
 
+	let gasTmr: NodeJS.Timeout;
+	const selectGasAmount = (_amount: number | null) => {
+		gasAmount = _amount ?? 0;
+		clearTimeout(gasTmr);
+		gasTmr = setTimeout(() => {
+			if (gasCustomAmount) {
+				gasAmount = gasCustomAmount;
+			}
+		}, 500);
+	};
+
 	const handleFundPrimaryAccount = (id: string) => {
 		let _Accounts = new Accounts();
 		_Accounts.transferToAccount(id);
 	};
 
 	const handleClickWeb = (e: any) => {
-		coreSettings.getTransactionFeeDetails(e);
+		if (!e) return;
+		const fullTR = e.fullTR;
+		const transactionID = fullTR.querySelector('#transactionID').textContent;
+		
+		if ($SettingsInterface.data.transactionID === transactionID) {
+			coreSettings.clearTransactionID();
+		} else {
+			coreSettings.getTransactionFeeDetails(e);
+		}
 	};
 
 	$: warningAutoReplenish =
@@ -127,18 +153,18 @@
 				</div>
 
 				<div class="flex w-full! flex-col items-center justify-between gap-6 p-3 py-5 md:flex-row md:gap-1">
-					<div class="z2 relative flex w-full! flex-col items-start" style="z-index: 2;">
-						<div class="flex flex-col items-start gap-1">
-							<span class="h5 t-6 t-5 lh-1 mb-0">
-								<span>{FormatString.Currency($escrow)}</span>
-							</span>
-							<span class="fs75 t-5 lh-1 flex flex-row items-center gap-2">Fee Wallet Balance </span>
+					{#if $permissions.settingsData.customer.allowGasReplenish}
+						<div class="z2 relative flex w-full! flex-col items-start" style="z-index: 2;">
+							<div class="flex flex-col items-start gap-1">
+								<span class="h5 t-6 t-5 lh-1 mb-0">
+									<span>{FormatString.Currency($escrow)}</span>
+								</span>
+								<span class="fs75 t-5 lh-1 flex flex-row items-center gap-2">Fee Wallet Balance </span>
+							</div>
 						</div>
-					</div>
 
-					<div class="z2 relative flex w-full! flex-col gap-2">
-						<div class="relative flex flex-row items-end gap-6">
-							{#if $permissions.settingsData.customer.allowGasReplenish}
+						<div class="z2 relative flex w-full! flex-col gap-2">
+							<div class="relative flex flex-row items-end gap-6">
 								<div class="flex w-full! flex-col gap-2">
 									{#if $SettingsInterface.data.customer}
 										<Dropdown
@@ -164,11 +190,19 @@
 								</div>
 								<div class="separator-vertical mx-1" style="height:41px;"><span class="text-neutral">OR</span></div>
 								<Button text="Fund Manually" icon="outline/wallet" iconSize={12} className="fs80 t-6 px-3" kind="blur" size="sm" onClick={() => coreSettings.openModal('fundManual')} />
-							{:else}
-								<Button text="Fund Fees Wallet" icon="outline/wallet" iconSize={12} className="fs80 t-6 px-3 ms-auto" kind="blur" size="sm" onClick={() => coreSettings.openModal('fundManual')} />
-							{/if}
+							</div>
 						</div>
-					</div>
+					{:else}
+						<div class="z2 relative flex w-full! flex-row items-center justify-between gap-2" style="z-index: 2;">
+							<div class="flex flex-col items-start gap-1">
+								<span class="h5 t-6 t-5 lh-1 mb-0">
+									<span>{FormatString.Currency($escrow)}</span>
+								</span>
+								<span class="fs75 t-5 lh-1 flex flex-row items-center gap-2">Fee Wallet Balance </span>
+							</div>
+							<Button text="Fund Fees Wallet" icon="outline/wallet" iconSize={12} className="fs80 t-6 px-3 shrink-0" kind="blur" size="sm" onClick={() => coreSettings.openModal('fundManual')} />
+						</div>
+					{/if}
 				</div>
 				<CanvasBlobBackground blur={4} speed={0.35} className="w-full! !h-full absolute z1" width="100%" height="100%" opacity={0.2} color1="#0025ff" color2="#fff" color3="#0025ff" />
 			</div>
@@ -215,90 +249,181 @@
 		</div>
 	{/if}
 
-	<div class=" mb-2 flex w-full! flex-row justify-between gap-1">
-		<h6 class="mh5 mfl mmt-1 mh5 mb-0">Transaction History</h6>
-		<div class="float-end">
-			<button
-				type="button"
-				value="Download"
-				class="btn btn-default btn-xxs round"
-				on:click={() => {
-					coreSettings.openModal('download');
-				}}
-			>
-				Download
-			</button>
-		</div>
+	<div class="mb-3 flex w-full! flex-row items-center justify-between gap-2">
+		<h6 class="mb-0">Transaction History</h6>
+		<Button text="Download" iconSize={12} size="sm" kind="default" className="fs80 t-6 px-3" onClick={() => coreSettings.openModal('download')} />
 	</div>
 
-	<Table id="transactionHistory" className="bg-white b-r p-3 ss" clickable onClickWeb={handleClickWeb} clearStoreWeb={() => coreSettings.clearTransactionID()} mobileColumnsIndex="0,1,2,3">
-		<thead>
-			<tr>
-				<th>Fee Date</th>
-				<th>Transaction ID</th>
-				<th>Type</th>
-				<th>Recipient</th>
-				<th>Transaction Amount</th>
-				<th>Fee</th>
-			</tr>
-		</thead>
-		{#if $SettingsInterface.data.transactions}
-			<tbody>
-				{#each $SettingsInterface.data.transactions as item, i}
-					<tr class="gridRow clickable">
-						<td>{FormatString.Date(item.createDate)}</td>
-						<td id="transactionID">{item.transactionID}</td>
-						<td>{item.type}</td>
-						<td>{@html item.description ? `To <span class="bg-default p-1 b-r lh-1 t-5">${item.description}</span>` : item.name}</td>
-						<td>{item.transAmount ? FormatString.Currency(item.transAmount) : ''}</td>
-						<td>{formatFee(item.amount)}</td>
+	{#if $SettingsInterface.states.loadingTransactions}
+		<GridLoader columns={7} rows={8} cellHeight="40px" />
+	{:else if $device.desktop}
+		<div class="bg-white b-r overflow-hidden ss">
+			<table class="w-full!">
+				<thead class="bg-frame">
+					<tr>
+						<th class="p-3 text-left t-6 fs85" style="width: 30px;"></th>
+						<th class="p-3 text-left t-6 fs85">Fee Date</th>
+						<th class="p-3 text-left t-6 fs85">Transaction ID</th>
+						<th class="p-3 text-left t-6 fs85">Type</th>
+						<th class="p-3 text-left t-6 fs85">Recipient</th>
+						<th class="p-3 text-right t-6 fs85">Transaction Amount</th>
+						<th class="p-3 text-right t-6 fs85">Fee</th>
 					</tr>
-					<!-- {#if $SettingsInterface.data.singleTransaction && $SettingsInterface.data.transactionID == item.transactionID} -->
-					<tr class="tempWeb" class:dn={$SettingsInterface.data.transactionID != item.transactionID}>
-						<td colspan="6" class="bg-light">
-							<p class="font-bold">Transaction Details</p>
-
-							<table class="bg-white">
-								<tr>
-									<td>Type</td>
-									<td>Cost</td>
-									<td>From</td>
-									<td>To</td>
+				</thead>
+				{#if $SettingsInterface.data.transactions && $SettingsInterface.data.transactions.length > 0}
+					<tbody>
+						{#each $SettingsInterface.data.transactions as item, i}
+							<tr class="bb-1 b-light c-p h-default-hover" on:click={(e) => handleClickWeb({ fullTR: e.currentTarget })}>
+								<td class="p-3 text-center">
+									<SvgIcon icon={$SettingsInterface.data.transactionID == item.transactionID ? 'arrow-up' : 'arrow-down'} size={9} className="t-4" />
+								</td>
+								<td class="p-3 t-5 fs85">{FormatString.Date(item.createDate)}</td>
+								<td class="p-3 t-5 fs85" id="transactionID">{item.transactionID}</td>
+								<td class="p-3 t-5 fs85">{item.type}</td>
+								<td class="p-3 t-5 fs85">
+									{#if item.description}
+										To <span class="bg-default b-r px-2 py-1 t-6 fs80">{item.description}</span>
+									{:else}
+										{item.name}
+									{/if}
+								</td>
+								<td class="p-3 text-right t-5 fs85">{item.transAmount ? FormatString.Currency(item.transAmount) : '--'}</td>
+								<td class="p-3 text-right t-6 fs85">{formatFee(item.amount)}</td>
+							</tr>
+							{#if $SettingsInterface.data.transactionID == item.transactionID && $SettingsInterface.data.singleTransaction}
+								<tr class="bg-light">
+									<td colspan="7" class="p-4">
+										<div class="mb-2 t-6 font-semibold">Transaction Details</div>
+										<div class="bg-white b-r overflow-hidden">
+											<table class="w-full!">
+												<thead class="bg-frame">
+													<tr>
+														<th class="p-2 text-left t-6 fs80">Type</th>
+														<th class="p-2 text-left t-6 fs80">Cost</th>
+														<th class="p-2 text-left t-6 fs80">From</th>
+														<th class="p-2 text-left t-6 fs80">To</th>
+													</tr>
+												</thead>
+												<tbody>
+													{#each $SettingsInterface.data.singleTransaction.transactions as singleItem}
+														<tr class="bb-1 b-light">
+															<td class="p-2 t-5 fs80">{singleItem.Type}</td>
+															<td class="p-2 t-5 fs80">{singleItem.Cost}</td>
+															<td class="p-2 t-5 fs80">{singleItem.From || '--'}</td>
+															<td class="p-2 t-5 fs80">{singleItem.To || '--'}</td>
+														</tr>
+													{/each}
+												</tbody>
+											</table>
+										</div>
+									</td>
 								</tr>
-								{#if $SettingsInterface.data.singleTransaction}
+							{/if}
+						{/each}
+					</tbody>
+				{:else}
+					<tbody>
+						<tr>
+							<td colspan="7" class="p-4 text-center t-5">No transactions found</td>
+						</tr>
+					</tbody>
+				{/if}
+			</table>
+		</div>
+	{:else}
+		<div class="flex flex-col gap-2">
+			{#if $SettingsInterface.states.loadingTransactions}
+				{#each Array.from({ length: 5 }) as _, index}
+					<div class="bg-white b-r p-3 ss">
+						<ContentLoader width="100%" height="80">
+							<rect x="0" y="10" rx="3" ry="3" width="30%" height="10" />
+							<rect x="0" y="30" rx="3" ry="3" width="40%" height="12" />
+							<rect x="70%" y="10" rx="3" ry="3" width="28%" height="12" />
+							<rect x="0" y="60" rx="3" ry="3" width="100%" height="8" />
+						</ContentLoader>
+					</div>
+				{/each}
+			{:else if $SettingsInterface.data.transactions && $SettingsInterface.data.transactions.length > 0}
+				{#each $SettingsInterface.data.transactions as item, i}
+					<div
+						class="bg-white b-r p-3 ss c-p"
+						role="button"
+						tabindex="0"
+						on:click={(e) => handleClickWeb({ fullTR: { querySelector: () => ({ textContent: item.transactionID }) } })}
+						on:keydown={(e) => {
+							if (e.key === 'Enter') handleClickWeb({ fullTR: { querySelector: () => ({ textContent: item.transactionID }) } });
+						}}
+					>
+						<div class="mb-2 flex items-start justify-between gap-2">
+							<div class="flex flex-col gap-1 flex-1">
+								<span class="fs80 t-5">{FormatString.Date(item.createDate)}</span>
+								<span class="fs90 t-6 font-semibold">{item.type}</span>
+							</div>
+							<div class="flex items-center gap-2 shrink-0">
+								<span class="fs90 t-6 font-semibold">{formatFee(item.amount)}</span>
+								<SvgIcon icon={$SettingsInterface.data.transactionID == item.transactionID ? 'arrow-up' : 'arrow-down'} size={14} className="t-4" />
+							</div>
+						</div>
+						<div class="mb-1 flex items-start justify-between gap-2">
+							<span class="fs80 t-5">ID:</span>
+							<span class="fs80 t-5 text-right" id="transactionID">{item.transactionID}</span>
+						</div>
+						{#if item.description || item.name}
+							<div class="mb-1 flex items-start justify-between gap-2">
+								<span class="fs80 t-5">Recipient:</span>
+								<span class="fs80 t-5 text-right">
+									{#if item.description}
+										To <span class="bg-default b-r px-1 py-0.5 t-6">{item.description}</span>
+									{:else}
+										{item.name}
+									{/if}
+								</span>
+							</div>
+						{/if}
+						{#if item.transAmount}
+							<div class="flex items-start justify-between gap-2">
+								<span class="fs80 t-5">Amount:</span>
+								<span class="fs80 t-5 text-right">{FormatString.Currency(item.transAmount)}</span>
+							</div>
+						{/if}
+						{#if $SettingsInterface.data.transactionID == item.transactionID && $SettingsInterface.data.singleTransaction}
+							<div class="mt-3 pt-3 bt-1 b-light">
+								<div class="mb-2 t-6 font-semibold fs85">Transaction Details</div>
+								<div class="flex flex-col gap-2">
 									{#each $SettingsInterface.data.singleTransaction.transactions as singleItem}
-										<tr class="grid_extra_line">
-											<td>{singleItem.Type}</td>
-											<td>{singleItem.Cost}</td>
-											<td>{singleItem.From || '--'}</td>
-											<td>{singleItem.To || '--'}</td>
-										</tr>
-									{/each}
-									<tr>
-										<!-- <td>{$SettingsInterface.data.transactionID}</td> -->
-									</tr>
-								{/if}
-							</table>
-
-							<!-- <div class="row mt-2">
-									{#if $SettingsInterface.data.singleTransaction}
-										{#each $SettingsInterface.data.singleTransaction.fees as singleItem}
-											{#if !['Service Fee', 'Network Transfer'].includes(singleItem.Type)}
-												<div class="col-3">
-													<span>{singleItem.Type}</span> <br />
-													<span class="font-bold">{singleItem.Cost}</span>
+										<div class="bg-frame b-r p-2">
+											<div class="mb-1 flex justify-between">
+												<span class="fs75 t-5">Type:</span>
+												<span class="fs75 t-6">{singleItem.Type}</span>
+											</div>
+											<div class="mb-1 flex justify-between">
+												<span class="fs75 t-5">Cost:</span>
+												<span class="fs75 t-6">{singleItem.Cost}</span>
+											</div>
+											{#if singleItem.From}
+												<div class="mb-1 flex justify-between">
+													<span class="fs75 t-5">From:</span>
+													<span class="fs75 t-6">{singleItem.From}</span>
 												</div>
 											{/if}
-										{/each}
-									{/if}
-								</div> -->
-						</td>
-					</tr>
-					<!-- {/if} -->
+											{#if singleItem.To}
+												<div class="flex justify-between">
+													<span class="fs75 t-5">To:</span>
+													<span class="fs75 t-6">{singleItem.To}</span>
+												</div>
+											{/if}
+										</div>
+									{/each}
+								</div>
+							</div>
+						{/if}
+					</div>
 				{/each}
-			</tbody>
-		{/if}
-	</Table>
+			{:else}
+				<div class="bg-white b-r p-4 text-center t-5 ss">No transactions found</div>
+			{/if}
+		</div>
+	{/if}
 </div>
 
 {#if $SettingsInterface.modal.open && $SettingsInterface.modal.name == 'fundManual'}
@@ -315,9 +440,9 @@
 		actionText="Replenish"
 	>
 		{#if $accountInformation.incomingGasWallet}
-			<div class="bg-default b-r relative mb-4 overflow-hidden p-4">
+			<div class="bg-default b-r relative mb-4 p-4">
 				<div class="mb-3 flex items-center gap-2">
-					<div class="bg-primary-soft b-r flex items-center justify-center p-2">
+					<div class="bg-primary-soft b-r flex items-center justify-center p-2 shrink-0">
 						<SvgIcon icon="outline/wallet" size={18} className="text-primary" />
 					</div>
 					<div class="flex flex-col">
@@ -327,13 +452,15 @@
 
 				<div class="bg-frame b-r mb-3 p-3">
 					<span class="fs80 t-5 db mb-2">Deposit Address</span>
-					<div class="flex items-center gap-1.5">
-						<SvgIcon coinCode="USDC" size={18} className="text-primary" showCoinCode={false} />
-						<WalletAddress address={$accountInformation.incomingGasWallet} coinCode="USDC" network="ETH" className="fs100 t-6" iconSize={14} />
+					<div class="flex items-center gap-1.5 min-w-0">
+						<SvgIcon coinCode="USDC" size={18} className="text-primary shrink-0" showCoinCode={false} />
+						<div class="min-w-0 flex-1">
+							<WalletAddress address={$accountInformation.incomingGasWallet} coinCode="USDC" network="ETH" className="fs100 t-6" iconSize={14} />
+						</div>
 					</div>
 				</div>
 
-				<div class="bg-warning-soft b-r flex items-center gap-2 p-2">
+				<div class="bg-warning-soft b-r flex items-start gap-2 p-2">
 					<SvgIcon icon="warning-black" size={14} className="text-warning mt-0.5 shrink-0" />
 					<span class="fs75 t-5 lh-sm">
 						Only send <span class="t-6 font-semibold">USDC</span> on the <span class="t-6 font-semibold">Ethereum</span> network. Sending other assets may result in permanent loss.
@@ -438,53 +565,135 @@
 {/if}
 
 {#if $SettingsInterface.modal.open && $SettingsInterface.modal.name == 'fundGas'}
-	<ModalHandler title="Fund Gas Wallet" kind="crystal" message bind:open={$SettingsInterface.modal.open}>
-		<div class="flex flex-col gap-6">
-			<!-- Option 1: Direct Deposit -->
-			<div class="bg-default b-r relative overflow-hidden p-4">
-				<div class="mb-3 flex items-center gap-2">
-					<div class="bg-primary-soft b-r flex items-center justify-center p-2">
-						<SvgIcon icon="outline/wallet" size={18} className="text-primary" />
-					</div>
-					<div class="flex flex-col">
-						<span class="t-6 font-semibold">Direct Deposit</span>
-						<span class="fs75 t-4">Send ETH to your gas wallet</span>
-					</div>
+	<ModalHandler
+		title="Fund Gas Wallet"
+		kind="crystal"
+		keepOpen
+		validate
+		on:submit={() => coreSettings.saveReplenishGasAmount(gasAmount, gasFromAccountID, gasFromAccountBalanceFiat, $accountInformation.replenishGasWallet)}
+		bind:open={$SettingsInterface.modal.open}
+		on:close={() => {
+			gasCustomAmount = null;
+			gasAmount = 0;
+		}}
+		actionText="Fund Gas"
+	>
+		<div class="bg-default b-r relative mb-4 p-4">
+			<div class="mb-3 flex items-center gap-2">
+				<div class="bg-primary-soft b-r flex items-center justify-center p-2 shrink-0">
+					<SvgIcon icon="outline/wallet" size={18} className="text-primary" />
 				</div>
+				<div class="flex flex-col">
+					<span class="t-6 font-semibold">Direct Deposit</span>
+					<span class="fs75 t-4">Send ETH to your gas wallet</span>
+				</div>
+			</div>
 
-				<div class="bg-frame b-r mb-3 p-3">
-					<span class="fs80 t-5 db mb-2">Deposit Address</span>
-					<div class="flex items-center gap-1.5">
-						<SvgIcon coinCode="ETH" size={18} className="text-primary" showCoinCode={false} />
+			<div class="bg-frame b-r mb-3 p-3">
+				<span class="fs80 t-5 db mb-2">Deposit Address</span>
+				<div class="flex items-center gap-1.5 min-w-0">
+					<SvgIcon coinCode="ETH" size={18} className="text-primary shrink-0" showCoinCode={false} />
+					<div class="min-w-0 flex-1">
 						<WalletAddress address={$accountInformation.replenishGasWallet} coinCode="ETH" network="ETH" className="fs100 t-6" iconSize={14} />
 					</div>
 				</div>
-
-				<div class="bg-warning-soft b-r flex items-center gap-2 p-2">
-					<SvgIcon icon="warning-black" size={14} className="text-warning mt-0.5 shrink-0" />
-					<span class="fs75 t-5 lh-sm">
-						Only send <span class="t-6 font-semibold">ETH</span> on the <span class="t-6 font-semibold">Ethereum</span> network. Sending other assets may result in permanent loss.
-					</span>
-				</div>
 			</div>
 
-			<span class="horizontal-separator"><span class="fs80 t-4">OR</span></span>
-
-			<!-- Option 2: Fund via Payments -->
-			<div class="bg-default b-r p-4 opacity-60">
-				<div class="mb-3 flex items-center gap-2">
-					<div class="bg-neutral-soft b-r flex items-center justify-center p-2">
-						<SvgIcon icon="bolt" size={18} className="t-4" />
-					</div>
-					<div class="flex flex-col">
-						<span class="t-6 font-semibold">Fund via Payments</span>
-						<span class="fs75 t-4">Transfer from your existing wallets</span>
-					</div>
-				</div>
-
-				<Button text="Fund from Wallets" icon="outline/arrow-right" iconSize={12} className="w-full! justify-center" kind="default" size="md" disabled={true} />
-				<span class="fs70 t-4 db mt-2 text-center">Coming soon</span>
+			<div class="bg-warning-soft b-r flex items-start gap-2 p-2">
+				<SvgIcon icon="warning-black" size={14} className="text-warning mt-0.5 shrink-0" />
+				<span class="fs75 t-5 lh-sm">
+					Only send <span class="t-6 font-semibold">ETH</span> on the <span class="t-6 font-semibold">Ethereum</span> network. Sending other assets may result in permanent loss.
+				</span>
 			</div>
+		</div>
+		<span class="horizontal-separator mb-4"><span>OR</span></span>
+		<div class="col-12" id="replenishGasModal">
+			<span class="db t-6 mb-2">Source Wallet:</span>
+			<Dropdown
+				size="lg"
+				search
+				required
+				className="mb-3"
+				placeholder="Select Source"
+				itemsConstructor="value2:balanceFiat"
+				accounts={fromAccounts}
+				bind:selectedValue={gasFromAccountID}
+				bind:selectedValue2={gasFromAccountBalanceFiat}
+			/>
+
+			<span class="db t-6 mb-2">Amount:</span>
+
+			<div class="mb-3 flex flex-col justify-center gap-2 md:flex-row">
+				<Ticket
+					disabled={gasCustomAmount ? true : false}
+					disabledUnselect
+					title="$25"
+					className="flex-1 text-center"
+					value="25"
+					selectable
+					group="gas1"
+					on:select={() => selectGasAmount(25)}
+					on:unselect={() => (gasAmount = 0)}
+				/>
+				<Ticket
+					disabled={gasCustomAmount ? true : false}
+					disabledUnselect
+					title="$50"
+					className="flex-1 text-center"
+					value="50"
+					selectable
+					group="gas1"
+					on:select={() => selectGasAmount(50)}
+					on:unselect={() => (gasAmount = 0)}
+				/>
+				<Ticket
+					disabled={gasCustomAmount ? true : false}
+					disabledUnselect
+					title="$100"
+					className="flex-1 text-center"
+					value="100"
+					selectable
+					group="gas1"
+					on:select={() => selectGasAmount(100)}
+					on:unselect={() => (gasAmount = 0)}
+				/>
+				<Ticket
+					disabled={gasCustomAmount ? true : false}
+					disabledUnselect
+					title="$500"
+					className="flex-1 text-center"
+					value="500"
+					selectable
+					group="gas1"
+					on:select={() => selectGasAmount(500)}
+					on:unselect={() => (gasAmount = 0)}
+				/>
+				<Input
+					size="xl"
+					format="currency"
+					className="flex-1"
+					style="min-width: 140px;"
+					elementClass="!h-full"
+					selectAll
+					componentClass="{$device.desktop ? '!h-full' : ''} t-6"
+					inputmode="decimal"
+					placeholder="Custom"
+					bind:valueUnmasked={gasCustomAmount}
+					onInput={() => selectGasAmount(null)}
+				/>
+			</div>
+			<p>Above amount will be deducted from your ETH wallet right away. It will appear in your gas wallet within few minutes.</p>
+			<p>Gas wallet is used to pay for network fees and doesn't expire.</p>
+			{#if gasAmount}
+				<span class="flex justify-between">
+					<p>
+						Current balance: <span class="font-bold">{FormatString.Currency($accountInformation.replenishGasWalletBalanceFiat)}</span>
+					</p>
+					<p>
+						After funding: <span class="font-bold">{FormatString.Currency(number($accountInformation.replenishGasWalletBalanceFiat) + number(gasAmount))}</span>
+					</p>
+				</span>
+			{/if}
 		</div>
 	</ModalHandler>
 {/if}

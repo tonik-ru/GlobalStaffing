@@ -1823,6 +1823,12 @@ declare global {
 		toUser: string;
 	}
 
+	interface ReplenishFeeAccountInput {
+		replenishAmount: number;
+		fromAccountID: number;
+		dedicatedGasWallet?: string;
+	}
+
 	interface iCreateCreditResult {
 		authentication: iUserAuthenticationResult;
 		errors: iDataItem[];

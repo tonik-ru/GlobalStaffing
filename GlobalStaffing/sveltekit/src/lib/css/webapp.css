@@ -3692,16 +3692,16 @@ table.pr0 th:last-of-type {
 	left: 50%;
 	transform: translate(-50%, -50%);
 	background: var(--bg-frame);
-	border: 2px solid var(--border-color);
+	/* border: 2px solid var(--border-color); */
 	padding: 0px;
-	width: 22px;
-	height: 22px;
+	width: 24px;
+	height: 24px;
 	border-radius: 50%;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	color: var(--text-muted-light);
-	font-size: 9px;
+	font-size: 0.52rem;
 	font-weight: 600;
 	line-height: 1;
 }
