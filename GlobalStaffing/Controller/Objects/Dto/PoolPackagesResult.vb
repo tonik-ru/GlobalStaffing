@@ -256,6 +256,9 @@ Public Class PoolPackagesResult
         Public Property avgHashrate As Decimal
         Public Property unit As String
 
+        Public Property currentHashrate As Decimal
+        Public Property currentUnit As String
+
         Public Sub New()
         End Sub
         Public Sub New(DS As DataSet, statsDT As DataTable)
@@ -299,7 +302,10 @@ Public Class PoolPackagesResult
             Dim row = DS.Tables("dashHashrate").Select.FirstOrDefault
             If row IsNot Nothing Then
                 Me.avgHashrate = Math.Round(row("avgHashrate"), 4)
-                Me.unit = row("presentation").ToString
+                Me.unit = row("avgPresentation").ToString
+
+                Me.currentHashrate = Math.Round(row("currentHashrate"), 4)
+                Me.currentUnit = row("currentPresentation").ToString
             End If
 
         End Sub

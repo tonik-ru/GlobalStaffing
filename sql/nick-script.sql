@@ -18170,20 +18170,46 @@ begin
 	group by d.createDate, aa.name
 	order by d.createDate
 
-	select 'avgHashrate' = case 
-							when avg(avgHashrate) > 1000000 then avg(avgHashrate) / 1000000
-							when avg(avgHashrate) > 1000 then avg(avgHashrate) / 1000
-							else avg(avgHashrate)
-							end,
-			'presentation' = case 
-							when avg(avgHashrate) > 1000000 then 'P'
-							when avg(avgHashrate) > 1000 then 'T'
-							else 'G'
-							end
-	from nftMining.dbo.poolDeposits d
-	where (@fromDt is null or d.createDate > @fromDt)
-		and (@toDt is null or d.createDate < dateadd(day,1,@toDt))
-		and avgHashrate > 0
+	select d.avgHashrate, d.avgPresentation, s.avgHashrate 'currentHashrate', s.avgPresentation 'currentPresentation'
+	from 
+	(
+		select 'avgHashrate' = case 
+								when avg(hashrate) > 1000000 then avg(hashrate) / 1000000
+								when avg(hashrate) > 1000 then avg(hashrate) / 1000
+								else avg(hashrate)
+								end,
+				'avgPresentation' = case 
+								when avg(hashrate) > 1000000 then 'P'
+								when avg(hashrate) > 1000 then 'T'
+								else 'G'
+								end
+			from nftMining.dbo.nftMiningStats s with (NOLOCK)  
+				inner join @ids as ids on s.nftID = ids.id
+		where (@fromDt is null or s.createDate > @fromDt)
+					and (@toDt is null or s.createDate < dateadd(day,1,@toDt))
+					and hashrate is not null
+		
+	) as d
+	, 
+	(
+		select 'avgHashrate' = case 
+								when sum(w.minHashrateDec) > 1000000 then sum(w.minHashrateDec) / 1000000
+								when sum(w.minHashrateDec) > 1000 then sum(w.minHashrateDec) / 1000
+								else sum(w.minHashrateDec)
+								end ,
+				'avgPresentation' = case 
+								when sum(w.hourHashrateDec) > 1000000 then 'P'
+								when sum(w.hourHashrateDec) > 1000 then 'T'
+								else 'G'
+								end
+		from nftMining.dbo.nftMininStatsWorkers w with (NOLOCK)  
+			inner join (select max(w.id) 'id'
+				from nftMining.dbo.nftMininStatsWorkers w with (NOLOCK)  
+				inner join @ids as ids on w.nftID = ids.id
+				where w.createDate > dateadd(hour,-6,getdate())
+				group by assetID ) as x on x.id = w.id
+
+	) as s
 end
 GO
 
