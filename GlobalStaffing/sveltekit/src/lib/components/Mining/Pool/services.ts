@@ -918,6 +918,79 @@ export const PoolAllPackagesUIStoreUpdate = async (state: Partial<PoolAllPackage
 	return get(PoolAllPackagesUIStore) as PoolAllPackagesUIState;
 };
 
+export class PoolAllPackagesManageState {
+	editModalOpen: boolean = false;
+	editPackage: iPoolPackage | null = null;
+	editName: string = '';
+	editLocationID: number = 0;
+	editCostAdmin: number = 0;
+	editCostRemote: number = 0;
+	editCostOnsite: number = 0;
+	editCostHost: number = 0;
+	locations: iAccountNFTLocation[] = [];
+	loading: boolean = false;
+	saving: boolean = false;
+}
+export const PoolAllPackagesManageStore = writable<PoolAllPackagesManageState>(new PoolAllPackagesManageState());
+
+export class PoolAllPackagesManageService {
+	loadLocations = async () => {
+		await storeUpdate(PoolAllPackagesManageStore, { loading: true });
+		const response = await fetch.POSTJSONSILENT('getNFTLocations', {});
+		let res: iAccountNFTLocation[] = [];
+		if (response.ok) {
+			res = await response.json();
+		}
+		await storeUpdate(PoolAllPackagesManageStore, { locations: res, loading: false });
+		return res;
+	};
+
+	openEditModal = async (pkg: iPoolPackage) => {
+		await this.loadLocations();
+		const state = new PoolAllPackagesManageState();
+		state.editModalOpen = true;
+		state.editPackage = pkg;
+		state.editName = pkg.name || '';
+		state.editLocationID = pkg.locationID || 0;
+		state.editCostAdmin = pkg.locationCostAdmin || 0;
+		state.editCostRemote = pkg.locationCostRemote || 0;
+		state.editCostOnsite = pkg.locationCostOnsite || 0;
+		state.editCostHost = pkg.locationCostHost || 0;
+		state.locations = get(PoolAllPackagesManageStore).locations;
+		await storeUpdate(PoolAllPackagesManageStore, state, { replace: true });
+	};
+
+	closeEditModal = async () => {
+		await storeUpdate(PoolAllPackagesManageStore, new PoolAllPackagesManageState(), { replace: true });
+	};
+
+	savePackage = async () => {
+		const state = get(PoolAllPackagesManageStore);
+		if (!state.editPackage) return;
+
+		await storeUpdate(PoolAllPackagesManageStore, { saving: true });
+		const payload = {
+			nftID: state.editPackage.id,
+			name: state.editName,
+			locationID: state.editLocationID,
+			costAdmin: state.editCostAdmin,
+			costRemote: state.editCostRemote,
+			costOnsite: state.editCostOnsite,
+			costHost: state.editCostHost
+		};
+		const response = await fetch.POSTJSONSILENT('updatePoolPackage', payload);
+		await storeUpdate(PoolAllPackagesManageStore, { saving: false });
+
+		if (response.ok) {
+			await this.closeEditModal();
+			const poolAllPackagesService = new PoolAllPackagesService();
+			await poolAllPackagesService.init();
+			return true;
+		}
+		return false;
+	};
+}
+
 export class PoolAllPackagesUIData {
 	breakdownHeaders: iDataGridDynamicHeader[] = [
 		{ text: 'Name', id: 'name', sortable: true },
@@ -966,11 +1039,11 @@ export class PoolAllPackagesUIData {
 		{ text: 'Package', id: 'name', sortable: true },
 		{ text: 'Facility', id: 'location', sortable: true },
 		{ text: 'Active', id: 'countActive', sortable: true, dataType:'boolean-graphic', maxWidth: 80 },
-		{ text: 'Cost', id: 'locationCost', dataType: 'number', sortable: true, suffix: '¢/kw' },
 		{ text: 'Cost Admin', id: 'locationCostAdmin', dataType: 'number', sortable: true, suffix: '¢/kw' },
 		{ text: 'Cost Remote', id: 'locationCostRemote', dataType: 'number', sortable: true, suffix: '¢/kw' },
 		{ text: 'Cost Onsite', id: 'locationCostOnsite', dataType: 'number', sortable: true, suffix: '¢/kw' },
 		{ text: 'Cost Host', id: 'locationCostHost', dataType: 'number', sortable: true, suffix: '¢/kw' },
+		{ text: 'Cost Total', id: 'locationCost', dataType: 'number', sortable: true, suffix: '¢/kw', class:'text-end t-6', cellClass:'text-end t-6' },
 	];
 }
 

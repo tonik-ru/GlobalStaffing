@@ -4,7 +4,7 @@
 	import { FormatString } from '$services/utilities/format';
 	import { device, isProduction, jumpTo } from '$lib/services/utilities/general';
 	import { permissions } from '$services/utilities/permissions';
-	import { PoolAllPackagesService, PoolAllPackagesStore, PoolAllPackagesUIData, PoolService, PoolStore, PoolAllPackagesUIStore } from './services';
+	import { PoolAllPackagesService, PoolAllPackagesStore, PoolAllPackagesUIData, PoolService, PoolStore, PoolAllPackagesUIStore, PoolAllPackagesManageStore, PoolAllPackagesManageService } from './services';
 
 	import Charts from '$components/elements/Charts.svelte';
 	import ChartsPie from '$components/elements/ChartsPie.svelte';
@@ -15,9 +15,12 @@
 	import DaysSelect from '$components/elements/DaysSelect.svelte';
 	import Dropdown from '$components/elements/Dropdown.svelte';
 	import Toggle from '$components/elements/Toggle.svelte';
+	import SideModal from '$components/elements/SideModal.svelte';
+	import Input from '$components/elements/Input.svelte';
 
 	const poolService = new PoolService();
 	const poolAllPackagesService = new PoolAllPackagesService();
+	const poolAllPackagesManageService = new PoolAllPackagesManageService();
 	const uiData = new PoolAllPackagesUIData();
 
 	let lastPoolPackages: iPoolPackagesResult | undefined = undefined;
@@ -46,6 +49,8 @@
 	// Derive chartData from store and UI state
 	$: chartData = poolAllPackagesService.getChartData($PoolAllPackagesUIStore.chartType);
 </script>
+
+
 
 {#if $PoolStore.poolPackages?.dashboard}
 	<div class="flex w-full! flex-col gap-0 md:gap-4">
@@ -395,7 +400,7 @@
 						{
 									title: 'Manage',
 									name: 'manage',
-									visibility: $permissions.isLoggedIn && ($permissions.wallets || $permissions.payment) && !$PoolStore.watcher && !isProduction,
+									visibility: $permissions.isLoggedIn && ($permissions.wallets || $permissions.payment) && !$PoolStore.watcher && $PoolStore.mode === 0 && !isProduction,
 									icon: $device.desktop ? 'outline/wand' : undefined,
 									iconSize: 12,
 									classNames: $device.desktop ? 'ms-auto' : ''
@@ -750,7 +755,7 @@
 						</GridVirtualUnframed>
 					</div>
 
-				{:else if $PoolAllPackagesUIStore.activeTab === 'manage' && $permissions.isLoggedIn && !$PoolStore.watcher}
+				{:else if $PoolAllPackagesUIStore.activeTab === 'manage' && $permissions.isLoggedIn && !$PoolStore.watcher && $PoolStore.mode === 0}
 				<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-2 md:p-3">
 					<GridVirtualUnframed
 						search
@@ -762,7 +767,7 @@
 						showActionsColumn={false}
 						enableResizing={false}
 						showGridLines={false}
-						rowClick={(item) => openPackage(item)}
+						rowClick={(item) => poolAllPackagesManageService.openEditModal(item)}
 						toolbarClassName="items-center!"
 					>
 						<div slot="toolbar-left">
@@ -781,4 +786,62 @@
 			{/key}
 		</div>
 	</div>
+{/if}
+
+{#if $PoolAllPackagesManageStore.editModalOpen}
+	<SideModal
+		bind:open={$PoolAllPackagesManageStore.editModalOpen}
+		title="Edit Package"
+		actionText={$PoolAllPackagesManageStore.saving ? 'Saving...' : 'Save'}
+		width={450}
+		on:submit={() => poolAllPackagesManageService.savePackage()}
+	>
+		<div class="flex flex-col gap-4">
+			<Input
+				label="Package Name"
+				bind:value={$PoolAllPackagesManageStore.editName}
+				placeholder="Enter package name"
+			/>
+
+			<Dropdown
+				label="Facility Location"
+				items={$PoolAllPackagesManageStore.locations}
+				bind:selectedValue={$PoolAllPackagesManageStore.editLocationID}
+				placeholder="Select facility"
+				itemsConstructor="text:name, value:id"
+				searchable
+			/>
+
+			<div class="flex flex-col gap-3">
+				<Label text="Cost Settings (¢/kW)" className="fs90 m0" />
+				
+				<div class="grid grid-cols-2 gap-3">
+					<Input
+						label="Admin Cost"
+						type="number"
+						bind:value={$PoolAllPackagesManageStore.editCostAdmin}
+						suffix="¢/kW"
+					/>
+					<Input
+						label="Remote Cost"
+						type="number"
+						bind:value={$PoolAllPackagesManageStore.editCostRemote}
+						suffix="¢/kW"
+					/>
+					<Input
+						label="Onsite Cost"
+						type="number"
+						bind:value={$PoolAllPackagesManageStore.editCostOnsite}
+						suffix="¢/kW"
+					/>
+					<Input
+						label="Host Cost"
+						type="number"
+						bind:value={$PoolAllPackagesManageStore.editCostHost}
+						suffix="¢/kW"
+					/>
+				</div>
+			</div>
+		</div>
+	</SideModal>
 {/if}
