@@ -607,7 +607,7 @@ Public Class ReplenishmentHandler
 
                 'params.Add(New SqlParameter("@timeToComplete", span.Ticks))
                 'params.Add(New SqlParameter("@estimateFee", estimatedFee.SendingFee))
-                params.Add(New SqlParameter("@notes", "gas replenish: " & Profile.toAddress))
+                params.Add(New SqlParameter("@notes", "gas replenish: " & TargetAddress))
                 If CheckingWallet.bbAddress <> "" Then
                     params.Add(New SqlParameter("@fromWalletBB", CheckingWallet.bbAddress))
                 End If
