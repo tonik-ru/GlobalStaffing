@@ -1453,9 +1453,9 @@ Public Class siteUsers
         output.investWallet = WalletPoolMgr.GetWalletsV2Async(coin, tmpCustomer).GetAwaiter().GetResult().First(Function(x) String.Compare(x.Wallet.network, coin.Network) = 0)
         Dim bbWallet = output.entryWallet
 
-        If output.entryWallet.Provider <> eNetworkProvider.Blockchain Then
-            bbWallet = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter().GetResult()
-        End If
+        'If output.entryWallet.Provider <> eNetworkProvider.Blockchain Then
+        '    bbWallet = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter().GetResult()
+        'End If
 
 
 
@@ -1528,8 +1528,8 @@ Public Class siteUsers
         params.Add(New SqlParameter("@refundWalletProviderData", output.refundWallet.Wallet.walletData))
         params.Add(New SqlParameter("@refundWalletProviderId", output.refundWallet.Provider))
         params.Add(New SqlParameter("@reserveId", reserveId))
-        params.Add(New SqlParameter("@bbWallet", bbWallet.Address))
-        params.Add(New SqlParameter("@bbSecretKeyID", bbWallet.EncodedKey))
+        'params.Add(New SqlParameter("@bbWallet", bbWallet.Address))
+        'params.Add(New SqlParameter("@bbSecretKeyID", bbWallet.EncodedKey))
 
         If company <> "" Then params.Add(New SqlParameter("@company", company))
         If address1 <> "" Then params.Add(New SqlParameter("@address1", address1))
@@ -1540,10 +1540,10 @@ Public Class siteUsers
         If country <> "" Then params.Add(New SqlParameter("@country", country))
         If phone <> "" Then params.Add(New SqlParameter("@phone", phone))
 
-        params.Add(New SqlParameter("@allowGasReplenish", 1))
+        'params.Add(New SqlParameter("@allowGasReplenish", 1))
 
         If mining Then
-            params.Add(New SqlParameter("@allowSystemExchange", 1))
+            'params.Add(New SqlParameter("@allowSystemExchange", 1))
 
             Dim key As Byte()
             ReDim key(32)

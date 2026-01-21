@@ -10,6 +10,7 @@ Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto.ExchangeService
 Imports Microsoft.Ajax.Utilities
+Imports MiningcoreClient
 Imports OfficeOpenXml.LoadFunctions
 Imports Org.BouncyCastle.Asn1.Cms
 Imports Org.BouncyCastle.Crypto.Tls
@@ -2210,7 +2211,7 @@ Public Class restNFT
         End If
         'Threading.Thread.Sleep(3000)
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(GetNFTAsset(req, customerID, (watcher Is Nothing))), Encoding.UTF8, "application/json")
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(GetNFtAsset(req, customerID, (watcher Is Nothing))), Encoding.UTF8, "application/json")
 
         Return res
     End Function
@@ -3255,6 +3256,47 @@ Public Class restNFT
                                         End Sub)
             output.PayoutInfo.AmountFiat *= rate
         End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function GetPoolStats(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim minincoreClient As New MiningcoreClient.Client()
+        Dim poolRes As GetPoolEarningsResponse
+        Try
+            Dim poolreq = New GetPoolEarningsRequest With {
+                .ApiKey = "AK_ff96a7e7-7be0-4ff7-9015-c487c1450e00",
+                .PageSize = 1000,
+                .PeriodStart = Today.AddMonths(-1),
+                .PeriodEnd = Today
+                }
+            poolRes = System.Threading.Tasks.Task.Run(Async Function() Await minincoreClient.PoolEarningsAsync(poolreq).ConfigureAwait(False)).GetAwaiter.GetResult
+        Catch ex As Net.WebException
+            Dim sr As New IO.StreamReader(ex.Response.GetResponseStream())
+            Throw New Exception(sr.ReadToEnd)
+        End Try
+
+        Dim DT As New DataTable
+        DT.Columns.Add(New DataColumn("pool_credit_timestamp", GetType(DateTime)))
+        DT.Columns.Add(New DataColumn("pool_payment_method", GetType(String)))
+        DT.Columns.Add(New DataColumn("gross_doge_mined_qty", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("pool_fee_doge_qty", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("pool_fee_rate_pct", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("credit_id", GetType(String)))
+        DT.Columns.Add(New DataColumn("price_usd_at_credit", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("price_source", GetType(String)))
+        DT.Columns.Add(New DataColumn("price_capture_timestamp", GetType(DateTime)))
+
+
+
+
+
+        Dim breakdown As New List(Of DataRow())
+        breakdown.Add(DT.Select.ToArray)
+        Dim output As String = ""
+        output = restReports.BuildDelimited(breakdown, ",")
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
