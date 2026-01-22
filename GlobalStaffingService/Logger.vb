@@ -1,5 +1,7 @@
-﻿Imports GlobalStaffing
+﻿Imports System.Configuration
+Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
+Imports GlobalStaffingCrypto.Core
 
 Public Class Logger
     Implements GlobalStaffing.ILogger
@@ -7,6 +9,7 @@ Public Class Logger
 
     Private Shared ReadOnly Rdm As Random = New Random()
     Public Prefix As String
+    Public Shared ServerTag As String
     Private _msgService As MessagesService
 
     Private Shared errorCache As DataTable
@@ -16,6 +19,10 @@ Public Class Logger
 
     Shared Sub New()
         LogPath = "c:\Log\"
+        ServerTag = ConfigurationManager.AppSettings.Item("LogServerTag")
+        If String.IsNullOrEmpty(ServerTag) Then
+            ServerTag = "not set"
+        End If
 
         errorCache = New DataTable With {.TableName = "ErrorCache"}
         errorCache.Columns.AddRange({New DataColumn("loc", GetType(String)), New DataColumn("msg", GetType(String)), New DataColumn("dt", GetType(Date))})
@@ -113,11 +120,14 @@ Public Class Logger
     Protected Async Function DispatchToTelegram(message As String) As Task(Of Boolean)
         If Not CopyToTelegram Then Return True
         If isDebugMode Then Return True
+        Dim text = $"Server: {ServerTag}
+Log: {Prefix}
+Tag: {message}"
 
         Try
             Dim dst = If(message.Contains("SqlError"), eTelegramDestination.BbaAlertsSql, eTelegramDestination.BbaAlerts)
-            message = message.Substring(0, Math.Min(message.Length, 1024))
-            _msgService.EnqueueMessage(dst, message)
+            text = text.Substring(0, Math.Min(text.Length, 1024))
+            _msgService.EnqueueMessage(dst, text)
         Catch ex As Exception
             If LastNotification.AddSeconds(60) < Now Then
                 Return False
