@@ -46,8 +46,22 @@ Public Class MessageDispatcherHandler
 
         Dim Bot = New Telegram.Bot.TelegramBotClient(botInfo.Key)
         Dim parseMode? = If(msg.Destination = eTelegramDestination.MDAlert, Telegram.Bot.Types.Enums.ParseMode.Html, Telegram.Bot.Types.Enums.ParseMode.Markdown)
-        Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(botInfo.ChatId), msg.Message, parseMode).ConfigureAwait(False)
+        Dim strMsg = msg.Message
+        If parseMode = Telegram.Bot.Types.Enums.ParseMode.Markdown Then
+            strMsg = EscapeMarkdownV1(strMsg)
+        End If
+        Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(botInfo.ChatId), strMsg, parseMode).ConfigureAwait(False)
         _msgService.RemoveMessage(msg)
+    End Function
+
+    Public Function EscapeMarkdownV1(text As String) As String
+        If String.IsNullOrEmpty(text) Then Return text
+
+        ' Markdown V1 only recognizes these as special outside of entities
+        Return text.Replace("_", "\_") _
+               .Replace("*", "\*") _
+               .Replace("`", "\`") _
+               .Replace("[", "\[")
     End Function
 
     Private Function GetBotInfo(dst As eTelegramDestination) As BotInfo
