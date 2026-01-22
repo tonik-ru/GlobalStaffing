@@ -25,7 +25,7 @@ Namespace Biz.Services.Rates
 
             _providers.Add(RateProviderType.TES)
             '_providers.Add(RateProviderType.Binance)
-            _providers.Add(RateProviderType.GateIo)
+            '_providers.Add(RateProviderType.GateIo)
 
             _log = ServiceFactory.GetLogger()
         End Sub
