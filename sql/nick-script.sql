@@ -9610,41 +9610,41 @@ begin
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'DOGE','DOGE','DOGE'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'LTC','LTC','LTC'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'XRP','XRP','XRP'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBUSDC','BB Circle','BB'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBUSDT','BB Tether','BB'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBETH','BB Etherium','BB'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBBTC','BB Bitcoin','BB'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBWBTC','BB Wrapped Bitcoin','BB'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBZIL','BB Zilla','BB'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBETC','BB Etherium Classic','BB'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBDOGE','BB DOGE','BB'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBLTC','BB LTC','BB'
+	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBUSDC','BB Circle','BB'
+	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBUSDT','BB Tether','BB'
+	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBETH','BB Etherium','BB'
+	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBBTC','BB Bitcoin','BB'
+	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBWBTC','BB Wrapped Bitcoin','BB'
+	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBZIL','BB Zilla','BB'
+	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBETC','BB Etherium Classic','BB'
+	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBDOGE','BB DOGE','BB'
+	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBLTC','BB LTC','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'KDA','KDA','KDA'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBKDA','BB KDA','BB'
+	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBKDA','BB KDA','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'FLOKI','Floki','ETH'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBFLOKI','BB Floki','BB'
+	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBFLOKI','BB Floki','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'ETHFI','EthFi','ETH'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBETHFI','BB EthFi','BB'
 	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'PEPE','Pepe','ETH'
 	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBPEPE','BB Pepe','ETH'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'TRU','TruFi','ETH'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBTRU','BB TruFi','BB'
+	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBTRU','BB TruFi','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'SYN','Synapse','ETH'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBSYN','BB Synapse','BB'
+	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBSYN','BB Synapse','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'KAS','Kaspa','KAS'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBKAS','BB Kaspa','BB'
+	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBKAS','BB Kaspa','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'PYUSD','PYUSD','ETH'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBPYUSD','BB PYUSD','BB'
+	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBPYUSD','BB PYUSD','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BEL','BEL','BEL'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBBEL','BB BEL','BB'
+	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBBEL','BB BEL','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'JKC','JKC','JKC'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBJKC','BB JKC','BB'
+	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBJKC','BB JKC','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'PEP','PEP','PEP'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBPEP','BB PEP','BB'
+	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBPEP','BB PEP','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'LKY','LKY','LKY'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBLKY','BB LKY','BB'
+	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBLKY','BB LKY','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'PAXG','PAXG','ETH'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBPAXG','BB PAXG','BB'
+	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBPAXG','BB PAXG','BB'
 
 
 	INSERT INTO dbo.customerCoinCode
@@ -9672,7 +9672,7 @@ begin
 	select @updateBy, @id,1,1,1,1,1,1,1,1,1
 
 	insert into walletBlocks(customerID,blockchain)	select @id,'ETH'
-	insert into walletBlocks(customerID,blockchain)	select @id,'BBETH'
+	--insert into walletBlocks(customerID,blockchain)	select @id,'BBETH'
 	insert into walletBlocks(customerID,blockchain)	select @id,'BTC'
 
 	if isnull(@exchangeApiKey,'') != ''
@@ -15646,7 +15646,7 @@ ALTER proc [dbo].[spGetAvailableFeeFunds]
 @customerID int
 as
 
-select 'amount' = sum(amount)  - (select feeReplenishMin  from customer where id = @customerID ), 
+select 'amount' = isnull(sum(amount),0)  - (select feeReplenishMin  from customer where id = @customerID ), 
 	'pending' = isnull((select sum(estimateFee) from transactions with (NOLOCK) where customerid = @customerID and confirmStatus not in (0,2,3)),0)
 from transactionFees  with (NOLOCK) --(readpast)
 where customerID = @customerID
@@ -17125,7 +17125,7 @@ where deleteDate is null and createDate > = @fromDt and createDate < dateadd(day
 order by nftID, createDate desc
 GO
 
-create or ALTER   proc [dbo].[spGetActiveCustomer]
+create or ALTER proc [dbo].[spGetActiveCustomer]
 @customerID int,
 @userID int
 as
@@ -17168,7 +17168,7 @@ declare @accountIDs table (accID int primary key, customerID int, groupID int, t
 insert into @accountIDs
 select id,w.customerid,appGroupID,typeid,b.storageLastBlock,null 
 from customerAccount w 
-	inner join walletBlocks b on w.customerID = b.customerID and blockchain ='ETH'
+	left join walletBlocks b on w.customerID = b.customerID and blockchain ='ETH'
 	--inner join userCustomer uc on w.customerID = uc.customerID and uc.userID = @userID 
 where w.customerID = @customerID 
 and w.deletedate is null
