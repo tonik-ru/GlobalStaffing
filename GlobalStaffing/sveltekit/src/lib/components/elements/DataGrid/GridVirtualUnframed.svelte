@@ -1,4 +1,4 @@
-﻿<script lang="ts">
+<script lang="ts">
 	import { validateClickableTargets } from '$services/utilities/validate';
 
 	import { onMount, createEventDispatcher, onDestroy } from 'svelte';
@@ -107,7 +107,7 @@
 		if (!gridContainer || !isMounted) return;
 		if (skipAutoWidthRecalc) return;
 
-		const virtualListComp: HTMLElement = document.querySelector('vlh') as HTMLElement;
+		const virtualListComp: HTMLElement = gridContainer.querySelector('vlh') as HTMLElement;
 		let virtualListScrollbarWidth = 30;
 		if (virtualListComp) {
 			virtualListScrollbarWidth = gridContainer.offsetWidth - virtualListComp.offsetWidth;
@@ -508,7 +508,8 @@
 
 	// Cell width adjustment
 	const handleIncreaseWidth = (header: iDataGridDynamicHeader) => {
-		const headerElement = document.querySelector(`[data-key="${header.id}"]`);
+		if (!gridContainer) return;
+		const headerElement = gridContainer.querySelector(`[data-key="${header.id}"]`);
 		if (!headerElement) return;
 
 		const headerWidthMeasure = parseInt(getComputedStyle(headerElement.closest('.grid-cell') as HTMLElement).width) ?? 0;
@@ -542,13 +543,13 @@
 	let skipAutoWidthRecalc = false;
 
 	function handleResizeStart(e: MouseEvent, header: iDataGridDynamicHeader) {
-		if (!enableResizing) return;
+		if (!enableResizing || !gridContainer) return;
 		e.stopPropagation();
 		body.classList.add('resizing');
 		resizing = true;
 		resizeHeader = header;
 
-		const headerElement = document.querySelector(`[data-key="${header.id}"]`);
+		const headerElement = gridContainer.querySelector(`[data-key="${header.id}"]`);
 		if (!headerElement) return;
 
 		const computedWidth = parseInt(getComputedStyle(headerElement.closest('.grid-cell') as HTMLElement).width) ?? 0;
@@ -581,9 +582,9 @@
 	}
 
 	function handleResizeMove(e: MouseEvent) {
-		if (!resizing || !resizeHeader) return;
+		if (!resizing || !resizeHeader || !gridContainer) return;
 		const containerRect = gridContainer.getBoundingClientRect();
-		const headerElement = document.querySelector(`[data-key="${resizeHeader.id}"]`);
+		const headerElement = gridContainer.querySelector(`[data-key="${resizeHeader.id}"]`);
 		if (!headerElement) return;
 
 		// Get minimum width from CSS or from header
@@ -618,9 +619,9 @@
 				skipAutoWidthRecalc = false;
 			}, 100);
 
-			// Apply width directly to all cells with this header's key
+			// Apply width directly to all cells with this header's key within this grid
 			const widthPx = `${newWidth}px`;
-			const allCells = document.querySelectorAll(`[data-key="${resizeHeader.id}"]`);
+			const allCells = gridContainer?.querySelectorAll(`[data-key="${resizeHeader.id}"]`) ?? [];
 			allCells.forEach((cell) => {
 				const el = cell as HTMLElement;
 				el.style.width = widthPx;
@@ -649,7 +650,7 @@
 		if (!gridContainer || !gridHeader) return;
 
 		headerItems.forEach((header) => {
-			const headerCells = document.querySelectorAll(`[data-key="${header.id}"]`);
+			const headerCells = gridContainer.querySelectorAll(`[data-key="${header.id}"]`);
 			const width = getCellWidth(header);
 			const maxW = header.maxWidth ? `${header.maxWidth}px` : width;
 
@@ -686,11 +687,11 @@
 	}
 
 	function handleDragOver(e: DragEvent, header: iDataGridDynamicHeader) {
-		if (!draggedHeader || draggedHeader === header || !enableReordering) return;
+		if (!draggedHeader || draggedHeader === header || !enableReordering || !gridContainer) return;
 		const t = e.target as HTMLElement;
 		const cell = t.closest('.grid-cell');
 		cell?.classList.add('drag-over');
-		const headerCellTexts = document.querySelectorAll('.headerCellText');
+		const headerCellTexts = gridContainer.querySelectorAll('.headerCellText');
 		headerCellTexts.forEach((headerCellText) => headerCellText.classList.remove('dragging'));
 		e.preventDefault();
 		dragOverHeader = header;
@@ -708,7 +709,7 @@
 
 	function handleDragEnd() {
 		if (!enableReordering) return;
-		const headerCellTexts = document.querySelectorAll('.headerCellText');
+		const headerCellTexts = gridContainer?.querySelectorAll('.headerCellText') ?? [];
 		headerCellTexts.forEach((headerCellText) => {
 			headerCellText.classList.remove('dragging');
 			headerCellText.closest('.grid-cell')?.classList.remove('drag-over');
@@ -838,7 +839,7 @@
 		allHeaders.forEach((header) => {
 			const width = getCellWidth(header);
 			const maxW = header.maxWidth ? `${header.maxWidth}px` : width;
-			const headerCells = document.querySelectorAll(`[data-key="${header.id}"]`);
+			const headerCells = gridContainer.querySelectorAll(`[data-key="${header.id}"]`);
 
 			headerCells.forEach((cell) => {
 				const el = cell as HTMLElement;
@@ -848,7 +849,7 @@
 		});
 
 		allHeaders.forEach((header) => {
-			const headerCells = document.querySelectorAll(`[data-key="${header.id}"]`);
+			const headerCells = gridContainer.querySelectorAll(`[data-key="${header.id}"]`);
 			const width = getCellWidth(header);
 			const maxW = header.maxWidth ? `${header.maxWidth}px` : width;
 

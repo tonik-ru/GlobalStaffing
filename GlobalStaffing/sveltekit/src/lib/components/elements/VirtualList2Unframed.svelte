@@ -71,6 +71,8 @@
 	let scrollReconcileTimeout: ReturnType<typeof setTimeout> | null = null;
 	let isScrolling = false;
 	let pendingScrollUpdate = false;
+	let isResizing = false;
+	let resizeDebounceTimeout: ReturnType<typeof setTimeout> | null = null;
 
 	// Calculate container offset relative to the scrolling frame (bbAppShellMain or window)
 	// Cache the offset to prevent fluctuations during scroll
@@ -108,11 +110,9 @@
 	}
 
 	function updateViewportHeight() {
-		if (!gridContainer) return;
+		if (!gridContainer || isResizing) return;
 		const vr = getViewportRect();
 		const cr = gridContainer.getBoundingClientRect();
-		// Use the visible space from the container's top within the viewport down to the viewport bottom.
-		// This avoids initial clipping when the container hasn't grown with padding yet.
 		const topOverlap = Math.max(vr.top, cr.top);
 		const height = Math.max(0, vr.bottom - topOverlap);
 		viewport_height = height;
@@ -149,7 +149,7 @@
 	}
 
 	function updateStickyScrollbar() {
-		if (!scrollContainer) return;
+		if (!scrollContainer || isResizing) return;
 		const hasHorizontalScroll = scrollContainer.scrollWidth > scrollContainer.clientWidth;
 		if (!hasHorizontalScroll) {
 			showStickyScrollbar = false;
@@ -180,6 +180,20 @@
 		if (headerScrollContainer) {
 			headerScrollContainer.scrollLeft = stickyScrollbar.scrollLeft;
 		}
+	}
+
+	function handleWindowResize() {
+		isResizing = true;
+		if (resizeDebounceTimeout) clearTimeout(resizeDebounceTimeout);
+		resizeDebounceTimeout = setTimeout(() => {
+			isResizing = false;
+			if (!mounted) return;
+			updateViewportHeight();
+			updateStickyScrollbar();
+			if (hasBeenInView || isInViewport()) {
+				calculateVisibleRange();
+			}
+		}, 150);
 	}
 
 	// whenever `items` changes, invalidate the current heightmap
@@ -282,9 +296,8 @@
 		height_map.length = items.length;
 	}
 
-	// Core scroll calculation logic - extracted for reuse
 	function calculateVisibleRange() {
-		// Always refresh rows reference before calculations
+		if (isResizing) return { adjustedScrollTop: 0, scrollDelta: 0 };
 		rows = contents?.children ?? [];
 
 		updateViewportHeight();
@@ -392,36 +405,28 @@
 		return { adjustedScrollTop, scrollDelta };
 	}
 
-	// Schedule a reconciliation after scrolling stops
 	function scheduleReconcile() {
-		if (scrollReconcileTimeout) {
-			clearTimeout(scrollReconcileTimeout);
-		}
+		if (scrollReconcileTimeout) clearTimeout(scrollReconcileTimeout);
 
-		// After scrolling stops, do a final reconciliation to ensure all rows are rendered
 		scrollReconcileTimeout = setTimeout(() => {
 			isScrolling = false;
-			// Force recalculation to catch any missed rows
-			if (mounted && (hasBeenInView || isInViewport())) {
-				// First pass: recalculate range
+			if (!mounted || isResizing) return;
+			if (hasBeenInView || isInViewport()) {
 				calculateVisibleRange();
-				// Force Svelte reactivity update by reassigning visible
 				visible = items.slice(start, end).map((data, i) => ({ index: i + start, data }));
-
-				// Second pass after a short delay to catch any stragglers
-				// This handles cases where DOM wasn't ready on first pass
 				requestAnimationFrame(() => {
-					if (mounted) {
+					if (mounted && !isResizing) {
 						rows = contents?.children ?? [];
 						calculateVisibleRange();
 					}
 				});
 			}
-		}, 50); // 50ms after last scroll event - faster reconciliation
+		}, 50);
 	}
 
 	async function handle_scroll() {
-		// Check if the grid is now in view
+		if (isResizing) return;
+
 		const inView = isInViewport();
 		if (inView && !hasBeenInView) {
 			hasBeenInView = true;
@@ -429,26 +434,18 @@
 			getContainerOffsetTop();
 		}
 
-		// Skip processing if not in view to prevent unnecessary calculations
-		if (!inView && !hasBeenInView) {
-			return;
-		}
+		if (!inView && !hasBeenInView) return;
 
 		isScrolling = true;
 		updateStickyScrollbar();
-
-		// Always schedule reconciliation for after scroll stops
 		scheduleReconcile();
 
-		// Use requestAnimationFrame to batch scroll updates for performance
-		// Only schedule one RAF at a time, but always process the latest scroll position
 		if (!pendingScrollUpdate) {
 			pendingScrollUpdate = true;
 			requestAnimationFrame(() => {
 				pendingScrollUpdate = false;
-				if (mounted) {
+				if (mounted && !isResizing) {
 					calculateVisibleRange();
-					// Re-check rows reference after DOM might have updated
 					rows = contents?.children ?? [];
 				}
 			});
@@ -532,7 +529,7 @@
 		}
 
 		window.addEventListener('scroll', updateStickyScrollbar, { passive: true });
-		window.addEventListener('resize', updateStickyScrollbar, { passive: true });
+		window.addEventListener('resize', handleWindowResize, { passive: true });
 		setTimeout(updateStickyScrollbar, 200);
 
 		// initialize viewport height metrics
@@ -548,9 +545,9 @@
 		try {
 			if (typeof ResizeObserver !== 'undefined') {
 				const ro = new ResizeObserver(() => {
+					if (isResizing || !mounted) return;
 					updateViewportHeight();
 					updateStickyScrollbar();
-					// Only handle scroll if in view to prevent unnecessary recalculations
 					if (hasBeenInView || isInViewport()) {
 						calculateVisibleRange();
 					}
@@ -558,7 +555,6 @@
 				if (viewport) ro.observe(viewport);
 				if (gridContainer) ro.observe(gridContainer);
 				if (scrollContainer) ro.observe(scrollContainer);
-				// store on element to clean up later
 				(gridContainer as any).__vl_ro = ro;
 			}
 		} catch {}
@@ -587,7 +583,8 @@
 		}
 
 		window.removeEventListener('scroll', updateStickyScrollbar);
-		window.removeEventListener('resize', updateStickyScrollbar);
+		window.removeEventListener('resize', handleWindowResize);
+		if (resizeDebounceTimeout) clearTimeout(resizeDebounceTimeout);
 
 		try {
 			const ro: ResizeObserver | undefined = (gridContainer as any)?.__vl_ro;
@@ -615,7 +612,7 @@
 		</vlh>
 	</div>
 	<!-- Body scroll container -->
-	<div class="vl-scroll scrollbar-thin" bind:this={scrollContainer}>
+	<div class="vl-scroll scrollbar-thin" class:vl-resizing={isResizing} bind:this={scrollContainer}>
 		{#if Array.isArray(items) && items.length}
 			<vlc bind:this={contents} style="padding-top: {top}px; padding-bottom: {bottom}px; width:100%; min-height: {estimatedTotalHeight}px;">
 				{#each visible as row}
@@ -632,7 +629,7 @@
 	</div>
 </svelte-virtual-list-viewport>
 
-{#if showStickyScrollbar}
+{#if showStickyScrollbar && !isResizing}
 	<div class="vl-sticky-scrollbar scrollbar-thin" bind:this={stickyScrollbar} on:scroll={syncMainToSticky} style="left: {stickyScrollbarLeft}px; width: {stickyScrollbarContainerWidth}px;">
 		<div bind:this={stickyScrollbarInner} class="vl-sticky-scrollbar-inner" style="width: {stickyScrollbarWidth}px;"></div>
 	</div>
@@ -656,6 +653,10 @@
 		overflow-y: hidden;
 		width: calc(100% - 1px);
 		overflow-anchor: none;
+	}
+
+	.vl-scroll.vl-resizing {
+		overflow-x: hidden;
 	}
 
 	.vl-header-scroll {

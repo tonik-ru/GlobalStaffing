@@ -292,7 +292,7 @@
 						</div>
 						{#if $PoolStore.selectedPackageID && $permissions.isLoggedIn && ($permissions.wallets || $permissions.payment) && !$PoolStore.watcher && $PoolStore.poolPackages?.packages?.length}
 							<Button text="Manage" icon="outline/wand" iconSize={12} size="sm" kind="default" className="fs80 px-3" onClick={handleManageTabJump} />
-						{:else if !$PoolStore.selectedPackageID && $PoolStore.poolPackages?.packages?.length && $permissions.isLoggedIn && !$PoolStore.watcher && !isProduction}
+						{:else if !$PoolStore.selectedPackageID && $PoolStore.poolPackages?.packages?.length && $permissions.isLoggedIn && !$PoolStore.watcher && $PoolStore.mode === 0}
 							<Button text="Manage" icon="outline/wand" iconSize={12} size="sm" kind="default" className="fs80 px-3" onClick={handleAllPackagesManageTabJump} />
 						{/if}
 					</div>
@@ -635,7 +635,7 @@
 								{
 									title: 'Manage',
 									name: 'manage',
-									visibility: $permissions.isLoggedIn && ($permissions.wallets || $permissions.payment) && !$PoolStore.watcher,
+									visibility: $permissions.isLoggedIn && ($permissions.wallets || $permissions.payment) && !$PoolStore.watcher && $PoolStore.mode === 0,
 									icon: $device.desktop ? 'outline/wand' : undefined,
 									iconSize: 12,
 									classNames: $device.desktop ? 'ms-auto' : ''

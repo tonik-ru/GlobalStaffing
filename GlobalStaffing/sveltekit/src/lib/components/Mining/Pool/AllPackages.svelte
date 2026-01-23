@@ -4,6 +4,8 @@
 	import { FormatString } from '$services/utilities/format';
 	import { device, isProduction, jumpTo } from '$lib/services/utilities/general';
 	import { permissions } from '$services/utilities/permissions';
+	import { getCountries, getStates } from '$lib/services/misc/getCountriesStates';
+	import { ePowerType } from '$lib/services/misc/types';
 	import { PoolAllPackagesService, PoolAllPackagesStore, PoolAllPackagesUIData, PoolService, PoolStore, PoolAllPackagesUIStore, PoolAllPackagesManageStore, PoolAllPackagesManageService } from './services';
 
 	import Charts from '$components/elements/Charts.svelte';
@@ -17,6 +19,34 @@
 	import Toggle from '$components/elements/Toggle.svelte';
 	import SideModal from '$components/elements/SideModal.svelte';
 	import Input from '$components/elements/Input.svelte';
+	import GridLoader from '$components/loaders/components/GridLoader.svelte';
+
+	let locationCountries: any;
+	let locationStates: any;
+
+	const powerTypeItems = Object.keys(ePowerType)
+		.filter(key => isNaN(Number(key)))
+		.map(key => ({ text: key, value: ePowerType[key as keyof typeof ePowerType] }));
+
+	const getLocationState = async (country: string) => {
+		if (!country) return;
+		locationStates = await getStates(country);
+	};
+
+	$: if ($PoolAllPackagesManageStore.editLocationModalOpen) {
+		(async () => {
+			if (!locationCountries) {
+				locationCountries = await getCountries();
+			}
+			if ($PoolAllPackagesManageStore.editLocationCountry && !locationStates) {
+				await getLocationState($PoolAllPackagesManageStore.editLocationCountry);
+			}
+		})();
+	}
+
+	$: if (!$PoolAllPackagesManageStore.editLocationModalOpen) {
+		locationStates = undefined;
+	}
 
 	const poolService = new PoolService();
 	const poolAllPackagesService = new PoolAllPackagesService();
@@ -48,6 +78,11 @@
 
 	// Derive chartData from store and UI state
 	$: chartData = poolAllPackagesService.getChartData($PoolAllPackagesUIStore.chartType);
+
+	// Load locations when Manage tab is active
+	$: if ($PoolAllPackagesUIStore.activeTab === 'manage' && $PoolAllPackagesManageStore.locations.length === 0) {
+		poolAllPackagesManageService.loadLocations();
+	}
 </script>
 
 
@@ -756,32 +791,58 @@
 					</div>
 
 				{:else if $PoolAllPackagesUIStore.activeTab === 'manage' && $permissions.isLoggedIn && !$PoolStore.watcher && $PoolStore.mode === 0}
-				<div class="bg-frame ss b-r flex w-full! flex-col gap-2 p-2 md:p-3">
-					<GridVirtualUnframed
-						search
-						itemRowClassName="fs85 md:fs90"
-						items={$PoolAllPackagesStore.packages}
-						headerItems={uiData.managePackagesHeaders}
-						showCheckboxes={false}
-						enableReordering={false}
-						showActionsColumn={false}
-						enableResizing={false}
-						showGridLines={false}
-						rowClick={(item) => poolAllPackagesManageService.openEditModal(item)}
-						toolbarClassName="items-center!"
-					>
-						<div slot="toolbar-left">
-							
-						</div>
-						<div slot="customCell" let:item let:header>
-							{#if header?.customCellID === 'down'}
-								<span class={item?.statusDown > 0 ? 'text-danger-orange' : 'text-success'}>{item?.statusDown}</span>
-							{:else if header?.customCellID === 'hashrate'}
-								<span>{Number(item.currentHashrate).toFixed(2)} {item.hashratePresentation}H/s</span>
-							{/if}
-						</div>
-					</GridVirtualUnframed>
-				</div>
+					<div class="bg-frame ss b-r flex w-full! flex-col p-2 md:p-3">
+						<GridVirtualUnframed
+							search
+							itemRowClassName="fs85 md:fs90"
+							items={$PoolAllPackagesStore.packages}
+							headerItems={uiData.managePackagesHeaders}
+							showCheckboxes={false}
+							enableReordering={false}
+							showActionsColumn={false}
+							enableResizing={false}
+							showGridLines={false}
+							rowClick={(item) => poolAllPackagesManageService.openEditModal(item)}
+							toolbarClassName="items-center!"
+						>
+							<div slot="toolbar-left">
+								<Label text="Packages" className="fs90 md:fs100 m0" />
+							</div>
+							<div slot="customCell" let:item let:header>
+								{#if header?.customCellID === 'down'}
+									<span class={item?.statusDown > 0 ? 'text-danger-orange' : 'text-success'}>{item?.statusDown}</span>
+								{:else if header?.customCellID === 'hashrate'}
+									<span>{Number(item.currentHashrate).toFixed(2)} {item.hashratePresentation}H/s</span>
+								{/if}
+							</div>
+						</GridVirtualUnframed>
+					</div>
+					<div class="bg-frame ss b-r flex w-full! flex-col  p-2 md:p-3">
+						{#if $PoolAllPackagesManageStore.loading}
+							<GridLoader columns={4} rows={5} />
+						{:else}
+							<GridVirtualUnframed
+								search
+								itemRowClassName="fs85 md:fs90"
+								items={$PoolAllPackagesManageStore.locations}
+								headerItems={uiData.manageLocationsHeaders}
+								showCheckboxes={false}
+								enableReordering={false}
+								showActionsColumn={false}
+								enableResizing={false}
+								showGridLines={false}
+								rowClick={(item) => poolAllPackagesManageService.openEditLocationModal(item)}
+								toolbarClassName="items-center!"
+							>
+								<div slot="toolbar-left">	<Label text="Locations" className="fs90 md:fs100 m0" /></div>
+								<div slot="customCell" let:item let:header>
+									{#if header?.customCellID === 'stateCountry'}
+										<span>{item?.state || ''}{item?.state && item?.country ? ', ' : ''}{item?.country || ''}</span>
+									{/if}
+								</div>
+							</GridVirtualUnframed>
+						{/if}
+					</div>
 				{/if}
 			{/key}
 		</div>
@@ -794,7 +855,7 @@
 		title="Edit Package"
 		actionText={$PoolAllPackagesManageStore.saving ? 'Saving...' : 'Save'}
 		width={450}
-		on:submit={() => poolAllPackagesManageService.savePackage()}
+		on:submit={() => poolAllPackagesManageService.savePackage($PoolAllPackagesManageStore.editPackage)}
 	>
 		<div class="flex flex-col gap-4">
 			<Input
@@ -819,29 +880,136 @@
 					<Input
 						label="Admin Cost"
 						type="number"
-						bind:value={$PoolAllPackagesManageStore.editCostAdmin}
+						bind:valueUnmasked={$PoolAllPackagesManageStore.editCostAdmin}
 						suffix="¢/kW"
 					/>
 					<Input
 						label="Remote Cost"
 						type="number"
-						bind:value={$PoolAllPackagesManageStore.editCostRemote}
+						bind:valueUnmasked={$PoolAllPackagesManageStore.editCostRemote}
 						suffix="¢/kW"
 					/>
 					<Input
 						label="Onsite Cost"
 						type="number"
-						bind:value={$PoolAllPackagesManageStore.editCostOnsite}
+						bind:valueUnmasked={$PoolAllPackagesManageStore.editCostOnsite}
 						suffix="¢/kW"
 					/>
 					<Input
 						label="Host Cost"
 						type="number"
-						bind:value={$PoolAllPackagesManageStore.editCostHost}
+						bind:valueUnmasked={$PoolAllPackagesManageStore.editCostHost}
 						suffix="¢/kW"
 					/>
 				</div>
 			</div>
+		</div>
+	</SideModal>
+{/if}
+
+{#if $PoolAllPackagesManageStore.editLocationModalOpen}
+	<SideModal
+		bind:open={$PoolAllPackagesManageStore.editLocationModalOpen}
+		title="Edit Location"
+		actionText={$PoolAllPackagesManageStore.savingLocation ? 'Saving...' : 'Save'}
+		width={450}
+		on:submit={() => poolAllPackagesManageService.saveLocation()}
+	>
+		<div class="flex flex-col gap-4">
+			<Input
+				label="Location Name"
+				bind:value={$PoolAllPackagesManageStore.editLocationName}
+				placeholder="Enter location name"
+			/>
+
+			<Input
+				label="Company"
+				bind:value={$PoolAllPackagesManageStore.editLocationCompany}
+				placeholder="Enter company name"
+			/>
+
+			<Input
+				label="Contact Name"
+				bind:value={$PoolAllPackagesManageStore.editLocationContactName}
+				placeholder="Enter contact name"
+			/>
+
+			<Input
+				label="Phone"
+				bind:value={$PoolAllPackagesManageStore.editLocationPhone}
+				placeholder="Enter phone number"
+			/>
+
+			{#if locationCountries}
+				<Dropdown
+					id="loc_country"
+					allowInitialRun
+					search
+					flags
+					addressAutocomplete={{
+						addressInputID: 'loc_address1',
+						postcodeInputID: 'loc_zip',
+						stateSelectID: 'loc_state',
+						cityInputID: 'loc_city'
+					}}
+					label="Country"
+					bind:selectedValue={$PoolAllPackagesManageStore.editLocationCountry}
+					placeholder="Choose a country"
+					items={locationCountries}
+					on:select={() => {
+						getLocationState($PoolAllPackagesManageStore.editLocationCountry);
+					}}
+					itemsConstructor="text:name,value:code"
+				/>
+			{/if}
+
+			<Input
+				id="loc_address1"
+				label="Address 1"
+				bind:value={$PoolAllPackagesManageStore.editLocationAddress1}
+				placeholder="Enter address"
+			/>
+
+			<Input
+				label="Address 2"
+				bind:value={$PoolAllPackagesManageStore.editLocationAddress2}
+				placeholder="Enter address line 2"
+			/>
+
+			<Input
+				id="loc_city"
+				label="City"
+				bind:value={$PoolAllPackagesManageStore.editLocationCity}
+				placeholder="Enter city"
+			/>
+
+			{#if locationStates}
+				<Dropdown
+					id="loc_state"
+					search
+					allowProgrammaticUpdate
+					label="State"
+					items={locationStates}
+					bind:selectedValue={$PoolAllPackagesManageStore.editLocationState}
+					placeholder="Choose a state"
+					itemsConstructor="text:Value,value:ID"
+				/>
+			{:else}
+				<Input
+					label="State"
+					bind:value={$PoolAllPackagesManageStore.editLocationState}
+					placeholder="Enter state"
+				/>
+			{/if}
+
+			<Input
+				id="loc_zip"
+				label="Zip"
+				bind:value={$PoolAllPackagesManageStore.editLocationZip}
+				placeholder="Enter zip code"
+			/>
+
+		
 		</div>
 	</SideModal>
 {/if}

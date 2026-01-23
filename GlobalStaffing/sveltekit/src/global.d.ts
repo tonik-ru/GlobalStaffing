@@ -2137,6 +2137,7 @@ declare global {
 			facilities: iPoolPackagesDashboardFacilities[];
 			miners: iPoolPackagesDashboardMiners[];
 			avgHashrate: number;
+			currentHashrate: number;
 			unit: PoolAllPackagesUnit;
 		};
 		packages: iPoolPackage[];

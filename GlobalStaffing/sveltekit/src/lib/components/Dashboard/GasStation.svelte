@@ -70,19 +70,37 @@
 
 	const walletWarningThreshold = 10;
 
-	const getWalletWarning = (value?: number | string | null) => {
-		const parsedValue = typeof value === 'string' ? Number(value) : value;
-		if (typeof parsedValue !== 'number' || Number.isNaN(parsedValue)) {
-			return '';
+	const getConsolidatedWalletWarning = (feesValue?: number | string | null, gasValue?: number | string | null) => {
+		const parseFees = typeof feesValue === 'string' ? Number(feesValue) : feesValue;
+		const parseGas = typeof gasValue === 'string' ? Number(gasValue) : gasValue;
+
+		const feesValid = typeof parseFees === 'number' && !Number.isNaN(parseFees);
+		const gasValid = typeof parseGas === 'number' && !Number.isNaN(parseGas);
+
+		if (!feesValid && !gasValid) return '';
+
+		const feesEmpty = feesValid && parseFees <= 0;
+		const gasEmpty = gasValid && parseGas <= 0;
+		const feesLow = feesValid && parseFees > 0 && parseFees <= walletWarningThreshold;
+		const gasLow = gasValid && parseGas > 0 && parseGas <= walletWarningThreshold;
+
+		if (feesEmpty && gasEmpty) {
+			return 'Gas and Fees wallets are empty. Please replenish.';
 		}
-		if (parsedValue === 0) {
-			return 'Balance is $0. Please replenish.';
+		if (feesEmpty) {
+			return 'Fees wallet is empty. Please replenish.';
 		}
-		if (parsedValue < 0) {
-			return 'Balance is negative. Please replenish.';
+		if (gasEmpty) {
+			return 'Gas wallet is empty. Please replenish.';
 		}
-		if (parsedValue <= walletWarningThreshold) {
-			return 'Balance is low. Please replenish soon.';
+		if (feesLow && gasLow) {
+			return 'Gas and Fees wallets are low. Please replenish soon.';
+		}
+		if (feesLow) {
+			return 'Fees wallet is low. Please replenish soon.';
+		}
+		if (gasLow) {
+			return 'Gas wallet is low. Please replenish soon.';
 		}
 		return '';
 	};
@@ -167,19 +185,11 @@
 				</span>
 			</div>
 			{#if !isProduction}
-				{#if getWalletWarning($escrow) || getWalletWarning($accountInformation.replenishGasWalletBalanceFiat)}
-					<div class="flex flex-row gap-1">
-						{#if getWalletWarning($escrow)}
-							<span class="bg-danger bg-danger-text b-r fs70 lh-sm t-4 h-danger-hover px-2 py-1" on:click={gotoBilling} on:keydown={handleBillingKeyDown} role="button" tabindex={0}>
-								{getWalletWarning($escrow)}
-							</span>
-						{/if}
-						{#if getWalletWarning($accountInformation.replenishGasWalletBalanceFiat)}
-							<span class="bg-danger bg-danger-text b-r fs70 lh-sm t-4 h-danger-hover px-2 py-1" on:click={gotoBilling} on:keydown={handleBillingKeyDown} role="button" tabindex={0}>
-								{getWalletWarning($accountInformation.replenishGasWalletBalanceFiat)}
-							</span>
-						{/if}
-					</div>
+				{@const warning = getConsolidatedWalletWarning($escrow, $accountInformation.replenishGasWalletBalanceFiat)}
+				{#if warning}
+					<span class="bg-danger bg-danger-text b-r fs80 lh-sm t-4 h-danger-hover px-2 py-1" on:click={gotoBilling} on:keydown={handleBillingKeyDown} role="button" tabindex={0}>
+						{warning}
+					</span>
 				{/if}
 			{/if}
 		</div>

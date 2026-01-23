@@ -9,10 +9,14 @@ const hidratePoppers = () => {
 		references.forEach((reference) => {
 			const [referenceClass, popperID] = reference.split('!!!');
 			const referenceElement = referenceClass ? document?.querySelector(`.${referenceClass}`) : null;
-			if (!referenceElement) {
-				const popper = document.querySelector(`#${popperID}`);
-				if (popper) {
-					popper.remove();
+			if (!referenceElement && popperID) {
+				try {
+					const popper = document.querySelector(`#${CSS.escape(popperID)}`);
+					if (popper) {
+						popper.remove();
+					}
+				} catch (e) {
+					console.warn('Invalid popper ID:', popperID);
 				}
 			}
 		});

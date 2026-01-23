@@ -391,7 +391,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 			actionName.toLowerCase().endsWith('gettoken') ||
 			location.pathname.toLowerCase().startsWith('/login');
 
-		if (!isSpecialEndpoint) {
+		if (!isSpecialEndpoint || !isProduction) {
 			startSessionExpireCountdown();
 		}
 

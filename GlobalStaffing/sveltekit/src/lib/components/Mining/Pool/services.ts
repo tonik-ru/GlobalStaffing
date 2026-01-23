@@ -1,4 +1,4 @@
-import { eAppLockType, eGetNFTStatsType, eResponseType } from '$lib/services/misc/types';
+import { eAppLockType, eGetNFTStatsType, eResponseType, eStatus, ePowerType } from '$lib/services/misc/types';
 import { accountsIncludingSub, storeUpdate, accountInformation } from '$services/utilities/stores';
 import { get, writable } from 'svelte/store';
 import { AssetsManagement, AssetsManagementInterface, AssetsManagementInterfaceSearch, AssetDetails } from '../Assets/services';
@@ -906,7 +906,7 @@ export class PoolAllPackagesUIState {
 	chartType: PoolAllPackagesChartType = 'revenue';
 	showDifficultyType: 1 | 2 = 1;
 	facilityChartType: 'percentage' | 'active' | 'down' = 'percentage';
-	activeTab: 'coins' | 'algos' | 'facilities' | 'miners' | 'packages' = 'coins';
+	activeTab: 'coins' | 'algos' | 'facilities' | 'miners' | 'packages' | 'manage' = 'coins';
 
 	selectedClientID: number = 0;
 	clientItems: ClientDropdownItem[] = [];
@@ -920,7 +920,7 @@ export const PoolAllPackagesUIStoreUpdate = async (state: Partial<PoolAllPackage
 
 export class PoolAllPackagesManageState {
 	editModalOpen: boolean = false;
-	editPackage: iPoolPackage | null = null;
+	editPackage: iPoolPackage | undefined = undefined;
 	editName: string = '';
 	editLocationID: number = 0;
 	editCostAdmin: number = 0;
@@ -930,13 +930,27 @@ export class PoolAllPackagesManageState {
 	locations: iAccountNFTLocation[] = [];
 	loading: boolean = false;
 	saving: boolean = false;
+	editLocationModalOpen: boolean = false;
+	editLocation: iAccountNFTLocation | undefined = undefined;
+	editLocationName: string = '';
+	editLocationCompany: string = '';
+	editLocationContactName: string = '';
+	editLocationPhone: string = '';
+	editLocationAddress1: string = '';
+	editLocationAddress2: string = '';
+	editLocationCity: string = '';
+	editLocationState: string = '';
+	editLocationZip: string = '';
+	editLocationCountry: string = '';
+	editLocationPowerType: ePowerType = ePowerType.None;
+	savingLocation: boolean = false;
 }
 export const PoolAllPackagesManageStore = writable<PoolAllPackagesManageState>(new PoolAllPackagesManageState());
 
 export class PoolAllPackagesManageService {
 	loadLocations = async () => {
 		await storeUpdate(PoolAllPackagesManageStore, { loading: true });
-		const response = await fetch.POSTJSONSILENT('getNFTLocations', {});
+		const response = await fetch.POSTJSONSILENT('getNFTLocations', {}, {cache: true, cacheMaxAgeSeconds: 60 * 3});
 		let res: iAccountNFTLocation[] = [];
 		if (response.ok) {
 			res = await response.json();
@@ -964,27 +978,87 @@ export class PoolAllPackagesManageService {
 		await storeUpdate(PoolAllPackagesManageStore, new PoolAllPackagesManageState(), { replace: true });
 	};
 
-	savePackage = async () => {
-		const state = get(PoolAllPackagesManageStore);
-		if (!state.editPackage) return;
-
+	savePackage = async (location?: iPoolPackage) => {
+		if (!location) {
+			throw new Error('Location is required');
+		}
 		await storeUpdate(PoolAllPackagesManageStore, { saving: true });
-		const payload = {
-			nftID: state.editPackage.id,
-			name: state.editName,
-			locationID: state.editLocationID,
-			costAdmin: state.editCostAdmin,
-			costRemote: state.editCostRemote,
-			costOnsite: state.editCostOnsite,
-			costHost: state.editCostHost
-		};
-		const response = await fetch.POSTJSONSILENT('updatePoolPackage', payload);
+		const payload = { ...location, status: eStatus.Updated };
+		const response = await fetch.POSTJSONSILENT('saveNFTPoolPackage', payload);
 		await storeUpdate(PoolAllPackagesManageStore, { saving: false });
 
 		if (response.ok) {
 			await this.closeEditModal();
 			const poolAllPackagesService = new PoolAllPackagesService();
 			await poolAllPackagesService.init();
+			return true;
+		}
+		return false;
+	};
+
+	openEditLocationModal = async (location: iAccountNFTLocation) => {
+		const state = get(PoolAllPackagesManageStore);
+		state.editLocationModalOpen = true;
+		state.editLocation = location;
+		state.editLocationName = location.name || '';
+		state.editLocationCompany = location.company || '';
+		state.editLocationContactName = location.contactName || '';
+		state.editLocationPhone = location.phone || '';
+		state.editLocationAddress1 = location.address1 || '';
+		state.editLocationAddress2 = location.address2 || '';
+		state.editLocationCity = location.city || '';
+		state.editLocationState = location.state || '';
+		state.editLocationZip = location.zip || '';
+		state.editLocationCountry = location.country || '';
+		state.editLocationPowerType = location.powerType ?? ePowerType.None;
+		await storeUpdate(PoolAllPackagesManageStore, state, { replace: false });
+	};
+
+	closeEditLocationModal = async () => {
+		const state = get(PoolAllPackagesManageStore);
+		state.editLocationModalOpen = false;
+		state.editLocation = undefined;
+		state.editLocationName = '';
+		state.editLocationCompany = '';
+		state.editLocationContactName = '';
+		state.editLocationPhone = '';
+		state.editLocationAddress1 = '';
+		state.editLocationAddress2 = '';
+		state.editLocationCity = '';
+		state.editLocationState = '';
+		state.editLocationZip = '';
+		state.editLocationCountry = '';
+		state.editLocationPowerType = ePowerType.None;
+		await storeUpdate(PoolAllPackagesManageStore, state, { replace: false });
+	};
+
+	saveLocation = async () => {
+		const state = get(PoolAllPackagesManageStore);
+		if (!state.editLocation) {
+			return false;
+		}
+		await storeUpdate(PoolAllPackagesManageStore, { savingLocation: true });
+		const updatedLocation: iAccountNFTLocation = {
+			...state.editLocation,
+			name: state.editLocationName,
+			company: state.editLocationCompany,
+			contactName: state.editLocationContactName,
+			phone: state.editLocationPhone,
+			address1: state.editLocationAddress1,
+			address2: state.editLocationAddress2,
+			city: state.editLocationCity,
+			state: state.editLocationState,
+			zip: state.editLocationZip,
+			country: state.editLocationCountry,
+			powerType: state.editLocationPowerType,
+			status: eStatus.Updated
+		};
+		const response = await fetch.POSTJSONSILENT('saveNFTLocation', [updatedLocation]);
+		await storeUpdate(PoolAllPackagesManageStore, { savingLocation: false });
+
+		if (response.ok) {
+			await this.closeEditLocationModal();
+			await this.loadLocations();
 			return true;
 		}
 		return false;
@@ -1044,6 +1118,15 @@ export class PoolAllPackagesUIData {
 		{ text: 'Cost Onsite', id: 'locationCostOnsite', dataType: 'number', sortable: true, suffix: '¢/kw' },
 		{ text: 'Cost Host', id: 'locationCostHost', dataType: 'number', sortable: true, suffix: '¢/kw' },
 		{ text: 'Cost Total', id: 'locationCost', dataType: 'number', sortable: true, suffix: '¢/kw', class:'text-end t-6', cellClass:'text-end t-6' },
+	];
+
+	manageLocationsHeaders: iDataGridDynamicHeader[] = [
+		{ text: 'Location', id: 'name', sortable: true },
+		{ text: 'Address', id: 'address1', sortable: true },
+		{ text: 'State-Country', id: 'state', sortable: true, customCellID: 'stateCountry' },
+		{ text: 'Avg Cost', id: 'avgCost', dataType: 'number', sortable: true, suffix: '¢/kw' },
+		{ text: 'Total Units', id: 'totalUnits', dataType: 'number', sortable: true },
+		{ text: 'Hosting Spaces', id: 'hostingSpaces', sortable: true }
 	];
 }
 
@@ -1519,9 +1602,7 @@ export class PoolAllPackagesService {
 		const avgProduction = this.calculateAvgProduction(facilities);
 		const avgHashrate = dashboard.avgHashrate || 0;
 		const avgHashrateUnit = dashboard.unit || ('' as PoolAllPackagesUnit);
-		const latestRevenue = revenue[revenue.length - 1];
-		const currentHashrate = latestRevenue?.avghashrate || 0;
-		const currentHashrateUnit = latestRevenue?.unit || avgHashrateUnit;
+		const currentHashrate = dashboard.currentHashrate || 0;
 
 		const workers = packages.reduce(
 			(acc, p) => {
@@ -1569,7 +1650,7 @@ export class PoolAllPackagesService {
 			avgHashrate: avgHashrate,
 			currentHashrate: currentHashrate,
 			unit: avgHashrateUnit,
-			hashrateUnit: currentHashrateUnit,
+			hashrateUnit: avgHashrateUnit,
 			avgProduction: avgProduction,
 			totalPackages: packages.length,
 			workers: { total: workers.total, active: workers.active, partial: workers.partial, down }
@@ -1583,7 +1664,7 @@ export class PoolAllPackagesService {
 			avgHashrate: avgHashrate,
 			currentHashrate: currentHashrate,
 			unit: avgHashrateUnit,
-			hashrateUnit: currentHashrateUnit,
+			hashrateUnit: avgHashrateUnit,
 			avgProduction: avgProduction,
 			totalPackages: packages.length,
 			workers: { total: workers.total, active: workers.active, partial: workers.partial, down }
