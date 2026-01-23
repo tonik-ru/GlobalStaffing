@@ -149,7 +149,7 @@ Public Class restBilling
         If req.dedicatedGasWallet <> "" Then
             toWallet = req.dedicatedGasWallet
             toCoinCode = "ETH"
-            fromAmount = Threading.Tasks.Task.Run(Async Function() Await CoinRates.ConvertAmountAsync("UDSC", toCoinCode, req.replenishAmount)).GetAwaiter.GetResult()
+            fromAmount = Threading.Tasks.Task.Run(Async Function() Await CoinRates.ConvertAmountAsync("USDC", toCoinCode, req.replenishAmount)).GetAwaiter.GetResult()
         Else
             toWallet = Customer.FeeServiceWallet
             toCoinCode = "USDC"

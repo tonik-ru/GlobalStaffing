@@ -1427,11 +1427,11 @@ Public Class siteUsers
         'Dim feeServiceWallet As String = Theme.masterFeeServiceWallet
 
 
-        If ThemeUrl = "" Then 'backoffice creation
-            If Theme.masterCustomerID <> SessionBasket.CurrentVisitor.ActiveCustomer.ID Then
-                Throw New gsException("Active Account is not master of the theme")
-            End If
-        End If
+        'If ThemeUrl = "" Then 'backoffice creation
+        '    If Theme.masterCustomerID <> SessionBasket.CurrentVisitor.ActiveCustomer.ID Then
+        '        Throw New gsException("Active Account is not master of the theme")
+        '    End If
+        'End If
 
         Dim vault As New DataManager(Nothing) With {
                     .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
