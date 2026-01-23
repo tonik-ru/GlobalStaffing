@@ -338,7 +338,7 @@ Public Class ReplenishmentHandler
         If replenishmentConfig.PrioritySources Is Nothing Then replenishmentConfig.PrioritySources = New List(Of ReplenishmentSource)
 
         Dim replenishment = If(replenishmentConfig.Replenishment, GetReplenishment(ThemeURL, coin, replenishmentConfig.ReplenishmentType))
-        If replenishment Is Nothing OrElse String.IsNullOrEmpty(replenishment.PrivateKey) AndAlso replenishmentConfig.PrioritySources.Count = 0 Then
+        If (replenishment Is Nothing OrElse String.IsNullOrEmpty(replenishment.PrivateKey)) AndAlso replenishmentConfig.PrioritySources.Count = 0 Then
             Throw New ApplicationException($"{replenishmentConfig.ReplenishmentType} is not available for {coin}")
             'Return Nothing
         End If
@@ -368,7 +368,7 @@ Public Class ReplenishmentHandler
             T = New GlobalStaffing.Transaction With {.id = 0, .Details = New List(Of GlobalStaffing.TransactionDetail), .transactionSpeed = GlobalStaffing.eTransferSpeed.Auto}
         End If
 
-        Dim urgent = GlobalStaffing.GasMgr.NetworkFeeV2(coin, GlobalStaffing.eTransferSpeed.Urgent)
+        Dim urgent = GlobalStaffing.GasMgr.NetworkFeeV2(coin, T.transactionSpeed)
         Dim lowLimit = GlobalStaffing.GasMgr.NetworkFeeV2(coin, GlobalStaffing.eTransferSpeed.Fast) 'If(T.transactionSpeed >= GlobalStaffing.eTransferSpeed.Urgent, GlobalStaffing.GasMgr.NetworkFeeV2(coin, GlobalStaffing.eTransferSpeed.Urgent), replenishment.LowLimit)
         If replenishmentConfig.ReplenishmentType <> eReplenishmentType.Intermediate Then
             lowLimit = urgent
@@ -378,7 +378,7 @@ Public Class ReplenishmentHandler
         If originalToAddress.StartsWith("invest:") Then
             lowLimit *= 6
             amountFiat *= 3
-        ElseIf T.exchangeProviderType = eExchangeProviderType.Defi Then
+        ElseIf T.exchangeProviderType = eExchangeProviderType.Defi AndAlso (T.fromCoinCode.ToLower <> T.toCoinCode.ToLower OrElse T.fromNetwork.tolower <> T.Network.Tolower) Then
             lowLimit *= 3
             amountFiat *= 2
         ElseIf originalToAddress.StartsWith("DebitCard:") Then
@@ -405,7 +405,7 @@ Public Class ReplenishmentHandler
                 'Throw New Exception($"Insufficient balance for every replenishment sources: {String.Join("", "", replenishmentConfig.PrioritySources.Where(Function(x) x.Network = replCoin.Network).Select(Function(x) x.Address))}")
             End If
             'If fiatBalance < If(replenishment.FromAddress.ToLower = intRepl.FromAddress.ToLower() AndAlso replCoin.isEthBlockchain(), baseFiatAmount * 2, baseFiatAmount) Then
-            If src.Address.ToLower = replenishment.FromAddress.ToLower AndAlso fiatBalance < baseFiatAmount Then
+            If src.Address.ToLower = replenishment.FromAddress?.ToLower AndAlso fiatBalance < baseFiatAmount Then
                 sourceLowBalance = True
                 '    'Await Logger.SendEmailNotificationAsync("Insufficient Gas", $"Need To replenish eth For replenishment source {replenishment.FromAddress}")
                 '    If replBalance < amount Then
@@ -886,7 +886,7 @@ Public Class Replenishment
     Public Sub New(Theme As GlobalStaffing.Theme, Network As String, Type As eReplenishmentType)
         Me.Type = Type
         Me.Network = Network
-        Me.CustomerId = Theme.masterCustomerID
+        Me.CustomerId = If(Theme IsNot Nothing, Theme.masterCustomerID, 33)
         Me.ThemeId = If(Theme IsNot Nothing, Theme.ID, 0)
 
         If Network = CryptoCoin.NetworkEth OrElse Network = CryptoCoin.NetworkArbitrum Then
