@@ -28,23 +28,27 @@ Public Class LiabilityFundsHandler
     End Sub
 
     Protected Overrides Async Function RunAsync() As Task
-        Dim lastCheckDate = GetLatestLiabilityReportDate().Dt
-        If lastCheckDate.AddSeconds(RUN_INTERVAL_SECONDS) > DateTime.Now Then Return
+        Try
+            Dim lastCheckDate = GetLatestLiabilityReportDate().Dt
+            If lastCheckDate.AddSeconds(RUN_INTERVAL_SECONDS) > DateTime.Now Then Return
 
-        _pendingConsolidations = Await _ctService.GetPendingConsolidationTransactions()
-        Dim sbs = ServiceFactory.GetSpreadBookService()
-        _spreadBook = (Await sbs.GetSpreadBook()).Pending
+            _pendingConsolidations = Await _ctService.GetPendingConsolidationTransactions()
+            Dim sbs = ServiceFactory.GetSpreadBookService()
+            _spreadBook = (Await sbs.GetSpreadBook()).Pending
 
 
-        Dim pools = Await ReservePoolMgr.LoadAsync().ConfigureAwait(False)
-        For Each p In pools
+            Dim pools = Await ReservePoolMgr.LoadAsync().ConfigureAwait(False)
+            For Each p In pools
 
-            'Dim cust = Await _customerService.GetById(p.MasterCustomerId)
-            Await ProcessPool(p)
+                'Dim cust = Await _customerService.GetById(p.MasterCustomerId)
+                Await ProcessPool(p)
 
-        Next
+            Next
 
-        SaveLiabilityReportDate()
+            SaveLiabilityReportDate()
+        Catch ex As Exception
+            Logger.Log("LiabilityFundsHandler.RunAsync", ex)
+        End Try
     End Function
 
     Private Async Function ProcessPool(p As ReservePool) As Task

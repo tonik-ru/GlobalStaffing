@@ -66,6 +66,7 @@ Public Class SpreadBookHandler
         Dim pool As ReservePool
         For Each poolID As Integer In {1, 6}
             pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(poolID).ConfigureAwait(False)
+            If pool Is Nothing Then Continue For
             PreferredWallets.AddRange(pool.Wallets.Where(Function(x) x.Preferred > 0))
             For Each W In pool.Wallets.Where(Function(x) x.DeFi)
                 Dim coin = CoinList.FindCoin(W.coinCode, W.network)
