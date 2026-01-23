@@ -335,13 +335,17 @@ Public Class ReplenishmentHandler
         'we replenish native (ETH, TRX) only for intermediate wallets
         If coin.IsNative AndAlso Not replenishmentConfig.AllowNativeCoinReplenishment Then Return Nothing
 
+        If replenishmentConfig.PrioritySources Is Nothing Then replenishmentConfig.PrioritySources = New List(Of ReplenishmentSource)
+
         Dim replenishment = If(replenishmentConfig.Replenishment, GetReplenishment(ThemeURL, coin, replenishmentConfig.ReplenishmentType))
-        If replenishment Is Nothing OrElse String.IsNullOrEmpty(replenishment.PrivateKey) Then
+        If replenishment Is Nothing OrElse String.IsNullOrEmpty(replenishment.PrivateKey) AndAlso replenishmentConfig.PrioritySources.Count = 0 Then
             Throw New ApplicationException($"{replenishmentConfig.ReplenishmentType} is not available for {coin}")
             'Return Nothing
         End If
+        If replenishment Is Nothing Then
+            replenishment = New Replenishment(Nothing, coin.Network, replenishmentConfig.ReplenishmentType) With {.LowLimit = 10}
+        End If
 
-        If replenishmentConfig.PrioritySources Is Nothing Then replenishmentConfig.PrioritySources = New List(Of ReplenishmentSource)
         If replenishmentConfig.AllowSystemReplenishmentSource Then
             replenishmentConfig.PrioritySources.Add(New ReplenishmentSource With {.Address = replenishment.FromAddress, .PrivateKeyID = replenishment.PrivateKeyId, .Network = replenishment.Network})
         End If
@@ -883,7 +887,7 @@ Public Class Replenishment
         Me.Type = Type
         Me.Network = Network
         Me.CustomerId = Theme.masterCustomerID
-        Me.ThemeId = Theme.ID
+        Me.ThemeId = If(Theme IsNot Nothing, Theme.ID, 0)
 
         If Network = CryptoCoin.NetworkEth OrElse Network = CryptoCoin.NetworkArbitrum Then
             Select Case Type
@@ -897,37 +901,37 @@ Public Class Replenishment
                         Me.LowLimit = CDec(ConfigurationManager.AppSettings.Item("ArbReplenishmentLowLimit"))
                     End If
 
-                    Me.FromAddress = Theme.ethReplenishAddress
-                    Me.PrivateKeyId = Theme.ethReplenishKeyID
-                    Me.PrivateKey = Theme.ethReplenishKey
+                    Me.FromAddress = Theme?.ethReplenishAddress
+                    Me.PrivateKeyId = Theme?.ethReplenishKeyID
+                    Me.PrivateKey = Theme?.ethReplenishKey
 
                     'Me.ProfileId = Theme.ethReplenishProfileId
                 Case eReplenishmentType.Intermediate
                     Me.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("IntermediateReplenishmentAmount"))
                     Me.LowLimit = CDec(ConfigurationManager.AppSettings.Item("IntermediateReplenishmentLowLimit"))
-                    Me.FromAddress = Theme.ethInterReplenishAddress
-                    Me.PrivateKeyId = Theme.ethInterReplenishKeyID
-                    Me.PrivateKey = Theme.ethInterReplenishKey
+                    Me.FromAddress = Theme?.ethInterReplenishAddress
+                    Me.PrivateKeyId = Theme?.ethInterReplenishKeyID
+                    Me.PrivateKey = Theme?.ethInterReplenishKey
                     'Me.ProfileId = Theme.ethInterReplenishProfileId
                 Case eReplenishmentType.Refund
                     Me.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("RefundReplenishmentAmount"))
                     Me.LowLimit = CDec(ConfigurationManager.AppSettings.Item("RefundReplenishmentLowLimit"))
-                    Me.FromAddress = Theme.ethRefundReplenishAddress
-                    Me.PrivateKeyId = Theme.ethRefundReplenishKeyID
-                    Me.PrivateKey = Theme.ethRefundReplenishKey
+                    Me.FromAddress = Theme?.ethRefundReplenishAddress
+                    Me.PrivateKeyId = Theme?.ethRefundReplenishKeyID
+                    Me.PrivateKey = Theme?.ethRefundReplenishKey
                 Case eReplenishmentType.Reserve
                     Me.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentAmount"))
                     Me.LowLimit = CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentLowLimit"))
-                    Me.FromAddress = Theme.ethReplenishAddressReserve
-                    Me.PrivateKeyId = Theme.ethReplenishKeyIDReserve
-                    Me.PrivateKey = Theme.ethReplenishKeyReserve
+                    Me.FromAddress = Theme?.ethReplenishAddressReserve
+                    Me.PrivateKeyId = Theme?.ethReplenishKeyIDReserve
+                    Me.PrivateKey = Theme?.ethReplenishKeyReserve
             End Select
         ElseIf Network = CryptoCoin.NetworkTron Then
             Me.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("TrxReplenishmentAmount"))
             Me.LowLimit = CDec(ConfigurationManager.AppSettings.Item("TrxReplenishmentLowLimit"))
-            Me.FromAddress = Theme.trxReplenishAddress
-            Me.PrivateKeyId = Theme.trxReplenishKeyID
-            Me.PrivateKey = Theme.trxReplenishKey
+            Me.FromAddress = Theme?.trxReplenishAddress
+            Me.PrivateKeyId = Theme?.trxReplenishKeyID
+            Me.PrivateKey = Theme?.trxReplenishKey
             'Me.ProfileId = Theme.trxReplenishProfileId
         End If
 
