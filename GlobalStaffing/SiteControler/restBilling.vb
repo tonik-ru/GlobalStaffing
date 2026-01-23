@@ -1,5 +1,6 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
+Imports System.Net.Http.Headers
 Imports Microsoft.Ajax.Utilities
 
 Public Class restBilling
@@ -141,10 +142,24 @@ Public Class restBilling
             errors.Add(New DataItem With {.ID = "chkFund", .Value = "Source Account is required"})
         End If
 
+        Dim toCoinCode As String
+        Dim fromAmount As Decimal
+        Dim toWallet As String
+        Dim network As String = "ETH"
+        If req.dedicatedGasWallet <> "" Then
+            toWallet = req.dedicatedGasWallet
+            toCoinCode = "ETH"
+            fromAmount = Threading.Tasks.Task.Run(Async Function() Await CoinRates.ConvertAmountAsync("UDSC", toCoinCode, req.replenishAmount)).GetAwaiter.GetResult()
+        Else
+            toWallet = Customer.FeeServiceWallet
+            toCoinCode = "USDC"
+            fromAmount = req.replenishAmount
+        End If
+
 
         If errors.Count = 0 Then
-            If req.replenishAmount <= 0 Then errors.Add(New DataItem With {.ID = "chkFund", .Value = "Amount Missing"})
-            If SessionBasket.CheckAvailableFunds(Customer, Account, req.replenishAmount, 0, True) < 0 Then
+            If fromAmount <= 0 Then errors.Add(New DataItem With {.ID = "chkFund", .Value = "Amount Missing"})
+            If SessionBasket.CheckAvailableFunds(Customer, Account, fromAmount, 0, True) < 0 Then
                 errors.Add(New DataItem With {.ID = "chkFund", .Value = "Not enough funds to proceed"})
             End If
         End If
@@ -161,17 +176,11 @@ Public Class restBilling
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@customerID", Customer.ID))
                 params.Add(New SqlParameter("@fromWallet", Account.Address))
-                If req.dedicatedGasWallet <> "" Then
-                    params.Add(New SqlParameter("@toWallet", req.dedicatedGasWallet))
-                    params.Add(New SqlParameter("@toCoinCode", "ETH"))
-                    params.Add(New SqlParameter("@network", "ETH"))
-                Else
-                    params.Add(New SqlParameter("@toWallet", Customer.FeeServiceWallet))
-                    params.Add(New SqlParameter("@toCoinCode", "USDC"))
-                    params.Add(New SqlParameter("@network", "ETH"))
-                End If
+                params.Add(New SqlParameter("@toWallet", toWallet))
+                params.Add(New SqlParameter("@toCoinCode", toCoinCode))
+                params.Add(New SqlParameter("@network", network))
                 params.Add(New SqlParameter("@fromCoinCode", Account.CoinCode))
-                params.Add(New SqlParameter("@fromAmount", req.replenishAmount))
+                params.Add(New SqlParameter("@fromAmount", fromAmount))
                 params.Add(New SqlParameter("@fromAmountFiat", req.replenishAmount))
                 params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.ServiceReplenish))
                 If Account.isColdStorage Then
@@ -183,7 +192,7 @@ Public Class restBilling
                 params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
                 params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
                 params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
-                params.Add(New SqlParameter("@fromNetwork", Account.Network))
+                params.Add(New SqlParameter("@fromNetwork", network))
                 params.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
                 params.Add(New SqlParameter("@destinationProfileID", profileID))
 

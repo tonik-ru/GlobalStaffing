@@ -9212,11 +9212,12 @@ and deleteDate is null
 order by dbo.[Levenshtein](c.company,@phrase,1000) desc
 GO
 
-create or alter proc spSaveTransferEvent
+create or ALTER   proc [dbo].[spSaveTransferEvent]
 	@id bigint=-1,
 	@amount decimal(38,0)=null,
     @blockDate datetime=null,
     @blockNum bigint=null,
+	@blockHash nvarchar(300)=null,
     @coinCode nvarchar(20)=null,
     @network nvarchar(10)=null,
     @fromAddress nvarchar(50)=null,
@@ -9226,14 +9227,15 @@ create or alter proc spSaveTransferEvent
     @rawTx nvarchar(max)=null,
     @toAddress nvarchar(max)=null,
 	@logIndex int=0,
-    @txID nvarchar(300)
+    @txID nvarchar(300),
+	@customerID int=null
 as
 	if @id<=0
 	begin
-		if not exists(select * from transferEvents where txID=@txID and toAddress=@toAddress)
+		if not exists(select * from transferEvents where txID=@txID and toAddress=@toAddress and logIndex=@logindex)
 		begin
-			insert transferEvents(amount,blockDate,blockNum,coinCode,network,fromAddress,gasLimit,gasPrice,nonce,rawTx,toAddress,txID,logIndex)
-			select 	@amount,@blockDate,@blockNum,@coinCode,@network,@fromAddress,@gasLimit,@gasPrice,@nonce,@rawTx,@toAddress,@txID,@logIndex
+			insert transferEvents(amount,blockDate,blockNum,blockHash, coinCode,network,fromAddress,gasLimit,gasPrice,nonce,rawTx,toAddress,txID,logIndex,customerID)
+			select 	@amount,@blockDate,@blockNum,@blockHash,@coinCode,@network,@fromAddress,@gasLimit,@gasPrice,@nonce,@rawTx,@toAddress,@txID,@logIndex,@customerID
 
 			select SCOPE_IDENTITY() id 
 		end
