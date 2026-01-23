@@ -27,10 +27,11 @@ Namespace Biz.Services.Rates
             '_providers.Add(RateProviderType.Binance)
             '_providers.Add(RateProviderType.GateIo)
 
-            _log = ServiceFactory.GetLogger()
+            '_log = ServiceFactory.GetLogger()
+            _log = New TempFileLogger With {.Prefix = "Rates"}
         End Sub
 
-        Dim busdLikeCoins As String() = {"", "USD", "WATT", "WCR", "WCP", "USDC"} ' "BBWATT", "BBWCR", "BBWCP"
+        Dim busdLikeCoins As String() = {"", "USD", "WATT", "WCR", "WCP"} ' "BBWATT", "BBWCR", "BBWCP"
         Private Function NormalizeCoin(coinCode As String) As String
             coinCode = coinCode.ToUpper()
             If coinCode.StartsWith("BB") Then coinCode = coinCode.Substring(2)
@@ -157,6 +158,7 @@ Namespace Biz.Services.Rates
         Private Async Function FindExchangeRouteByProvider(fromCoin As String, toCoin As String, prov As RateProviderType) As Task(Of List(Of RouteItem))
             Dim allPairs = Await GetAllPairs(prov).ConfigureAwait(False)
 
+            _log?.Info($"FindExchangeRouteByProvider", $"Provider: {prov}, {fromCoin}->{toCoin}")
             Dim directPair = GetAvailableSymbol(fromCoin, toCoin, allPairs)
             If directPair IsNot Nothing Then
                 Return New List(Of RouteItem) From {New RouteItem With {.Symbol = directPair, .FromCoinCode = fromCoin, .ToCoinCode = toCoin, .Provider = prov}}
@@ -181,6 +183,7 @@ Namespace Biz.Services.Rates
             If Not symbols.SymbolsByKey.TryGetValue(CreatePairKey(coin1, coin2), p) Then
                 symbols.SymbolsByKey.TryGetValue(CreatePairKey(coin2, coin1), p)
             End If
+            _log?.Info($"GetAvailableSymbol", $"{coin1},{coin2} {IIf(p Is Nothing, "NotFound", p?.symbol)}")
             Return p
         End Function
 

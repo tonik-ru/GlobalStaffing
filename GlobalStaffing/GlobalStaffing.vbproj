@@ -491,6 +491,7 @@
     <Compile Include="Controller\Biz\Services\SignerDealerService.vb" />
     <Compile Include="Controller\Biz\Services\SpreadBookService.vb" />
     <Compile Include="Controller\Biz\Services\StateDurationRulesService.vb" />
+    <Compile Include="Controller\Biz\Services\TempLogger.vb" />
     <Compile Include="Controller\Biz\Services\TransactionsService.vb" />
     <Compile Include="Controller\Biz\Services\WalletDetailsService.vb" />
     <Compile Include="Controller\Biz\Services\WyreApiKeyService.vb" />
