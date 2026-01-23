@@ -137,11 +137,13 @@ Public MustInherit Class CommonHandlerBase
     '        __cachedCustomers = value
     '    End Set
     'End Property
-    Protected Shared ReadOnly Property LastRun As New Dictionary(Of String, Long)
-    Protected Shared ReadOnly Property LastDateRun As New Dictionary(Of String, Date)
+    Protected Shared ReadOnly Property LastRun As Dictionary(Of String, Long)
+    Protected Shared ReadOnly Property LastDateRun As Dictionary(Of String, Date)
 
     Shared Sub New()
         'CachedCustomers = Biz.Services.ServiceFactory.GetCustomerService().GetAll()
+        LastRun = New Dictionary(Of String, Long)
+        LastDateRun = New Dictionary(Of String, Date)
     End Sub
 
     Protected Sub New()

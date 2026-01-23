@@ -378,7 +378,7 @@ Public Class ReplenishmentHandler
         If originalToAddress.StartsWith("invest:") Then
             lowLimit *= 6
             amountFiat *= 3
-        ElseIf T.exchangeProviderType = eExchangeProviderType.Defi AndAlso (T.fromCoinCode.ToLower <> T.toCoinCode.ToLower OrElse T.fromNetwork.tolower <> T.Network.Tolower) Then
+        ElseIf T.exchangeProviderType = eExchangeProviderType.Defi AndAlso (T.fromCoinCode.ToLower <> T.toCoinCode.ToLower OrElse T.fromNetwork.ToLower <> T.Network.ToLower) Then
             lowLimit *= 3
             amountFiat *= 2
         ElseIf originalToAddress.StartsWith("DebitCard:") Then
@@ -635,10 +635,10 @@ Public Class ReplenishmentHandler
                 PrivateInvoice.exchangeFee = 0 'reqParams("hExchangeFee")
                 PrivateInvoice.networkFee = 0 'reqParams("hNetworkFee")
                 Dim newItem As New GlobalStaffing.InvoiceItem
-                newItem.Item = Profile.Name
-                newItem.Price = fiatAmountToCharge
-                newItem.Qty = 1
-                newItem.Description = ""
+                newItem.item = Profile.Name
+                newItem.price = fiatAmountToCharge
+                newItem.qty = 1
+                newItem.description = ""
                 PrivateInvoice.items.Add(newItem)
 
                 Await PrivateInvoice.SaveAsync(CN, CustomerID, 1, transactionID).ConfigureAwait(False)
@@ -804,10 +804,10 @@ Public Class ReplenishmentHandler
                 PrivateInvoice.exchangeFee = 0 'reqParams("hExchangeFee")
                 PrivateInvoice.networkFee = 0 'reqParams("hNetworkFee")
                 Dim newItem As New GlobalStaffing.InvoiceItem
-                newItem.Item = Profile.Name
-                newItem.Price = fiatAmount
-                newItem.Qty = 1
-                newItem.Description = ""
+                newItem.item = Profile.Name
+                newItem.price = fiatAmount
+                newItem.qty = 1
+                newItem.description = ""
                 PrivateInvoice.items.Add(newItem)
 
                 Await PrivateInvoice.SaveAsync(CN, CustomerID, 1, transactionID).ConfigureAwait(False)
