@@ -79,10 +79,11 @@
 	// Derive chartData from store and UI state
 	$: chartData = poolAllPackagesService.getChartData($PoolAllPackagesUIStore.chartType);
 
-	// Load locations when Manage tab is active
-	$: if ($PoolAllPackagesUIStore.activeTab === 'manage' && $PoolAllPackagesManageStore.locations.length === 0) {
-		poolAllPackagesManageService.loadLocations();
-	}
+	const onTabSelect = () => {
+		if ($PoolAllPackagesUIStore.activeTab === 'manage' && !$PoolAllPackagesManageStore.locationsLoaded) {
+			poolAllPackagesManageService.loadLocations();
+		}
+	};
 </script>
 
 
@@ -443,6 +444,7 @@
 					]}
 					bind:activeComponent={$PoolAllPackagesUIStore.activeTab}
 					bind:_activeInternal={$PoolAllPackagesUIStore.activeTab}
+					on:select={onTabSelect}
 				/>
 			</div>
 
@@ -821,26 +823,28 @@
 						{#if $PoolAllPackagesManageStore.loading}
 							<GridLoader columns={4} rows={5} />
 						{:else}
-							<GridVirtualUnframed
-								search
-								itemRowClassName="fs85 md:fs90"
-								items={$PoolAllPackagesManageStore.locations}
-								headerItems={uiData.manageLocationsHeaders}
-								showCheckboxes={false}
-								enableReordering={false}
-								showActionsColumn={false}
-								enableResizing={false}
-								showGridLines={false}
-								rowClick={(item) => poolAllPackagesManageService.openEditLocationModal(item)}
-								toolbarClassName="items-center!"
-							>
-								<div slot="toolbar-left">	<Label text="Locations" className="fs90 md:fs100 m0" /></div>
-								<div slot="customCell" let:item let:header>
-									{#if header?.customCellID === 'stateCountry'}
-										<span>{item?.state || ''}{item?.state && item?.country ? ', ' : ''}{item?.country || ''}</span>
-									{/if}
-								</div>
-							</GridVirtualUnframed>
+							{#if $PoolAllPackagesManageStore.locations.length > 0}
+								<GridVirtualUnframed
+									search
+									itemRowClassName="fs85 md:fs90"
+									items={$PoolAllPackagesManageStore.locations}
+									headerItems={uiData.manageLocationsHeaders}
+									showCheckboxes={false}
+									enableReordering={false}
+									showActionsColumn={false}
+									enableResizing={false}
+									showGridLines={false}
+									rowClick={(item) => poolAllPackagesManageService.openEditLocationModal(item)}
+									toolbarClassName="items-center!"
+								>
+									<div slot="toolbar-left">	<Label text="Locations" className="fs90 md:fs100 m0" /></div>
+									<div slot="customCell" let:item let:header>
+										{#if header?.customCellID === 'stateCountry'}
+											<span>{item?.state || ''}{item?.state && item?.country ? ', ' : ''}{item?.country || ''}</span>
+										{/if}
+									</div>
+								</GridVirtualUnframed>
+							{/if}
 						{/if}
 					</div>
 				{/if}

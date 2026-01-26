@@ -84,22 +84,24 @@
 		const feesLow = feesValid && parseFees > 0 && parseFees <= walletWarningThreshold;
 		const gasLow = gasValid && parseGas > 0 && parseGas <= walletWarningThreshold;
 
+		const canAutoReplenishGas = $permissions.settingsData?.customer?.allowGasReplenish;
+
 		if (feesEmpty && gasEmpty) {
 			return 'Gas and Fees wallets are empty. Please replenish.';
 		}
 		if (feesEmpty) {
 			return 'Fees wallet is empty. Please replenish.';
 		}
-		if (gasEmpty) {
+		if (gasEmpty && !canAutoReplenishGas) {
 			return 'Gas wallet is empty. Please replenish.';
 		}
-		if (feesLow && gasLow) {
+		if (feesLow && gasLow && !canAutoReplenishGas) {
 			return 'Gas and Fees wallets are low. Please replenish soon.';
 		}
 		if (feesLow) {
 			return 'Fees wallet is low. Please replenish soon.';
 		}
-		if (gasLow) {
+		if (gasLow && !canAutoReplenishGas) {
 			return 'Gas wallet is low. Please replenish soon.';
 		}
 		return '';
@@ -130,6 +132,8 @@
 	const handleKeyUp2 = (e: UI.keyboardEventH, type: string) => {
 		runA11yKeyup(e, getGas, type);
 	};
+
+	$: walletWarning = getConsolidatedWalletWarning($escrow, $accountInformation.replenishGasWalletBalanceFiat);
 </script>
 
 <!-- {#if allowGasUI} -->
@@ -184,13 +188,10 @@
 					<Button onClick={handleManageClick} text="Manage" kind="default" size="xs" className="round fs80" />
 				</span>
 			</div>
-			{#if !isProduction}
-				{@const warning = getConsolidatedWalletWarning($escrow, $accountInformation.replenishGasWalletBalanceFiat)}
-				{#if warning}
-					<span class="bg-danger bg-danger-text b-r fs80 lh-sm t-4 h-danger-hover px-2 py-1" on:click={gotoBilling} on:keydown={handleBillingKeyDown} role="button" tabindex={0}>
-						{warning}
-					</span>
-				{/if}
+				{#if walletWarning}
+				<span class="bg-warning bg-warning-text b-r fs80 lh-sm t-4 px-2 py-1" on:click={gotoBilling} on:keydown={handleBillingKeyDown} role="button" tabindex={0}>
+					{walletWarning}
+				</span>
 			{/if}
 		</div>
 	{:else}

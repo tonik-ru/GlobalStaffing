@@ -437,7 +437,7 @@
 			customAmount = null;
 			amount = 0;
 		}}
-		actionText="Replenish"
+		actionText="Fund Fees Wallet"
 	>
 		{#if $accountInformation.incomingGasWallet}
 			<div class="bg-default b-r relative mb-4 p-4">
@@ -478,7 +478,7 @@
 				className="mb-3"
 				placeholder="Select Source"
 				itemsConstructor="value2:balanceFiat"
-				accounts={fromAccounts}
+				accounts={fromAccounts.filter((i) => i.coins?.[0]?.coinCode === 'USDC' && i.coins?.[0]?.network === 'ETH' && i.balanceFiat > 0)}
 				bind:selectedValue={fromAccountID}
 				bind:selectedValue2={fromAccountBalanceFiat}
 			/>
@@ -576,7 +576,7 @@
 			gasCustomAmount = null;
 			gasAmount = 0;
 		}}
-		actionText="Fund Gas"
+		actionText="Fund Gas Wallet"
 	>
 		<div class="bg-default b-r relative mb-4 p-4">
 			<div class="mb-3 flex items-center gap-2">
@@ -616,7 +616,7 @@
 				className="mb-3"
 				placeholder="Select Source"
 				itemsConstructor="value2:balanceFiat"
-				accounts={fromAccounts}
+				accounts={fromAccounts.filter((i) => i.coins?.[0]?.coinCode === 'ETH' && i.coins?.[0]?.network === 'ETH' && i.balanceFiat > 0)}
 				bind:selectedValue={gasFromAccountID}
 				bind:selectedValue2={gasFromAccountBalanceFiat}
 			/>

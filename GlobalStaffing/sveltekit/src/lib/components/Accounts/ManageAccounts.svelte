@@ -47,27 +47,12 @@
 			await core.closeModal();
 		}
 	};
-
-	const handleKeyUp = (e: UI.keyboardEventH, toggleList: Function, type: string) => {
-		runA11yKeyup(e, toggleList, type);
-	};
-
-	const handleKeyUp2 = (e: UI.keyboardEventH, wallet: iAccountView3) => {
-		runA11yKeyup(e, () => {
-			!wallet.showSubAccounts ? (wallet.showSubAccounts = true) : (wallet.showSubAccounts = false);
-		});
-	};
-
 	const handleClick = (el: UI.mouseEventH, wallet: iAccountView3) => {
 		let approvalDate = wallet.approveDate && !String(wallet.approveDate).startsWith('000');
 		let walletSigned = !wallet.coldStorageID || (wallet.coldStorageID && wallet.coldStorageApproveBy);
 		if (approvalDate && walletSigned) {
 			coreDashboard.details(wallet);
 		}
-	};
-
-	const getExChangeType = (app) => {
-		return eExchangeTypes[app.app[0].exchangeID as Payments.exchangeTypes];
 	};
 
 	const displayAccountsCategories = {
@@ -235,8 +220,8 @@
 									class="mw_exp w-full! db fs75 t-6 text-muted-light ns c-p ac-c flex justify-center gap-2 text-center"
 									role="button"
 									tabindex="0"
-									on:keyup={(e) => e.key === 'Enter' && handleKeyUp2(e, wallet)}
 									on:click={() => (!wallet.showSubAccounts ? (wallet.showSubAccounts = true) : (wallet.showSubAccounts = false))}
+									on:keydown={(e) => e.key === 'Enter' && (!wallet.showSubAccounts ? (wallet.showSubAccounts = true) : (wallet.showSubAccounts = false))}
 								>
 									<span>{!wallet.showSubAccounts ? 'Expand Wallets' : 'Collapse Wallets'}</span>
 								</span>

@@ -928,6 +928,7 @@ export class PoolAllPackagesManageState {
 	editCostOnsite: number = 0;
 	editCostHost: number = 0;
 	locations: iAccountNFTLocation[] = [];
+	locationsLoaded: boolean = false;
 	loading: boolean = false;
 	saving: boolean = false;
 	editLocationModalOpen: boolean = false;
@@ -955,7 +956,7 @@ export class PoolAllPackagesManageService {
 		if (response.ok) {
 			res = await response.json();
 		}
-		await storeUpdate(PoolAllPackagesManageStore, { locations: res, loading: false });
+		await storeUpdate(PoolAllPackagesManageStore, { locations: res, locationsLoaded: true, loading: false });
 		return res;
 	};
 

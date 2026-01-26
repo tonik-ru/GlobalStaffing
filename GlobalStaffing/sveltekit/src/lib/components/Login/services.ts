@@ -372,7 +372,9 @@ export class Register {
 			this.passObj = object;
 		}
 
-		this.passObj['registerKey'] = 'EtkjEzD3nTOL8q';
+		if (params.key) {
+			this.passObj['registerKey'] = params.key;
+		}
 
 		if (this.tempID) {
 			this.passObj['tempID'] = this.tempID;

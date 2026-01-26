@@ -36,6 +36,7 @@
     <TypeScriptCompile Include="src\lib\components\Approvals\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Backoffice\backoffice.d.ts" />
     <TypeScriptCompile Include="src\lib\components\CustomerBackoffice\services.ts" />
+    <TypeScriptCompile Include="src\lib\components\Integrations\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Mining\Assets\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Backoffice\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Dashboard\services.ts" />
@@ -177,6 +178,7 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\payments\status\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\integrations\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28public%29\mining\pool\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\sequencer\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\+page.ts" />
@@ -299,6 +301,7 @@
     <Folder Include="src\lib\components\Backoffice\" />
     <Folder Include="src\lib\components\Backoffice\components\" />
     <Folder Include="src\lib\components\CustomerBackoffice\" />
+    <Folder Include="src\lib\components\Integrations\" />
     <Folder Include="src\lib\components\Mining\Assets\elements\" />
     <Folder Include="src\lib\components\Dashboard\" />
     <Folder Include="src\lib\components\Dashboard\components\" />
@@ -395,6 +398,7 @@
     <Folder Include="src\routes\%28dashboard%29\noaccess\" />
     <Folder Include="src\routes\%28dashboard%29\payments\" />
     <Folder Include="src\routes\%28dashboard%29\payments\status\" />
+    <Folder Include="src\routes\%28dashboard%29\settings\integrations\" />
     <Folder Include="src\routes\%28public%29\mining\" />
     <Folder Include="src\routes\%28public%29\mining\pool\" />
     <Folder Include="src\routes\%28dashboard%29\sequencer\" />
@@ -1641,6 +1645,7 @@
     <Content Include="src\lib\components\elements\AmountRange.svelte" />
     <Content Include="src\lib\components\elements\DaysSelect.svelte" />
     <Content Include="src\lib\components\Header\HeaderSessionless.svelte" />
+    <Content Include="src\lib\components\Integrations\Integrations.svelte" />
     <Content Include="src\lib\components\Invoices\new.svelte" />
     <Content Include="src\lib\components\loaders\components\ChartLoader.svelte" />
     <Content Include="src\lib\components\loaders\components\GridLoader.svelte" />
@@ -2062,6 +2067,7 @@
     <Content Include="src\routes\%28dashboard%29\payments\+layout.svelte" />
     <Content Include="src\routes\%28dashboard%29\payments\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\payments\status\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\settings\integrations\+page.svelte" />
     <Content Include="src\routes\%28public%29\mining\pool\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\sequencer\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\+layout.old" />

@@ -237,8 +237,11 @@ class AccountsMethods {
 		apiConnectors: [
 			{ text: 'Binance', value: eExchangeTypes.Binance },
 			{ text: 'Coinbase', value: eExchangeTypes.Coinbase },
-			{ text: 'Wyre', value: eExchangeTypes.SendWyre },
-			{ text: 'Bitpay Card', value: eExchangeTypes.BitPay, disabled: true }
+			{ text: 'Kuna', value: eExchangeTypes.Kuna },
+			{ text: 'OKX', value: eExchangeTypes.OKX },
+			{ text: 'Gate.io', value: eExchangeTypes.GateIo },
+			{ text: 'Mexc', value: eExchangeTypes.Mexc },
+			{ text: 'Kraken', value: eExchangeTypes.Kraken }
 		]
 	};
 

@@ -842,10 +842,18 @@ export class Navigation {
 
 			{
 				name: 'Wallets',
-				title: 'Manage Wallets',
+				title: 'Wallets',
 				route: '/settings/accounts',
 				routeName: 'accounts',
 				icon: 'outline/wallet',
+				visibility: this.permissions.accounts
+			},
+			{
+				name: 'Integrations',
+				title: 'Integrations',
+				route: '/settings/integrations',
+				routeName: 'integrations',
+				icon: 'outline/api-app',
 				visibility: this.permissions.accounts
 			},
 			{
