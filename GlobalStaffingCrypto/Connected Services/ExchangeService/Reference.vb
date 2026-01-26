@@ -12903,11 +12903,11 @@ Namespace ExchangeService
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskDetails", ReplyAction:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskDetailsResponse")>  _
         Function SetExchangeTaskDetailsAsync(ByVal req As ExchangeService.SetExchangeTaskDetailsRequest) As System.Threading.Tasks.Task
         
-        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetWhitelsitedAddresses", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetWhitelsitedAddressesResponse")>  _
-        Function GetWhitelsitedAddresses(ByVal req As ExchangeService.GetWhitelsitedAddressesRequest) As ExchangeService.GetWhitelsitedAddressesResult
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetWhitelistedAddresses", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetWhitelistedAddressesResponse")>  _
+        Function GetWhitelistedAddresses(ByVal req As ExchangeService.GetWhitelsitedAddressesRequest) As ExchangeService.GetWhitelsitedAddressesResult
         
-        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetWhitelsitedAddresses", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetWhitelsitedAddressesResponse")>  _
-        Function GetWhitelsitedAddressesAsync(ByVal req As ExchangeService.GetWhitelsitedAddressesRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetWhitelsitedAddressesResult)
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetWhitelistedAddresses", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetWhitelistedAddressesResponse")>  _
+        Function GetWhitelistedAddressesAsync(ByVal req As ExchangeService.GetWhitelsitedAddressesRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetWhitelsitedAddressesResult)
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -13381,12 +13381,12 @@ Namespace ExchangeService
             Return MyBase.Channel.SetExchangeTaskDetailsAsync(req)
         End Function
         
-        Public Function GetWhitelsitedAddresses(ByVal req As ExchangeService.GetWhitelsitedAddressesRequest) As ExchangeService.GetWhitelsitedAddressesResult Implements ExchangeService.ITokensExchangeService.GetWhitelsitedAddresses
-            Return MyBase.Channel.GetWhitelsitedAddresses(req)
+        Public Function GetWhitelistedAddresses(ByVal req As ExchangeService.GetWhitelsitedAddressesRequest) As ExchangeService.GetWhitelsitedAddressesResult Implements ExchangeService.ITokensExchangeService.GetWhitelistedAddresses
+            Return MyBase.Channel.GetWhitelistedAddresses(req)
         End Function
         
-        Public Function GetWhitelsitedAddressesAsync(ByVal req As ExchangeService.GetWhitelsitedAddressesRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetWhitelsitedAddressesResult) Implements ExchangeService.ITokensExchangeService.GetWhitelsitedAddressesAsync
-            Return MyBase.Channel.GetWhitelsitedAddressesAsync(req)
+        Public Function GetWhitelistedAddressesAsync(ByVal req As ExchangeService.GetWhitelsitedAddressesRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetWhitelsitedAddressesResult) Implements ExchangeService.ITokensExchangeService.GetWhitelistedAddressesAsync
+            Return MyBase.Channel.GetWhitelistedAddressesAsync(req)
         End Function
     End Class
 End Namespace
