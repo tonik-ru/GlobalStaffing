@@ -11,4 +11,7 @@
     Public Property emailAddress As String
     Public Property questions As Dictionary(Of Integer, List(Of LookupItem))
     Public Property phoneDetails As restCommon.PhoneDetail
+
+    Public Property userID As Integer
+    Public Property customerID As Integer
 End Class

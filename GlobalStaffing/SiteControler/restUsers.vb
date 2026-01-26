@@ -14,6 +14,7 @@ Imports Org.BouncyCastle.Asn1.X509.Qualified
 Imports Org.BouncyCastle.Ocsp
 Imports Soss.Client
 Imports Spritz.GraphQL
+Imports SumSub.Models
 Imports VaultClient
 Imports WyreApi.Model
 
@@ -627,8 +628,12 @@ Public Class restUsers
                                 Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
                                 Dim ID As Integer = DT.Rows(0).Item("id") 'refresh if new record
 
+                                output.userID = ID
+                                output.customerID = customerId
                             Else
-                                CreateNewCustomer(req.username, req.password, req.firstName, req.lastName, req.emailAddress, U.SecretQuestionsID, req.phoneCountry, req.phone, req.phoneDetails.CarrierName, True, "", "")
+                                Dim info = CreateNewCustomer(req.username, req.password, req.firstName, req.lastName, req.emailAddress, U.SecretQuestionsID, req.phoneCountry, req.phone, req.phoneDetails.CarrierName, True, "", "")
+                                output.userID = info.userID
+                                output.customerID = info.CustomerID
                             End If
 
                             'clean up
@@ -750,6 +755,7 @@ Public Class restUsers
         End If
 
         Dim customerInfo = siteUsers.CreateNewCustomer(ID, CustomerPrefix & (" " & FirstName.Trim & " " & LastName.Trim).Trim, 0, 0, 0, "", ThemeUrl, PhoneCountry)
+        customerInfo.userID = ID
 
         Dim link As String = "https://" & Theme.URL & "/login?temp=" & HttpUtility.UrlEncode(Common.Encrypt(Now.AddDays(5) & "," & ID & "," & Username & "," & Password & "," & EmailAddress.Trim))
         customerInfo.tempLoginUrl = link

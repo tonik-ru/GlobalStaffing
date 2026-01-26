@@ -1690,5 +1690,7 @@ Public Class siteUsers
         Public refundWallet As WalletBasket
         Public investWallet As WalletBasket
         Public tempLoginUrl As String
+
+        Public Property userID As Integer
     End Class
 End Class

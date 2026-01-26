@@ -9648,7 +9648,7 @@ begin
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'PAXG','PAXG','ETH'
 	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBPAXG','BB PAXG','BB'
 
-
+	/*
 	INSERT INTO dbo.customerCoinCode
 	(
 		customerID,
@@ -9664,7 +9664,7 @@ begin
 	WHERE cc.customerID=@id AND cc.network IN ('ETH', 'BTC')
 	AND NOT EXISTS (SELECT * FROM dbo.customerCoinCode cc2 WHERE cc2.customerID=cc.customerID AND cc2.coinCode=cc.coinCode AND cc2.network='WYRE')
 	AND @entryWalletProviderId = 1
-
+	*/
 
 	insert into customerProxyZone  (customerID,proxyZoneID)
 	select @id,id from proxyZone where name = 'Default'
