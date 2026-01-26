@@ -96,7 +96,7 @@ export class IntegrationsServices {
 
 	async closeModal() {
 		await storeUpdate(IntegrationsUIStore, new IntegrationsUIState(), { replace: true });
-		await storeUpdate(IntegrationsStore, new IntegrationsState(), { replace: true });
+		await storeUpdate(IntegrationsStore, { selectedApp: {} });
 	}
 
 	delete(app: AddressBook.app) {

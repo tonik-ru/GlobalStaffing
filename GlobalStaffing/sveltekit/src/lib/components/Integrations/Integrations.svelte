@@ -87,11 +87,13 @@
 			<Input
 				label="API Key"
 				required
+				disabled={!$IntegrationsUIStore.isNew}
 				bind:value={$IntegrationsStore.selectedApp.apiKey}
 			/>
 			<Input
 				label="Secret Key"
-                required
+				required
+				disabled={!$IntegrationsUIStore.isNew}
 				bind:value={$IntegrationsStore.selectedApp.secretKey}
 			/>
 			<div class="bg-default b-r p-3 flex flex-col gap-1">
