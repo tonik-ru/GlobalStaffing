@@ -743,4 +743,18 @@
       <xs:sequence />
     </xs:complexType>
   </xs:element>
+  <xs:element name="GetWhitelsitedAddresses">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q81="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="req" nillable="true" type="q81:GetWhitelsitedAddressesRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetWhitelsitedAddressesResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q82="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="GetWhitelsitedAddressesResult" nillable="true" type="q82:GetWhitelsitedAddressesResult" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>

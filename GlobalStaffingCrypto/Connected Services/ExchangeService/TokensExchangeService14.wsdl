@@ -364,6 +364,12 @@
   <wsdl:message name="ITokensExchangeService_SetExchangeTaskDetails_OutputMessage">
     <wsdl:part name="parameters" element="tns:SetExchangeTaskDetailsResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetWhitelsitedAddresses_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetWhitelsitedAddresses" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetWhitelsitedAddresses_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetWhitelsitedAddressesResponse" />
+  </wsdl:message>
   <wsdl:portType name="ITokensExchangeService">
     <wsdl:operation name="CreateExchangeTask">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTask" message="tns:ITokensExchangeService_CreateExchangeTask_InputMessage" />
@@ -584,6 +590,10 @@
     <wsdl:operation name="SetExchangeTaskDetails">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/SetExchangeTaskDetails" message="tns:ITokensExchangeService_SetExchangeTaskDetails_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/SetExchangeTaskDetailsResponse" message="tns:ITokensExchangeService_SetExchangeTaskDetails_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="GetWhitelsitedAddresses">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetWhitelsitedAddresses" message="tns:ITokensExchangeService_GetWhitelsitedAddresses_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetWhitelsitedAddressesResponse" message="tns:ITokensExchangeService_GetWhitelsitedAddresses_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpsBinding_ITokensExchangeService" type="tns:ITokensExchangeService">
@@ -1077,6 +1087,15 @@
     </wsdl:operation>
     <wsdl:operation name="SetExchangeTaskDetails">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/SetExchangeTaskDetails" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetWhitelsitedAddresses">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetWhitelsitedAddresses" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>

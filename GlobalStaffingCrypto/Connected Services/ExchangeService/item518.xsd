@@ -1836,4 +1836,30 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="InvestAmountDto" nillable="true" type="tns:InvestAmountDto" />
+  <xs:complexType name="GetWhitelsitedAddressesRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="AccountInfo" nillable="true" type="tns:ExchangeAccountAuth" />
+      <xs:element minOccurs="0" name="CoinCode" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="GetWhitelsitedAddressesRequest" nillable="true" type="tns:GetWhitelsitedAddressesRequest" />
+  <xs:complexType name="GetWhitelsitedAddressesResult">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Addresses" nillable="true" type="tns:ArrayOfWhitelistedAddress" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="GetWhitelsitedAddressesResult" nillable="true" type="tns:GetWhitelsitedAddressesResult" />
+  <xs:complexType name="ArrayOfWhitelistedAddress">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="WhitelistedAddress" nillable="true" type="tns:WhitelistedAddress" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfWhitelistedAddress" nillable="true" type="tns:ArrayOfWhitelistedAddress" />
+  <xs:complexType name="WhitelistedAddress">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Address" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Network" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="WhitelistedAddress" nillable="true" type="tns:WhitelistedAddress" />
 </xs:schema>
