@@ -3279,6 +3279,12 @@ Public Class SessionBasket
                         .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
                         .Proxy = If(Not String.IsNullOrEmpty(app.proxy), New ExchangeService.ProxyAccount With {.RawData = app.proxy}, Nothing)
                     }
+
+                Dim walletResult = GetExchangeWhitelistAddresses(app, OutputCoin.CoinCode)
+                If walletResult.FirstOrDefault(Function(x) String.Compare(x.Value, toAddress, True) = 0) Is Nothing Then
+                    Throw New Exception($"Wallet [{toAddress }] was not whitelisted on {app.exchangeID.ToString}")
+                End If
+
             Else
                 If Customer.allowSystemExchange Then
                     ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
@@ -3687,6 +3693,31 @@ Public Class SessionBasket
         End If
 
         Return List
+    End Function
+
+    Public Shared Function GetExchangeWhitelistAddresses(app As CustomerApp, CoinCode As String) As List(Of ListItem)
+        Dim ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
+                        .Exchange = app.exchangeID,
+                        .Credentials = New ExchangeService.ExchangeApi() With {
+                            .ApiKey = app.apiKey,
+                            .ApiSecret = app.SecretKey
+                        },
+                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
+                        .Proxy = If(Not String.IsNullOrEmpty(app.proxy), New ExchangeService.ProxyAccount With {.RawData = app.proxy}, Nothing)
+                    }
+
+        Dim client = Biz.Services.ServiceFactory.GetTokensExchangeService
+        Dim walletResult As GetWhitelsitedAddressesResult = Nothing
+        Try
+            walletResult = client.GetWhitelistedAddresses(New GetWhitelsitedAddressesRequest With {
+                                       .AccountInfo = ExchangeInfo1,
+                                       .CoinCode = CoinCode
+                                    })
+        Catch ex As Exception
+            Throw New Exception($"Error retrieving whitelisted addresses from {app.exchangeID.ToString}", ex)
+        End Try
+
+        Return walletResult.Addresses.Select(Function(x) New ListItem(x.Network, x.Address)).ToList
     End Function
 
     Public Shared Property AvailableFeeFunds(CustomerID As Integer) As DataItem
@@ -5322,10 +5353,10 @@ Public Class SessionBasket
                 If IsLocalAccess() Then
                     theme = List.FirstOrDefault(Function(x) x.ID = 11)
                 Else
-                    Throw New Exception("Theme cannot be resolved")
+                    Throw New Exception("Local Theme cannot be resolved")
                 End If
             Catch ex As Exception
-                Throw New Exception("Theme cannot be resolved")
+                Throw New Exception($"Theme {URL} cannot be resolved")
             End Try
             '0 = Blockchain
             '1 = GS
@@ -5734,7 +5765,7 @@ Public Class SessionBasket
 
         End Get
         Set(value As DataSet)
-            Dim key As String = $"poolPackages-{CustomerID}"
+            Dim key As String = $"poolPackages-{CustomerID}-{ClientID}"
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             If value Is Nothing Then
                 cache.Remove(key)

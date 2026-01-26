@@ -89,7 +89,7 @@ Namespace Controller.Auth
                         'accounts new - open permission
                         Return True
                     Case "getapps", "getplaids", "getbankaccount", "getproxies", "getdebitcards", "saveapp",
-                         "mpcstartwalletcreation"
+                         "mpcstartwalletcreation", "checkexchangewhitelistwallet"
                         If p.IsInRole("AllowAccounts") OrElse p.IsInRole("AllowProfiles") Then
                             Return True
                         End If

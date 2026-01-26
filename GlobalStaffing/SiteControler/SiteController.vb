@@ -972,6 +972,12 @@ Public Class SiteController
     Public Function findUnclaimedTransactionsForInvoice(<FromBody> req As FindUnclaimedTransactionsForInvoiceInput) As HttpResponseMessage
         Return restTransactions.FindUnclaimedTransactionsForInvoice(Request, req)
     End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function checkExchangeWhitelistWallet(<FromBody> req As CheckExchangeWhitelistWalletInput) As HttpResponseMessage
+        Return restTransactions.CheckExchangeWhitelistWallet(Request, req)
+    End Function
+
 
     <HttpGet> <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>

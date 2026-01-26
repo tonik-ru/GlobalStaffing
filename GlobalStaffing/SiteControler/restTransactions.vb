@@ -2248,6 +2248,24 @@ Public Class restTransactions
         Return res
     End Function
 
+    Public Shared Function CheckExchangeWhitelistWallet(Request As HttpRequestMessage, req As CheckExchangeWhitelistWalletInput) As HttpResponseMessage
+        Dim appR = SessionBasket.Apps.Select("id = " & req.appID).FirstOrDefault
+        If appR Is Nothing Then
+            Throw New Exception("Exchange App is not available")
+        End If
+        Dim app = New CustomerApp(appR, "")
+
+        Dim walletResult = SessionBasket.GetExchangeWhitelistAddresses(app, req.coinCode)
+
+        If req.walletAddress <> "" Then
+            If walletResult.FirstOrDefault(Function(x) String.Compare(x.Value, req.walletAddress, True) = 0) Is Nothing Then
+                Throw New Exception($"Wallet [{req.walletAddress }] was not whitelisted on {app.exchangeID.ToString}")
+            End If
+        End If
+
+        Return Nothing
+    End Function
+
     Public Shared Function FindUnclaimedTransactionsForInvoice(Request As HttpRequestMessage, req As FindUnclaimedTransactionsForInvoiceInput) As HttpResponseMessage
         Dim pl = ParametersList.Create("InvoiceId", req.InvoiceId) _
             .Add("deviationPercent", 10)

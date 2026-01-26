@@ -106,6 +106,8 @@ Public Class PoolPackagesResult
                 Case "Scrypt"
                     coinCodes.Add(New earning("LTC", rowsB, rowsME, rowsLE))
                     coinCodes.Add(New earning("DOGE", rowsB, rowsME, rowsLE))
+                    coinCodes.Add(New earning("LKY", rowsB, rowsME, rowsLE))
+                    coinCodes.Add(New earning("PEP", rowsB, rowsME, rowsLE))
                 Case "SHA-256"
                     coinCodes.Add(New earning("BTC", rowsB, rowsME, rowsLE))
                 Case "Etchash"
