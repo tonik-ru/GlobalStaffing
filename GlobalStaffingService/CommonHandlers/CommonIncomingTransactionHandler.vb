@@ -7,6 +7,7 @@ Imports GlobalStaffing.Biz.Services.Accounting
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
 
+<WorkingPeriod(15, 180)>
 Public Class CommonIncomingTransactionHandler
     Inherits CommonHandlerBase
 
