@@ -3980,13 +3980,6 @@ ContinueWhile:
                         taskDestination = ExchangeService.TaskDestination.Exchange2
                     End If
 
-                    If interWallets Is Nothing AndAlso ExchangeInfo1 IsNot Nothing AndAlso ExchangeInfo1.Exchange = ExchangeService.Exchange.Kraken Then
-                        interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
-                        st = ExecutionTimeLogger.Start()
-                        Await PrepareIntermediateForOKXAsync(T, interWallets, toCoin).ConfigureAwait(False)
-                        Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.PrepareIntermediateForKrakenAsync({T.id})", st).ConfigureAwait(False)
-                    End If
-
                     Dim iwa As ExchangeService.IntermediateWyreAccount = Nothing
                     If Not String.IsNullOrEmpty(P.withdrawUserID) Then
                         iwa = New ExchangeService.IntermediateWyreAccount()

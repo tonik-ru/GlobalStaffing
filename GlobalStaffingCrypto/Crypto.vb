@@ -714,7 +714,7 @@ Public Class Crypto
             }
 
         Dim IntermediateWallets As List(Of ExchangeService.WalletAccount) = Nothing
-        If interWallets IsNot Nothing Then
+        If interWallets IsNot Nothing AndAlso ExchangeInfo.Exchange <> ExchangeService.Exchange.Kraken Then
             IntermediateWallets = New List(Of ExchangeService.WalletAccount)()
             For Each W In interWallets
                 Dim acc As New ExchangeService.WalletAccount
