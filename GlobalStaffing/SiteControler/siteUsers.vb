@@ -1644,37 +1644,37 @@ Public Class siteUsers
         DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
 
 
-        params = New List(Of SqlParameter)
-        params.Add(New SqlParameter("@id", -1))
-        params.Add(New SqlParameter("@customerID", output.CustomerID))
-        params.Add(New SqlParameter("@groupID", DBNull.Value))
-        params.Add(New SqlParameter("@name", "Reward Wallet " & Right(output.investWallet.Address, 5)))
-        params.Add(New SqlParameter("@updateBy", UserID))
-        params.Add(New SqlParameter("@SecretKeyID", output.investWallet.EncodedKey))
-        params.Add(New SqlParameter("@BankID", output.investWallet.Address))
-        params.Add(New SqlParameter("@BankName", "USDC"))
-        params.Add(New SqlParameter("@locked", 1))
-        params.Add(New SqlParameter("@investTypeID", 2))
-        params.Add(New SqlParameter("@investAccessKey", "AK-RZVAU8H9-JPHT3ZAB-TGWTLQLC-YBGUL6BT")) 'cochain
-        params.Add(New SqlParameter("@investSecretKeyID", "rcB6Tvv8HJ3w0wOsKOVeo1llqgFLVpXnf9gCSnRcCSzDLmwZ3e0EX/9ypPgDD4R+NOyEdH/AFd3HG2CMEyxNqgaD03c5o8wrXyDfJiqege4hKPFsE5mRG7WxzeATqbWaOyNS/EIEQWfo3zPj3Z5ExQ==")) 'SK-WUYQ24ZT-6GHBAGQM-ZPFWCFDN-263F2CF8
-        params.Add(New SqlParameter("@network", "ETH"))
-        'If Not String.IsNullOrEmpty(output.investWallet.Network) Then params.Add(New SqlParameter("@reserveWalletNetwork", output.investWallet.Network))
-        params.Add(New SqlParameter("@providerData", output.investWallet.Wallet.walletData))
-        params.Add(New SqlParameter("@providerId", output.investWallet.Provider))
+        'params = New List(Of SqlParameter)
+        'params.Add(New SqlParameter("@id", -1))
+        'params.Add(New SqlParameter("@customerID", output.CustomerID))
+        'params.Add(New SqlParameter("@groupID", DBNull.Value))
+        'params.Add(New SqlParameter("@name", "Reward Wallet " & Right(output.investWallet.Address, 5)))
+        'params.Add(New SqlParameter("@updateBy", UserID))
+        'params.Add(New SqlParameter("@SecretKeyID", output.investWallet.EncodedKey))
+        'params.Add(New SqlParameter("@BankID", output.investWallet.Address))
+        'params.Add(New SqlParameter("@BankName", "USDC"))
+        'params.Add(New SqlParameter("@locked", 1))
+        'params.Add(New SqlParameter("@investTypeID", 2))
+        'params.Add(New SqlParameter("@investAccessKey", "AK-RZVAU8H9-JPHT3ZAB-TGWTLQLC-YBGUL6BT")) 'cochain
+        'params.Add(New SqlParameter("@investSecretKeyID", "rcB6Tvv8HJ3w0wOsKOVeo1llqgFLVpXnf9gCSnRcCSzDLmwZ3e0EX/9ypPgDD4R+NOyEdH/AFd3HG2CMEyxNqgaD03c5o8wrXyDfJiqege4hKPFsE5mRG7WxzeATqbWaOyNS/EIEQWfo3zPj3Z5ExQ==")) 'SK-WUYQ24ZT-6GHBAGQM-ZPFWCFDN-263F2CF8
+        'params.Add(New SqlParameter("@network", "ETH"))
+        ''If Not String.IsNullOrEmpty(output.investWallet.Network) Then params.Add(New SqlParameter("@reserveWalletNetwork", output.investWallet.Network))
+        'params.Add(New SqlParameter("@providerData", output.investWallet.Wallet.walletData))
+        'params.Add(New SqlParameter("@providerId", output.investWallet.Provider))
 
-        DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
-        appID = DT.Rows(0).Item("id")
-        SessionBasket.Apps(output.CustomerID) = Nothing
+        'DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+        'appID = DT.Rows(0).Item("id")
+        'SessionBasket.Apps(output.CustomerID) = Nothing
 
-        params = New List(Of SqlParameter)
-        params.Add(New SqlParameter("@id", -1))
-        params.Add(New SqlParameter("@customerID", output.CustomerID))
-        params.Add(New SqlParameter("@typeID", 3))
-        params.Add(New SqlParameter("@updateBy", UserID))
-        params.Add(New SqlParameter("@name", "Rewards"))
-        params.Add(New SqlParameter("@investAPR", 7))
-        params.Add(New SqlParameter("@appID", appID))
-        DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
+        'params = New List(Of SqlParameter)
+        'params.Add(New SqlParameter("@id", -1))
+        'params.Add(New SqlParameter("@customerID", output.CustomerID))
+        'params.Add(New SqlParameter("@typeID", 3))
+        'params.Add(New SqlParameter("@updateBy", UserID))
+        'params.Add(New SqlParameter("@name", "Rewards"))
+        'params.Add(New SqlParameter("@investAPR", 7))
+        'params.Add(New SqlParameter("@appID", appID))
+        'DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
 
 
         If output.entryWallet.Provider = eNetworkProvider.Wyre Then

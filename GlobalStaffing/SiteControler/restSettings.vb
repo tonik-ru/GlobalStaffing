@@ -478,7 +478,7 @@ Public Class restSettings
         params.Add(New SqlParameter("@accountingInvoiceToAccountID", customer.accountingInvoiceToAccountID))
         params.Add(New SqlParameter("@language", C.DefaultLanguage))
         params.Add(New SqlParameter("@historyDays", C.HistoryDays))
-        params.Add(New SqlParameter("@exchangeProviderAppID", C.ExchangeProviderAppID))
+        params.Add(New SqlParameter("@exchangeProviderAppID", customer.exchangeProviderAppID))
 
         'C.ActiveStatus = customer.activeStatus
         C.Name = customer.name
