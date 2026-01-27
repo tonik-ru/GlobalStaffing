@@ -29,5 +29,5 @@ export const load = (async ({ parent }) => {
 
 		// 	{ name: 'Quickbooks', route: '/activity/quickbooks', routeName: 'quickbooks', title: _.GetLabel('Quickbooks'), visibility: _accountInformation.accountingToken }
 		// ]
-	};
+	} satisfies Route.Data;
 }) satisfies LayoutLoad;

@@ -10,5 +10,5 @@ export const load = (async () => {
 			{ name: 'Appearance', route: '/settings/personal/appearance', routeName: 'appearance', title: 'Appearance' }
 		]
 
-	};
+	} satisfies Route.Data;
 }) satisfies LayoutLoad;

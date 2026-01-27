@@ -9,5 +9,5 @@ export const load = (async ({url, parent}) => {
 		title: 'Manage Wallets',
 		mobileView: 'modal',
 		action: [{ text: 'New Wallet', callback: () => core.showWizard() }]
-	};
+	} satisfies Route.Data;
 }) satisfies PageLoad;

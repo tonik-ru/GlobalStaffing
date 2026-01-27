@@ -10,5 +10,5 @@ export const load = (async () => {
 	// }
 	return {
 		allowScroll: true
-	};
+	} satisfies Route.Data;
 }) satisfies PageLoad;

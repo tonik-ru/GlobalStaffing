@@ -27,5 +27,5 @@ export const load = (async ({ url, parent }) => {
 		contentPaddingMobile: 0
 		// allowScroll: false,
 		// contentPadding: 0
-	};
+	} satisfies Route.Data;
 }) satisfies LayoutLoad;

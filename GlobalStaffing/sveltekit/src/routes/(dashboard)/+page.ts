@@ -9,5 +9,5 @@ export const load = (async ({ url, parent }) => {
 		contentPaddingMobile: url.pathname === '/' ? 0 : 5,
 		background: url.pathname === '/' ? false : true,
 		isDashboard: true
-	};
+	} satisfies Route.Data;
 }) satisfies PageLoad;

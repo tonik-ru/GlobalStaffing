@@ -5,5 +5,5 @@ export const load = (async () => {
 		wide: true,
 		allowScroll: false,
 		contentPadding: 0
-	};
+	} satisfies Route.Data;
 }) satisfies LayoutLoad;

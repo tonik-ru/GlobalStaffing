@@ -169,6 +169,12 @@ onDestroyURLParameter={{ m: 'h' }} -->
 						<span class=""> Wallets </span>
 					</span>
 				{/if}
+				{#if $navigationInterface.settingsMenus.menus.find((menu) => menu.route === '/settings/integrations')?.visibility !== false}
+					<span on:click={() => handleGoTo('/settings/integrations')} class="menuItem bg-lightgrey" role="button" tabindex="0" on:keydown={(e) => e.key === 'Enter' && handleGoTo('/settings/integrations')}>
+						<SvgIcon icon="outline/api-app" size={26} />
+						<span class=""> Integrations </span>
+					</span>
+				{/if}
 				{#if $navigationInterface.miningMenus.visibility}
 					<span on:click={() => handleGoTo('/mining')} class="menuItem bg-lightgrey" role="button" tabindex="0" on:keydown={(e) => e.key === 'Enter' && handleGoTo('/mining')}>
 						<SvgIcon icon="outline/cpu" size={26} />

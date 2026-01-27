@@ -10,5 +10,5 @@ export const load = (async ({url, parent}) => {
 		mobileView: 'modal',
 		wide:false,
 		action: [{ text: 'Invite New User', callback: () => $UserSettings.openUser(1) }]
-	};
+	} satisfies Route.Data;
 }) satisfies PageLoad;

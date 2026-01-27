@@ -19,5 +19,5 @@ export const load = (async ({ parent }) => {
 		titleDesktop: false,
 		contentPadding: 0,
 		background: false
-	};
+	} satisfies Route.Data;
 }) satisfies PageLoad;

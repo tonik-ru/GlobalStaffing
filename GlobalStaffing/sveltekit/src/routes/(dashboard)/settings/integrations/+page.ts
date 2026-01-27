@@ -8,6 +8,7 @@ export const load = (async ({url, parent}) => {
 	return {
 		title: 'Manage Integrations',
 		mobileView: 'modal',
-		action: [{ text: 'New Integration', callback: () => core.openAdd() }]
-	};
+		action: [{ text: 'New Integration', callback: () => core.openAdd() }],
+		actionMobile: [{ icon: 'add-plus', callback: () => core.openAdd() }]
+	} satisfies Route.Data;
 }) satisfies PageLoad;

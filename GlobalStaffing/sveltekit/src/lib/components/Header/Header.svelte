@@ -193,6 +193,12 @@
 					<div class="l-r hdr_announce_tb absolute flex items-center justify-center">
 						<Announcements />
 					</div>
+				{:else if $route.data.actionMobile}
+					<div class="l-r hdr_announce_tb absolute flex items-center justify-center">
+						{#each $route.data.actionMobile as action}
+							<Button size="xs" kind="transparent" className="text-primary w-full! h-full!" icon={action.icon ?? 'add-plus'} iconSize={18} onClick={action.callback} />
+						{/each}
+					</div>
 				{/if}
 			</div>
 		{/if}

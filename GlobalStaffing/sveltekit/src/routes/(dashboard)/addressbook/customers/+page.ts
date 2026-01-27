@@ -8,5 +8,5 @@ export const load = (async ({ url, parent }) => {
 	return {
 		title: 'Customers',
 		action: [{ text: 'New Customer', callback: () => customers.newCustomer() }]
-	};
+	} satisfies Route.Data;
 }) satisfies PageLoad;

@@ -161,7 +161,7 @@
 				<div id="bbHeaderShell" class="{scrollingAllowed || !$device.desktop ? 'sticky-container' : 'relative'} flex flex-row">
 					{#if $permissions.isLoggedIn && allowHeader}
 						<Header />
-					{:else if !$route.isSessionCreatingRoute && !$permissions.isLoggedIn && !$route.travelling}
+					{:else if !$route.isSessionCreatingRoute && !$permissions.isLoggedIn && !$route.travelling && !$route.page?.startsWith('/(login)') && !$route.page?.startsWith('/(register)')}
 						<HeaderSessionless />
 					{/if}
 				</div>
@@ -183,7 +183,7 @@
 	<div id="bbAppShellMobileNonPWA" class="flex w-full! flex-col">
 		{#if $permissions.isLoggedIn && allowHeader}
 			<Header />
-		{:else if !$route.isSessionCreatingRoute && !$permissions.isLoggedIn && !$route.travelling}
+		{:else if !$route.isSessionCreatingRoute && !$permissions.isLoggedIn && !$route.travelling && !$route.page?.startsWith('/(login)') && !$route.page?.startsWith('/(register)')}
 			<HeaderSessionless />
 		{/if}
 		<slot data-sveltekit-noscroll />

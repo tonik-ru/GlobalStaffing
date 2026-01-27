@@ -7,5 +7,5 @@ export const load = (async ({url, parent}) => {
 		mobileView: 'modal',
 		autoScale:true,
 		wide:false
-	};
+	} satisfies Route.Data;
 }) satisfies PageLoad;

@@ -23,5 +23,5 @@ export const load = (async ({ parent }) => {
 			{ route: '/settings/gas', routeName: 'gas', title: 'Spend' },
 			{ route: '/settings/gas/details', routeName: 'details', title: 'Details' }
 		] as UI.tabs[]
-	};
+	} satisfies Route.Data;
 }) satisfies LayoutLoad;

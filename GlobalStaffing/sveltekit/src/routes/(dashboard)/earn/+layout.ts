@@ -42,5 +42,5 @@ export const load = (async ({ parent, url }) => {
 				callback: () => gotoAdvanced('/earn/new', { type: eInvestmentsType.LP })
 			}
 		]
-	};
+	} satisfies Route.Data;
 }) satisfies LayoutLoad;

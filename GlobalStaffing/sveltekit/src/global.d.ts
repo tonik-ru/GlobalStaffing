@@ -818,6 +818,45 @@ declare global {
 
 	namespace Helpdesk {}
 
+	namespace Route {
+		type MobileView = 'page' | 'modal';
+
+		interface MobileUI {
+			headerBackButton?: () => void;
+		}
+
+		interface Action {
+			text?: string;
+			icon?: string;
+			kind?: 'primary' | 'default' | 'default wire' | 'white' | 'primary-light' | 'danger' | 'success' | 'warning' | 'info' | 'link';
+			callback: () => void | Promise<void>;
+		}
+
+		interface Data {
+			title?: string;
+			titleDesktop?: boolean;
+			titleComponent?: UI.Layout.TitleComponent;
+			action?: (Action | null)[];
+			actionMobile?: Action[];
+			mobileUI?: MobileUI;
+			mobileView?: MobileView;
+			customData?: Record<string, any>;
+			wide?: boolean;
+			autoScale?: boolean;
+			allowScroll?: boolean;
+			allowScrollMobile?: boolean;
+			allowHeader?: boolean;
+			contentPadding?: number;
+			contentPaddingMobile?: number;
+			background?: boolean;
+			customPull?: boolean;
+			isDashboard?: boolean;
+			slug?: string;
+			tabs?: UI.tabs[];
+			permissions?: any;
+		}
+	}
+
 	namespace UI {
 		namespace Layout {
 			type Action = {

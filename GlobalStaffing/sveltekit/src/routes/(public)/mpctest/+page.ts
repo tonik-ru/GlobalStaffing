@@ -10,5 +10,5 @@ export const load = (async ({ url, parent }) => {
 	return {
 		wide: false,
 		title: 'MPC'
-	};
+	} satisfies Route.Data;
 }) satisfies PageLoad;

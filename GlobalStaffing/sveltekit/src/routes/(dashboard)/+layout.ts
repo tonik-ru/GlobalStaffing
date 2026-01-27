@@ -13,5 +13,5 @@ export const load = (async ({ url, parent }) => {
 		permissions: _permissions,
 		wide: false,
 		title: ''
-	};
+	} satisfies Route.Data;
 }) satisfies LayoutLoad;

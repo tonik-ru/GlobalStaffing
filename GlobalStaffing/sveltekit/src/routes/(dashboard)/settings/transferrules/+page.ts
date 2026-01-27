@@ -9,5 +9,5 @@ export const load = (async ({url, parent}) => {
 		title: 'Auto Transfer Rules',
 		mobileView: 'modal',
 		action: [{ text: 'New Rule', callback: () => TransferRulesClass.newTransferRule() }]
-	};
+	} satisfies Route.Data;
 }) satisfies PageLoad;

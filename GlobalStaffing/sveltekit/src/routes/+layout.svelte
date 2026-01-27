@@ -152,6 +152,7 @@
 		bodyTag.setAttribute('data-page', to?.url?.pathname ?? '');
 
 		await updateRouteParams({ params: '', navigation: { to: to, from: from, type: type } as AfterNavigate }, false);
+		syncRouteData();
 		BODY?.scrollTo({ left: 0, top: 0 });
 		themeSettings = themeSettings ? themeSettings : new Theme($themeID);
 		webName = themeSettings.themeName;
@@ -163,6 +164,32 @@
 		topPageLoader({ open: false });
 		updateStatusBarColor();
 	});
+
+	const syncRouteData = () => {
+		$route.data = {
+			title: $page.data.title,
+			titleDesktop: $page.data.titleDesktop,
+			titleComponent: $page.data.titleComponent,
+			action: $page.data.action,
+			actionMobile: $page.data.actionMobile,
+			mobileUI: $page.data.mobileUI,
+			mobileView: $page.data.mobileView,
+			customData: $page.data.customData,
+			wide: $page.data.wide,
+			autoScale: $page.data.autoScale,
+			allowScroll: $page.data.allowScroll,
+			allowScrollMobile: $page.data.allowScrollMobile,
+			allowHeader: $page.data.allowHeader,
+			contentPadding: $page.data.contentPadding,
+			contentPaddingMobile: $page.data.contentPaddingMobile,
+			background: $page.data.background,
+			customPull: $page.data.customPull,
+			isDashboard: $page.data.isDashboard,
+			slug: $page.data.slug,
+			tabs: $page.data.tabs,
+			permissions: $page.data.permissions
+		};
+	};
 
 	const updateRouteParams = async (config = { params: 'string', navigation: {} as AfterNavigate | BeforeNavigate }, travelling = false) => {
 		let p = getAllParams(true, config.params ? config.params : undefined);

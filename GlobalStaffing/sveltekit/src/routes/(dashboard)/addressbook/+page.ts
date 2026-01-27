@@ -9,5 +9,5 @@ export const load = (async ({ url, parent }) => {
 		wide: false,
 		autoScale: true,
 		action: [{ text: 'New Recipient', callback: () => addressBook.newRecipient() }]
-	};
+	} satisfies Route.Data;
 }) satisfies PageLoad;

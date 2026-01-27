@@ -19,5 +19,5 @@ export const load = (async ({ url, parent }) => {
 		// 	{ name: 'Transactions', route: '/approvals', routeName: 'transactions', title: 'Transaction Approvals' },
 		// 	{ name: 'Others', route: '/approvals/others', routeName: 'others', title: 'Other Approvals' }
 		// ]
-	};
+	} satisfies Route.Data;
 }) satisfies LayoutLoad;

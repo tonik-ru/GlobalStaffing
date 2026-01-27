@@ -4,5 +4,5 @@ export const load = (async ({url, parent}) => {
 	return {
 		wide: true,
 		title: 'Deposit'
-	};
+	} satisfies Route.Data;
 }) satisfies PageLoad;

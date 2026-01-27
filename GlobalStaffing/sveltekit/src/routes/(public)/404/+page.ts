@@ -9,5 +9,5 @@ export const load = (async ({ url, parent }) => {
 	route.set(_route);
 	return {
 		wide: false
-	};
+	} satisfies Route.Data;
 }) satisfies PageLoad;

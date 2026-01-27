@@ -33,8 +33,6 @@ const storage = new Storage();
 const htmlTag = typeof document !== 'undefined' ? document.documentElement : undefined;
 let _permissions = get(permissions);
 
-type mobileView = 'page' | 'modal';
-
 let prevUrl: URL;
 let initialized = writable(0);
 
@@ -81,14 +79,14 @@ export const load = (async ({ url, parent, route: routeStore }) => {
 		wide: false,
 		permissions: _permissions,
 		title: '',
-		mobileView: 'page' as mobileView,
+		mobileView: 'page' as Route.MobileView,
 		autoScale: true,
 		allowScroll: true,
 		contentPadding: url.pathname === '/' ? 6 : 6,
 		contentPaddingMobile: url.pathname === '/' ? 0 : 5,
 		slug: '',
 		tabs: [] as UI.tabs[]
-	};
+	} satisfies Route.Data;
 }) satisfies LayoutLoad;
 
 const handleRedirect = ({ url }) => {

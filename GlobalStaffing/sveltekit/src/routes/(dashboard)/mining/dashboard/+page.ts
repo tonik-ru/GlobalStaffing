@@ -5,5 +5,5 @@ export const load = (async ({ url, parent }) => {
 	return {
 		title: 'Assets Dashboard',
 		wide: true
-	};
+	} satisfies Route.Data;
 }) satisfies PageLoad;

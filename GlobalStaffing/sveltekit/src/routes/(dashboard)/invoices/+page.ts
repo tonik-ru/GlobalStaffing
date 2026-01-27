@@ -29,7 +29,7 @@ export const load = (async ({ url, parent }) => {
 				}
 			}
 		]
-	};
+	} satisfies Route.Data;
 }) satisfies PageLoad;
 
 //<Button text="New Request" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => invoices.loadInvoice()} />

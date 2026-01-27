@@ -5,5 +5,5 @@ export const load = (async ({url, parent}) => {
 	return {
 		title: 'Billing Information',
 		mobileView: 'modal'
-	};
+	} satisfies Route.Data;
 }) satisfies PageLoad;

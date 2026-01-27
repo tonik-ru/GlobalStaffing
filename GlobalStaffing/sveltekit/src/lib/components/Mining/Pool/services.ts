@@ -2,7 +2,7 @@ import { eAppLockType, eGetNFTStatsType, eResponseType, eStatus, ePowerType } fr
 import { accountsIncludingSub, storeUpdate, accountInformation } from '$services/utilities/stores';
 import { get, writable } from 'svelte/store';
 import { AssetsManagement, AssetsManagementInterface, AssetsManagementInterfaceSearch, AssetDetails } from '../Assets/services';
-import fetch from '$services/utilities/fetch';
+import fetch, { purgeCacheByEndpoint } from '$services/utilities/fetch';
 import { generateCSVFile, generateExcelFile, generatePDFfromBlob, isProduction } from '$services/utilities/general';
 import { deleteParams, getParam, pushParams } from '$services/utilities/urls';
 import { permissions } from '$services/utilities/permissions';
@@ -208,6 +208,7 @@ export class PoolService {
 			};
 		}
 		_PoolStore.assets = await assetsManagement.loadAssets({ search: search });
+		_PoolStore.mode = mode;
 		await PoolUIStoreUpdate({ loadingAssets: false }, { replace: false });
 		await storeUpdate(PoolStore, _PoolStore, { replace: true });
 	};
@@ -1059,7 +1060,17 @@ export class PoolAllPackagesManageService {
 
 		if (response.ok) {
 			await this.closeEditLocationModal();
+			await purgeCacheByEndpoint(['getNFTLocations', 'poolPackages']);
 			await this.loadLocations();
+			const poolService = new PoolService();
+			await poolService.poolPackages(true);
+			const _PoolStore = get(PoolStore);
+			if (_PoolStore.selectedPackageID > 0) {
+				const updatedPackage = _PoolStore.poolPackages?.packages?.find((p) => p.id === _PoolStore.selectedPackageID);
+				if (updatedPackage) {
+					await storeUpdate(PoolStore, { selectedPackage: updatedPackage }, { replace: false });
+				}
+			}
 			return true;
 		}
 		return false;

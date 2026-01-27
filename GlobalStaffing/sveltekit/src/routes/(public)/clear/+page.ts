@@ -56,5 +56,5 @@ export const load = (async () => {
 	console.log('trying redirect do');
 	await userLogoff({ auto: true, refresh: true, force: true, allowPublic: false }, 'clear.ts 57');
 	window.location.replace('/'); // because without redirecting, first time on page load: still service worker will be available
-	return {};
+	return {} satisfies Route.Data;
 }) satisfies PageLoad;

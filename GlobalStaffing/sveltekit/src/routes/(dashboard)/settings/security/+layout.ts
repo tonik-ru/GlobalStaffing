@@ -20,5 +20,5 @@ export const load = (async ({url, parent}) => {
 			{ route: '/settings/security/devices', routeName: 'devices', title: 'Devices' },
 			{ route: '/settings/security/activity', routeName: 'activity', title: 'Activity' }
 		]
-	};
+	} satisfies Route.Data;
 }) satisfies LayoutLoad;

@@ -23,5 +23,5 @@ export const load = (async ({ url, parent }) => {
 		wide: false,
 		title: 'Mining',
 		autoScale: true
-	};
+	} satisfies Route.Data;
 }) satisfies PageLoad;

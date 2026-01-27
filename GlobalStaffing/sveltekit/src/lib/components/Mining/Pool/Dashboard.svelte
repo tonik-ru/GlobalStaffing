@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import { hover } from '$lib/services/utilities/general';
 	import { device } from '$lib/services/utilities/general';
-	import { PoolUIData, PoolService, PoolStore, PoolUIStore, PoolAllPackagesStore, PoolAllPackagesUIStore } from './services';
+	import { PoolUIData, PoolService, PoolStore, PoolUIStore, PoolAllPackagesStore, PoolAllPackagesUIStore, PoolAllPackagesManageService } from './services';
 	import { AssetDetailInterface } from '../Assets/services';
 	import { accountInformation, accountsIncludingSub } from '$services/utilities/stores';
 	import { permissions } from '$services/utilities/permissions';
@@ -41,9 +41,20 @@
 	import AllPackages from './AllPackages.svelte';
 	import Clipboard from '$components/elements/Clipboard.svelte';
 	import PayoutOriginVisualizer from './elements/PayoutOriginVisualizer.svelte';
+	import LocationEditModal from './elements/LocationEditModal.svelte';
 
 	const poolUIData = new PoolUIData();
 	const poolService = new PoolService();
+	const poolAllPackagesManageService = new PoolAllPackagesManageService();
+
+	const handleEditLocation = async () => {
+		debugger
+		const locations = await poolAllPackagesManageService.loadLocations();
+		const location = locations.find((l: iAccountNFTLocation) => l.id === $PoolStore.selectedPackage?.locationID);
+		if (location) {
+			poolAllPackagesManageService.openEditLocationModal(location);
+		}
+	};
 
 	let isMounted = false;
 	let URLView: 'workers' | 'earnings' | 'payments' = 'workers';
@@ -635,7 +646,7 @@
 								{
 									title: 'Manage',
 									name: 'manage',
-									visibility: $permissions.isLoggedIn && ($permissions.wallets || $permissions.payment) && !$PoolStore.watcher && $PoolStore.mode === 0,
+									visibility: $permissions.isLoggedIn && ($permissions.wallets || $permissions.payment) && !$PoolStore.watcher ,
 									icon: $device.desktop ? 'outline/wand' : undefined,
 									iconSize: 12,
 									classNames: $device.desktop ? 'ms-auto' : ''
@@ -1137,7 +1148,12 @@
 											<Row>
 												<Cell className="w20">Facility</Cell>
 												<Cell>
-													{$PoolStore.selectedPackage.location}
+													<div class="flex items-center gap-2">
+														<span>{$PoolStore.selectedPackage.location}</span>
+														{#if $permissions.backoffice_mining && $PoolStore.mode === 0}
+															<Button kind="transparent" icon="pencil-square-o" size="xxs" className="h-[20px]!" iconOnly iconSize={14} onClick={handleEditLocation} tip="Edit Location" />
+														{/if}
+													</div>
 												</Cell>
 											</Row>
 											<Row>
@@ -1354,6 +1370,8 @@
 		</div>
 	</Modal>
 {/if}
+
+<LocationEditModal idPrefix="loc_dash" />
 
 <style>
 	.workerStatusBarContainer .workerStatusBar:first-child div {

@@ -79,5 +79,5 @@ export const load = (async ({ url, parent }) => {
 			{ text: 'Download CSV', callback: () => exportAssetsModal.set(true) }
 		],
 		contentPadding: 0
-	};
+	} satisfies Route.Data;
 }) satisfies PageLoad;

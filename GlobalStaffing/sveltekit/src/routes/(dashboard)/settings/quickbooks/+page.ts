@@ -5,5 +5,5 @@ export const load = (async ({url, parent}) => {
 	return {
 		mobileView: 'modal',
 		title: 'Quickbooks'
-	};
+	} satisfies Route.Data;
 }) satisfies PageLoad;

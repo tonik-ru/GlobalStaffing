@@ -6,5 +6,5 @@ export const load = (async ({url, parent}) => {
 		wide: true,
 		contentPadding: 6,
 		title: 'Reports'
-	};
+	} satisfies Route.Data;
 }) satisfies PageLoad;

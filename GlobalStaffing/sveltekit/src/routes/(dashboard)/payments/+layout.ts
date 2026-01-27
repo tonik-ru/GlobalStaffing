@@ -32,5 +32,5 @@ export const load = (async ({ parent, url }) => {
 		allowScroll: true,
 		allowScrollMobile: false,
 		customPull: _device.desktop ? false : true
-	};
+	} satisfies Route.Data;
 }) satisfies LayoutLoad;

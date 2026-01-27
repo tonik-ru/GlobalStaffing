@@ -27,5 +27,5 @@ export const load = (async ({ parent }) => {
 				callback: () => goto('/earn')
 			}
 		]
-	};
+	} satisfies Route.Data;
 }) satisfies PageLoad;
