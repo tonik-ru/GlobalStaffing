@@ -5,6 +5,7 @@
 	import { RegisterInterface, Register } from './services';
 	import { Regex } from '$lib/services/utilities/regex';
 	import CanvasBlobBackground from '$components/loaders/CanvasBlobBackground.svelte';
+	import RegisterLoader from '$components/loaders/components/RegisterLoader.svelte';
 	import { isDevelopment } from '$lib/services/utilities/general';
 
 	let regKey = 'EtkjEzD3nTOL8q';
@@ -21,7 +22,9 @@
 	});
 
 	$: activeStep = $RegisterInterface.states.activeStep;
+	$: isSubmitting = $RegisterInterface.states.isSubmitting;
 	$: trackDispatch = $RegisterInterface.objects.modal ? $RegisterInterface.objects.modal.dispatch : undefined;
+	$: loaderState = $RegisterInterface.states.terms ? 'terms' : activeStep || 'terms';
 
 	const login = () => {
 		dispatch('success');
@@ -87,7 +90,9 @@
 	};
 </script>
 
-{#if isMounted}
+{#if !isMounted}
+	<RegisterLoader state={loaderState} />
+{:else}
 	{#if isDevelopment}
 		<div class="fixed top-2 right-2 z-50 flex gap-1 rounded bg-black/80 p-1 text-xs">
 			<button class="rounded bg-white/20 px-2 py-1 text-white hover:bg-white/30" on:click={devStepPrev}>←</button>
@@ -128,7 +133,7 @@
 					</div>
 				</div>
 
-				<Button text="Accept & Continue" size="xl" className="w-full" kind="primary" validate="_terms" onClick={() => core.registerWizardStep(2)} />
+				<Button text="Accept & Continue" size="xl" className="w-full" kind="primary" validate="_terms" onClick={() => core.registerWizardStep(2)} disabled={$RegisterInterface.states.isSubmitting} />
 			</div>
 		{:else}
 			<div class="flex w-full flex-col">
@@ -213,7 +218,7 @@
 							</div>
 						{/if}
 
-						<Button text="Continue" size="xl" className="w-full mt-2" kind="primary" validate="reg_1" onClick={() => core.registerWizardStep(3)} />
+						<Button text="Continue" size="xl" className="w-full mt-2" kind="primary" validate="reg_1" onClick={() => core.registerWizardStep(3)} disabled={$RegisterInterface.states.isSubmitting} />
 					</div>
 
 					<div id="reg_2" class="w-full flex-col gap-4 {activeStep === 'security' ? 'flex' : 'hidden'}">
@@ -256,8 +261,8 @@
 						{/if}
 
 						<div class="mt-2 flex gap-3">
-							<Button text="Back" kind="default wire" size="xl" className="flex-1" onClick={() => core.stepBack(1)} />
-							<Button text="Continue" size="xl" className="flex-[3]" kind="primary" validate="reg_2" onClick={() => core.registerWizardStep(4)} />
+							<Button text="Back" kind="default wire" size="xl" className="flex-1" onClick={() => core.stepBack(1)} disabled={$RegisterInterface.states.isSubmitting} />
+							<Button text="Continue" size="xl" className="flex-[3]" kind="primary" validate="reg_2" onClick={() => core.registerWizardStep(4)} disabled={$RegisterInterface.states.isSubmitting} />
 						</div>
 					</div>
 
@@ -277,8 +282,8 @@
 							</div>
 
 							<div class="mt-2 flex w-full gap-3">
-								<Button text="Back" kind="default wire" size="xl" className="flex-1" onClick={() => core.registerWizardStep(2)} />
-								<Button text={_.GetLabel('Confirm')} size="xl" className="flex-[3]" kind="primary" validate="reg_3" onClick={() => core.registerWizardStep(5)} />
+								<Button text="Back" kind="default wire" size="xl" className="flex-1" onClick={() => core.stepBack(2)} />
+								<Button text={_.GetLabel('Confirm')} size="xl" className="flex-[3]" kind="primary" validate="reg_3" onClick={() => core.registerWizardStep(5)} disabled={$RegisterInterface.states.isSubmitting} />
 							</div>
 						</div>
 					{/if}

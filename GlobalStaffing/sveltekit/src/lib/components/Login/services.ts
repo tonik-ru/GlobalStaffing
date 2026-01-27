@@ -323,7 +323,8 @@ const RegisterMethods: any = {
 		//register: false,
 		registerForm: false,
 		activeStep: '',
-		regCompleted: false
+		regCompleted: false,
+		isSubmitting: false
 	},
 	objects: {
 		registerObj: undefined,
@@ -366,6 +367,14 @@ export class Register {
 
 	userRegister = async (object?: any) => {
 		const _RegisterInterface = get(RegisterInterface);
+
+		// Prevent double submission
+		if (_RegisterInterface.states.isSubmitting) {
+			return;
+		}
+		_RegisterInterface.states.isSubmitting = true;
+		RegisterInterface.update((value) => (value = _RegisterInterface));
+
 		const params = getAllParams();
 
 		if (object) {
@@ -428,6 +437,7 @@ export class Register {
 				_RegisterInterface.states.regCompleted = true;
 			}
 
+			_RegisterInterface.states.isSubmitting = false;
 			RegisterInterface.update((value) => (value = _RegisterInterface));
 		} else {
 			const err = (_RegisterInterface.objects.error = await response.json());
@@ -479,6 +489,7 @@ export class Register {
 				}, 5000);
 			}
 
+			_RegisterInterface.states.isSubmitting = false;
 			RegisterInterface.update((value) => (value = _RegisterInterface));
 		}
 	};
@@ -494,14 +505,14 @@ export class Register {
 
 		if (step == 1) {
 			this.passObj['wizardStep'] = 1;
-			this.userRegister();
+			await this.userRegister();
 		}
 		if (step == 2) {
 			const captcha = await runCaptcha();
 			this.passObj['captcha'] = captcha;
 			_RegisterInterface.states.activeStep = 'user';
 			this.passObj['wizardStep'] = 2;
-			this.userRegister(this.passObj);
+			await this.userRegister(this.passObj);
 		}
 		if (step == 3) {
 			// SECURITY QUESTIONS
@@ -524,14 +535,14 @@ export class Register {
 			this.passObj['a1'] = this.a1;
 			this.passObj['a2'] = this.a2;
 			this.passObj['a3'] = this.a3;
-			this.userRegister(this.passObj);
+			await this.userRegister(this.passObj);
 		}
 		if (step == 5) {
 			// ENTER SMS CODE
 			this.passObj['wizardStep'] = 4;
 			this.passObj['emailCode'] = this.emailCode;
 			this.passObj['smsCode'] = this.smsCode;
-			this.userRegister(this.passObj);
+			await this.userRegister(this.passObj);
 		}
 
 		RegisterInterface.update((value) => (value = _RegisterInterface));
@@ -543,13 +554,27 @@ export class Register {
 		const regParent = document.getElementById('registerFields');
 		if (regParent) regParent.scrollIntoView({ behavior: 'smooth' });
 
+		const _RegisterInterface = get(RegisterInterface);
+
 		if (step == 1) {
-			const _RegisterInterface = get(RegisterInterface);
+			// Back from security questions to user info
 			registerState('registerForm');
 			_RegisterInterface.states.activeStep = 'user';
 			this.passObj['wizardStep'] = 2;
 			RegisterInterface.update((value) => (value = _RegisterInterface));
 		}
+
+		if (step == 2) {
+			// Back from verification to security questions
+			registerState('registerForm');
+			_RegisterInterface.states.activeStep = 'security';
+			this.passObj['wizardStep'] = 3;
+			// Clear verification codes since user is going back
+			this.emailCode = '';
+			this.smsCode = '';
+			RegisterInterface.update((value) => (value = _RegisterInterface));
+		}
+
 		jumpTo(0);
 	};
 }
