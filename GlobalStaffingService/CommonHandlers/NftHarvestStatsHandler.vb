@@ -259,38 +259,31 @@ Public Class NftHarvestStatsHandler
     Private Async Function ProcessMiningcoreEarnings(rNFT As DataRow, hfd As HarvesterFullData, h As NFTHarvestData) As Task
         Dim epoch = New DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)
         Dim client = New MiningcoreClient.Client()
-        Dim coins = rNFT.GetChildRows("coins").Select(Function(x) x("coin").ToString()).ToList()
-
-        If coins.Any(Function(x) x.ToLower() = "ltc") And Not coins.Any(Function(x) x.ToLower() = "doge") Then
-            coins.Add("DOGE") 'Miningcore reports LTC earnings for DOGE as well
-        End If
 
         Dim earnings As New List(Of MiningcoreClient.Earning)
-        For Each coin In coins
-            Dim pageNum = 0
-            Dim itemsPerPage = 100
-            While True
-                Dim earningsResp As MiningcoreClient.GetEarningsResponse = Nothing
-                For tryCount = 1 To 3
-                    Try
-                        earningsResp = Await client.EarningsAsync(h.accessKey, coin, pageNum, itemsPerPage)
-                        earnings.AddRange(earningsResp.Data)
+        Dim pageNum = 0
+        Dim itemsPerPage = 100
+        While True
+            Dim earningsResp As MiningcoreClient.GetEarningsResponse = Nothing
+            For tryCount = 1 To 3
+                Try
+                    earningsResp = Await client.EarningsAsync(h.accessKey, Nothing, pageNum, itemsPerPage)
+                    earnings.AddRange(earningsResp.Data)
 
-                        If Not earningsResp.HasMore Or earningsResp.Data.LastOrDefault()?.Created < New DateTimeOffset(Date.Now.AddDays(-7)) = True Then Exit While
-                        pageNum += 1
-                        Await Task.Delay(100)
-                        Exit For
-                    Catch ex As TaskCanceledException
-                        'try again
-                    End Try
+                    If Not earningsResp.HasMore Or earningsResp.Data.LastOrDefault()?.Created < New DateTimeOffset(Date.Now.AddDays(-7)) = True Then Exit While
+                    pageNum += 1
+                    Await Task.Delay(100)
+                    Exit For
+                Catch ex As TaskCanceledException
+                    'try again
+                End Try
 
-                    If tryCount = 3 Then
-                        Throw New TaskCanceledException($"Failed to get Miningcore earnings nftid {rNFT("id").ToString}")
-                    End If
-                    Await Task.Delay(2000)
-                Next
-            End While
-        Next
+                If tryCount = 3 Then
+                    Throw New TaskCanceledException($"Failed to get Miningcore earnings nftid {rNFT("id").ToString}")
+                End If
+                Await Task.Delay(2000)
+            Next
+        End While
 
         For Each earnItem In earnings
             If hfd.PoolEarnings.ContainsKey(earnItem.Coin.ToUpper) = False Then
