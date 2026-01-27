@@ -85,7 +85,10 @@ namespace SCE.ViaBtc.Common.Services
                     try
                     {
                         var poolRes = ((BaseApi)item.Value).UpdateWithdrawalAddress(user, harvest, request.WithdrawAddresses);
-                        res += $"{item.Key} API update withdraw address result: {poolRes}\n";
+                        if (poolRes != "ok")
+                            errors += $"{item.Key} API update withdraw address warning: {poolRes}\n";
+                        else
+                            res += $"{item.Key} API update withdraw address result: {poolRes}\n";
                     }
                     catch (NotImplementedException)
                     {

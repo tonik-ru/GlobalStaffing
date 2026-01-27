@@ -47,6 +47,7 @@ namespace SCE.ViaBtc.Common.Services
 
         public async Task<BaseResponse> WithdrawAddress(WithdrawAddressRequest req)
         {
+            req.address = req.withdraw_address;
             var httpRequestMessage = new HttpRequestMessage()
             {
                 Method = new HttpMethod("POST"),

@@ -210,6 +210,7 @@ namespace SCE.ViaBtc.Common.Services
 
         public override string UpdateWithdrawalAddress(ViaBtcUser user, NFTHarvestData harvest, List<WithdrawAddress> withdrawAddresses)
         {
+            throw new NotImplementedException();
             var viaBtc = new ViaBtcClient(TokenInfo(user).ViaBtcToken);
             var request = new SubAccountRequest
             {
@@ -311,6 +312,19 @@ namespace SCE.ViaBtc.Common.Services
                     SetMinimalPayment(user, viaBtc, a);
                 }
             }
+
+            // double check
+            currentAddresses = MakeApiCallWithCheck(user, () => viaBtc.GetAccountWithdrawalSettings());
+            foreach (var a in allAddresses)
+            {
+                var curCoinAddress = currentAddresses?.data?.FirstOrDefault(x => x.coin.ToLower() == a.Coin.ToLower());
+
+                if (curCoinAddress?.address == a.Address)
+                    continue;
+                if (!string.IsNullOrEmpty(a.Message))
+                    a.Message = $"couldn't set wallet address [{a.Coin}] {a.Address} <> {curCoinAddress?.address}";
+            }
+
             emailService.Disconnect();
             return allAddresses;
         }
