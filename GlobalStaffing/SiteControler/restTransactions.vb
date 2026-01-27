@@ -2263,7 +2263,8 @@ Public Class restTransactions
             End If
         End If
 
-        Return Nothing
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
     End Function
 
     Public Shared Function FindUnclaimedTransactionsForInvoice(Request As HttpRequestMessage, req As FindUnclaimedTransactionsForInvoiceInput) As HttpResponseMessage

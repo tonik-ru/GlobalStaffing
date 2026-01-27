@@ -1690,8 +1690,13 @@ Public Class restAccounts
                 .request = New With {
                     .ApiKey = "ZnYzX2JiYS5iaXRrZXJuQG91dGxvb2suY29tX3Mwaw==",
                     .NftId = req.package.id,
-                    .WithdrawAddresses = app.bankID
-                }
+                    .WithdrawAddresses = {
+                                        New With {
+                                            .Coin = app.bankName,
+                                            .Address = app.bankID
+                                        }
+                                    }.ToList()
+                    }
             }
 
             Dim payload As String = Newtonsoft.Json.JsonConvert.SerializeObject(fullPayloadObject)
