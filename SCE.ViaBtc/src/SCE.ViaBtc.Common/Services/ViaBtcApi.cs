@@ -72,7 +72,10 @@ namespace SCE.ViaBtc.Common.Services
             return api.UpdateWithdrawAddressBase(request, (user, harvestList) =>
             {
                 var res = "";
-                foreach (var item in _poolApis)
+                var errors = "";
+                var orderedPools = new List<KeyValuePair<PoolType, IViaBtcContractService>> { new KeyValuePair<PoolType, IViaBtcContractService>(PoolType.Miningcore, _poolApis[PoolType.Miningcore]) };
+                orderedPools.AddRange(_poolApis.Where(x => x.Key != PoolType.Miningcore));
+                foreach (var item in orderedPools)
                 {
                     var harvest = harvestList.FirstOrDefault(x =>
                         Enum.TryParse<PoolType>(x.type.ToString(), true, out var parsedType)
@@ -86,13 +89,15 @@ namespace SCE.ViaBtc.Common.Services
                     }
                     catch (NotImplementedException)
                     {
-                        res += $"{item.Key} API does not support updating withdraw address.\n";
+                        errors += $"{item.Key} API does not support updating withdraw address.\n";
                     }
-                    catch (Exception ex) 
+                    catch (Exception ex)
                     {
-                        res += $"{item.Key} API update withdraw address failed: {ex.Message}\n";
+                        errors += $"{item.Key} API update withdraw address failed: {ex.Message}\n";
                     }
                 }
+                if (!string.IsNullOrEmpty(errors))
+                    return $"Errors: {errors}";
                 return res;
             });
         }

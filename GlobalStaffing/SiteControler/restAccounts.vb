@@ -539,7 +539,7 @@ Public Class restAccounts
 
                         If bbwallet = False AndAlso createWallet = True Then
                             If app.status = eStatus.NewAdded AndAlso SessionBasket.Apps.Select("bankID = '" & app.bankID & "' and id <> " & app.id & " and bankName = '" & app.bankName & "'").Count > 0 Then
-            output.errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "This Wallet already exists"})
+                                output.errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "This Wallet already exists"})
                             End If
                         ElseIf bbwallet AndAlso createWallet Then
                             If app.status = eStatus.NewAdded AndAlso SessionBasket.Apps.Select("bankID = '" & app.bankID & "' and id <> " & app.id).Count > 0 Then
@@ -1707,6 +1707,12 @@ Public Class restAccounts
 
             Try
                 Dim resH = System.Threading.Tasks.Task.Run(Async Function() Await client.SendAsync(reqH).ConfigureAwait(False)).GetAwaiter.GetResult
+                Dim resstr = resH.Content.ReadAsStringAsync().GetAwaiter.GetResult
+                If resstr.StartsWith("Errors") Then
+                    Dim _msgService = Biz.Services.ServiceFactory.GetMessagesService()
+                    _msgService.EnqueueMessage(eTelegramDestination.BbaAlerts, $"Error adding withdraw wallet - {resstr}")
+                    Throw New Exception(resstr)
+                End If
                 If resH.IsSuccessStatusCode = False Then
                     Throw New Exception($"Error adding withdraw wallet - {resH.ReasonPhrase} [{resH.RequestMessage}]")
                 End If
