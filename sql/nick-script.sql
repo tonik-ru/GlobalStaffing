@@ -1319,7 +1319,7 @@ BEGIN
 			select @amountCoin =
 			(select isnull((select 'amount' = sum(toAmount) from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) and [type] != 14  ),0))
 			-
-			(select isnull((select 'amount' = sum(fromAmount) from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) and [type] != 14 ),0))
+			(select isnull((select 'amount' = sum(fromAmount) from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) and [type] != 14 ),0))
 		
 			set @amountFiat = FLOOR(@amountCoin * 100) / 100
 		end
@@ -1328,12 +1328,12 @@ BEGIN
 			select @amountCoin =
 			(select isnull((select 'amount' = sum(toAmount) from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress  and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode =@coinCode  and (fromAmount >=0 or confirmStatus in (2,3)) and [type] != 14 ),0))
 			-
-			(select isnull((select 'amount' = sum(fromAmount) from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress  and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) and [type] != 14 ),0))
+			(select isnull((select 'amount' = sum(fromAmount) from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) and [type] != 14 ),0))
 
 			select @amountFiat =
 			(select isnull((select 'amount' = sum(toAmountFiat) from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) and [type] != 14 ),0))
 			-
-			(select isnull((select 'amount' = sum(fromAmountFiat) from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) and [type] != 14 ),0))
+			(select isnull((select 'amount' = sum(fromAmountFiat) from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) and [type] != 14 ),0))
 
 			set @amountFiat = FLOOR(@amountFiat * 100) / 100
 		end
@@ -14137,8 +14137,8 @@ select top 1 @nftID 'nftID', stamp, hashrate,activeMiners,inactiveWorkers
 
 if @type=1 --hourly
 begin
-	select stamp, 'hashrate' = avg(hashrate),'activeMiners' = floor(avg(convert(decimal(6,1),activeMiners)))
-		,'rejectRate' = convert(decimal(10,3),max(rejectrate))
+	select stamp, 'hashrate' = isnull(avg(hashrate),0),'activeMiners' = floor(avg(convert(decimal(6,1),activeMiners)))
+		,'rejectRate' = isnull(convert(decimal(10,3),max(rejectrate)),0)
 		,'kWused' = floor(				
 					iif(avg(isnull(hashrate,0)) > max(ot),max(ot),avg(isnull(hashrate,0))) * 100 / max(ot)
 					* max(pw) / 100)
@@ -14148,14 +14148,14 @@ begin
 					where nftID = @nftID and deleteDate is null group by nftID) as a on s.nftID = a.nftID 	
 	where s.nftID = @nftID 
 	and stamp >= dateadd(HOUR,-72,getdate())
-	and hashrate is not null
+	--and hashrate is not null
 	group by stamp
 	order by stamp
 end
 else if @type=2 --daily
 begin
-	select 'stamp' = convert(datetime,convert(date,stamp)), 'hashrate' = avg(hashrate),'activeMiners' = floor(avg(convert(decimal(6,1),activeMiners)))
-		,'rejectRate' = convert(decimal(10,3),max(rejectrate))
+	select 'stamp' = convert(datetime,convert(date,stamp)), 'hashrate' = isnull(avg(hashrate),0),'activeMiners' = floor(avg(convert(decimal(6,1),activeMiners)))
+		,'rejectRate' = isnull(convert(decimal(10,3),max(rejectrate)),0)
 		,'kWused' = floor(				
 					iif(avg(isnull(hashrate,0)) > max(ot),max(ot),avg(isnull(hashrate,0))) * 100 / max(ot)
 					* max(pw) / 100) * 24
@@ -14164,8 +14164,8 @@ begin
 					from customerNftAsset
 					where nftID = @nftID and deleteDate is null group by nftID) as a on s.nftID = a.nftID 	
 	where s.nftID = @nftID 
-	and stamp >= dateadd(DAY,-72,getdate())
-	and hashrate is not null
+	and stamp >= dateadd(month,-2,getdate())
+	--and hashrate is not null
 	group by convert(datetime,convert(date,stamp))
 	order by convert(datetime,convert(date,stamp))
 end
