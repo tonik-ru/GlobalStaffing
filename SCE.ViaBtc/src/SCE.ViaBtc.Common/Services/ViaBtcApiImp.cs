@@ -116,16 +116,7 @@ namespace SCE.ViaBtc.Common.Services
                 newAcc = CreateOrFindAcc(request, user, viaBtc);
 
                 //_logger?.LogTrace($"{logPrefix} SetUserId");
-                var setUserId = MakeApiCallWithCheck(user, () => viaBtc.SetUserId(new SetUserIdRequest { id = newAcc.Data.Id }));
-
-                var getUserInfo = MakeApiCallWithCheck(user, () => viaBtc.GetUserInfo());
-                if (getUserInfo.Data.id != newAcc.Data.Id)
-                {
-                    setUserId = MakeApiCallWithCheck(user, () => viaBtc.SetUserId(new SetUserIdRequest { id = newAcc.Data.Id }));
-
-                    getUserInfo = MakeApiCallWithCheck(user, () => viaBtc.GetUserInfo());
-                    if (getUserInfo.Data.id != newAcc.Data.Id) throw new ServiceException($"Can't change userID on website! Please repeat [CreateSubAccount] later with userId: [{newAcc.Data.Id}]");
-                }
+                SetUser(newAcc.Data.Id, user, viaBtc);
 
                 var addressesRses = SetAllWithdrawAddresses(user, request, viaBtc);
 
@@ -208,10 +199,26 @@ namespace SCE.ViaBtc.Common.Services
             }
         }
 
+        private void SetUser(int neededUser, ViaBtcUser user, ViaBtcClient viaBtc)
+        {
+            var setUserId = MakeApiCallWithCheck(user, () => viaBtc.SetUserId(new SetUserIdRequest { id = neededUser }));
+
+            var getUserInfo = MakeApiCallWithCheck(user, () => viaBtc.GetUserInfo());
+            if (getUserInfo.Data.id != neededUser)
+            {
+                setUserId = MakeApiCallWithCheck(user, () => viaBtc.SetUserId(new SetUserIdRequest { id = neededUser }));
+
+                getUserInfo = MakeApiCallWithCheck(user, () => viaBtc.GetUserInfo());
+                if (getUserInfo.Data.id != neededUser) throw new ServiceException($"Can't change userID on website! Please repeat [CreateSubAccount] later with userId: [{neededUser}]");
+            }
+        }
+
         public override string UpdateWithdrawalAddress(ViaBtcUser user, NFTHarvestData harvest, List<WithdrawAddress> withdrawAddresses)
         {
-            throw new NotImplementedException();
             var viaBtc = new ViaBtcClient(TokenInfo(user).ViaBtcToken);
+            if (!int.TryParse(harvest.userID, out var neededUserId))
+                throw new ServiceException($"Can't parse userId in harvest data!");
+            SetUser(neededUserId, user, viaBtc);
             var request = new SubAccountRequest
             {
                 SubAccountName = harvest.accountName,
