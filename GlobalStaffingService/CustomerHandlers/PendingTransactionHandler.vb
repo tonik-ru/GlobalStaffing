@@ -3793,13 +3793,16 @@ ContinueWhile:
                     If replenishmentReserveAmountFiat < 10 Then replenishmentReserveAmountFiat = 10
 
                     Dim repl = ReplenishmentHandler.GetReplenishment(themeURL, ethcoin, eReplenishmentType.Intermediate)
-                    Dim rWallet As New WalletAccount With {
+                    Dim rWallet As WalletAccount = Nothing
+                    If repl IsNot Nothing Then
+                        rWallet = New WalletAccount With {
                             .address = repl.FromAddress,
                             .privateKey = repl.PrivateKey,
                             .coin = ethcoin,
                             .Tag = "replenisment",
                             .amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync("eth", FiatCode, replenishmentReserveAmountFiat).ConfigureAwait(False)
                         }
+                    End If
 
                     Dim taskDestination As ExchangeService.TaskDestination = ExchangeService.TaskDestination.Auto
                     Dim cardProvider As ExchangeService.CardProvider = ExchangeService.CardProvider.None
