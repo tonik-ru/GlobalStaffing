@@ -191,7 +191,8 @@ Public Class PoolDepositsHandler
 
                 AddNotification(lastNotification)
 
-                _msgService.EnqueueMessage(notificationChatID, msg)
+                _msgService.EnqueueMessage(notificationChatID, $"Server: {Logger.ServerTag}
+{msg}")
             End If
 
         Next

@@ -40,7 +40,8 @@ Public Class CommonBalanceTrackingHandler
                                                    If R.isGood Then
                                                        lostGoodnessCache.Remove(appID)
                                                    ElseIf lostGoodnessCache(appID).AddMinutes(8) < Now Then
-                                                       Dim message As String = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") & " - Wallet balance changed to unsync. customerID: " & R.Data.customerID & ", accID: " & If(Convert.IsDBNull(x("accountID")), "", x("accountID").ToString) & ", appID: " & appID & ", address: " & R.address & ", coin: " & R.Coin.CoinCode
+                                                       Dim message As String = $"Server: {Logger.ServerTag}
+{ Now:yyyy-MM-dd HH:mm:ss.fff} - Wallet balance changed to unsync. customerID: {R.Data.customerID}, accID: { If(Convert.IsDBNull(x("accountID")), "", x("accountID").ToString)}, appID: { appID }, address: { R.address }, coin: { R.Coin.CoinCode}"
                                                        If R.Data.blockchainBalance < (R.Data.dbBalance + R.Data.dbPending) Then
                                                            message &= ", blockchain amount LESS than db"
                                                        Else

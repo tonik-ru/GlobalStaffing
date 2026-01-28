@@ -161,7 +161,8 @@ Public Class TransactionDurationCheckHandler
             '_msgService.EnqueueMessage(eTelegramDestination.Test, msg)
 
             If Not String.IsNullOrEmpty(tx.notificationChatID) Then
-                msg = $"Transaction {tx.id} delayed. Processing for {stateDur:c}. Amount: {tx.fromAmount} {FormatCoinNetwork(tx.fromCoinCode, tx.fromNetwork)}->{FormatCoinNetwork(tx.toCoinCode, tx.Network)} {If(tx.notes <> "", vbCrLf & "Detail: " & tx.notes, "")} {vbCrLf}Account: {tx.CustomerName} / {tx.CustomerID}"
+                msg = $"Server: {Logger.ServerTag}
+Transaction {tx.id} delayed. Processing for {stateDur:c}. Amount: {tx.fromAmount} {FormatCoinNetwork(tx.fromCoinCode, tx.fromNetwork)}->{FormatCoinNetwork(tx.toCoinCode, tx.Network)} {If(tx.notes <> "", vbCrLf & "Detail: " & tx.notes, "")} {vbCrLf}Account: {tx.CustomerName} / {tx.CustomerID}"
                 _msgService.EnqueueMessage(tx.notificationChatID, msg)
             End If
 
