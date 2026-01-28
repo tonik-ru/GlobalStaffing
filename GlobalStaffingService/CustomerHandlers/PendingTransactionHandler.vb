@@ -2030,6 +2030,11 @@ ContinueWhile:
             End If
             Return False
         End If
+        If Customer.allowSystemExchange = False AndAlso tPath.Path = eTransactionPath.ExchangedOnService AndAlso T.exchangeProviderType = eExchangeProviderType.SystemExchange Then
+            Await CancelPendingTransaction(T, P, Wfrom, Wto, "Swap requires using system exchange service. System exchange restricted", True).ConfigureAwait(False)
+            Return False
+        End If
+
         'If tPath.Path = eTransactionPath.Intermediate AndAlso String.IsNullOrEmpty(Wfrom.App.IntermediatePKID) Then
         '    Await CancelPendingTransaction(T, P, Wfrom, Wto, "Need to use intermediate but the wallet not set", True).ConfigureAwait(False)
         'End If
@@ -3718,7 +3723,7 @@ ContinueWhile:
                             reserve += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * 125000
                         End If
                         st = ExecutionTimeLogger.Start()
-                        Dim replConfig = If(info.wallet IsNot Nothing, HandlerBase.GetReplenishmentConfig(eReplenishmentType.Intermediate, C:=Nothing), GetReplenishmentConfig(eReplenishmentType.Regular, wFrom))
+                        Dim replConfig = If(info.wallet IsNot Nothing, HandlerBase.GetReplenishmentConfig(eReplenishmentType.Intermediate, C:=Customer), GetReplenishmentConfig(eReplenishmentType.Regular, wFrom))
                         Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, replConfig, fromWallet.address, FiatCode, reserve, fromWallet.coin, T.toAddress, False).ConfigureAwait(False)
                         Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.ReplenishGas2({T.id})", st).ConfigureAwait(False)
                         If fromCoin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
