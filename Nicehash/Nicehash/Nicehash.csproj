@@ -16,7 +16,7 @@ OpenAPI spec version: v2
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Nicehash</RootNamespace>
     <AssemblyName>Nicehash</AssemblyName>
-    <TargetFrameworkVersion>v4.6.2</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.6.1</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <TargetFrameworkProfile />
   </PropertyGroup>
