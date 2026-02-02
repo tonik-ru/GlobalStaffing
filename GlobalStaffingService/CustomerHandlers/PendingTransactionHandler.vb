@@ -4613,12 +4613,16 @@ ContinueWhile:
                     End If
                 End If
             Else
-
+                Dim clientIsOnline As Boolean = False
+                If Not String.IsNullOrEmpty(Wfrom.App.ColdStorageID) Then
+                    Dim mrs = ServiceFactory.GetMpcRequestsService()
+                    clientIsOnline = mrs.IsClientSignerOnline(T.id)
+                End If
                 Dim result As ExchangeTaskResult
                 If T.exchangeTicketID = -2 Then 'must be cancelled due to validation error during submit
                     result = New ExchangeTaskResult With {.State = ExchangeTaskState.Cancelled}
                 Else
-                    result = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID, ChargeNetworkFee(T, Wfrom), 10).ConfigureAwait(False)
+                    result = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID, ChargeNetworkFee(T, Wfrom), 10, clientIsOnline).ConfigureAwait(False)
                 End If
                 If result.Status = ExchangeTaskStatus.StatusInProgress Then
                     If T.cancelBy > 0 OrElse SessionBasket.TransactionCancelPending(T.id) Then
