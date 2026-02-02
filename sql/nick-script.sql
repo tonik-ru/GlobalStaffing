@@ -15466,7 +15466,7 @@ as
 		)
 GO
 
-create or ALTER proc [dbo].[spGetAppBalanceForCheck]
+create or create or ALTER proc [dbo].[spGetAppBalanceForCheck]
 	@appGroupID int=0
 as
 
@@ -15528,7 +15528,7 @@ select app.id appID,
 	'toAmountCoinPending' = sum(toAmountCoinPending)
 	,max(lastTxID) lastTxID
 from @tCheck app
-cross apply dbo.ftAvailableBalanaceV2(app.customerID,app.bankID,app.coinCode,2) b
+cross apply dbo.ftAvailableBalanaceV2(app.customerID,app.bankID,app.coinCode,1) b
 group by app.id, app.bankID,app.coinCode,app.network,app.bbWallet,app.bbCoinCode
 GO
 

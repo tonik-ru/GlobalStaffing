@@ -1729,109 +1729,66 @@ Public Class SessionBasket
         Web.HttpContext.Current.Items("ExchangeBankAccounts") = Nothing
     End Sub
 
-    Public Shared Function ExchangeBankAccounts(ExchangeID As ExchangeService.Exchange, APIKey As String, SecretID As String, Proxy As String) As List(Of DataItem)
-        Dim id As Integer = CurrentVisitor()?.ActiveCustomer?.ID
-
-        If id <= 0 Then
-            Return Nothing
-        End If
-
-        If APIKey = "" Then
-            Return Nothing
-        End If
-
-        Dim accounts As List(Of DataItem) = CType(Web.HttpContext.Current.Items("ExchangeBankAccounts"), List(Of DataItem))
-
+    Public Shared Function ExchangeBankAccounts(appID As Integer) As List(Of LookupItemEx)
+        Dim accounts As List(Of LookupItemEx) = CType(Web.HttpContext.Current.Items($"ExchangeBankAccounts{appID}"), List(Of LookupItemEx))
         If accounts IsNot Nothing Then
             Return accounts
         End If
 
-        Dim key As String = "ExchangeBankAccounts" & APIKey
+        Dim appR = SessionBasket.Apps().Select($"id ={appID}").FirstOrDefault
+
+        If appR Is Nothing Then
+            Return Nothing
+        End If
+
+        Dim app = New App(appR)
+        Dim secretKeyID As String = appR("secretKeyID").ToString
+
+
+        Dim key As String = "ExchangeBankAccounts" & app.apiKey
+
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-        accounts = CType(cache.Retrieve(key, False), List(Of DataItem))
+        accounts = CType(cache.Retrieve(key, False), List(Of LookupItemEx))
 
         If accounts Is Nothing Then
             Try
                 cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                 Try
-                    accounts = New List(Of DataItem)
+                    accounts = New List(Of LookupItemEx)
 
-                    'If ExchangeID = ExchangeService.Exchange.SendWyreExternal Then
-                    '    Dim CN As SqlConnection = SessionBasket.CN
-                    '    Dim DT As DataTable
-                    '    Using CN
-                    '        DT = DB.ExecuteDT(CN, "spGetWithdrawBanks", New SqlParameter() {New SqlParameter("@appID", APIKey)})
-                    '    End Using
-
-                    '    For Each R As DataRow In DT.Rows
-                    '        accounts.Add(New DataItem With {.Value3 = 1,
-                    '                     .ID = R("id"),
-                    '                     .Value = R("beneficiaryCompanyName") & " " & Right(R("accountNumber").ToString, 4),
-                    '                     .Value2 = "<strong class='d-block'>Beneficiary:</strong>
-                    '                             " & R("beneficiaryName").ToString & "<br/>
-                    '                             " & R("beneficiaryCompanyName").ToString & "<br/>
-                    '                             " & R("country").ToString & "<br/>
-                    '                             " & R("beneficiaryAddress").ToString & If(R("beneficiaryAddress2").ToString <> "", "<br/>" & R("beneficiaryAddress2").ToString, "") & "<br/>
-                    '                             " & R("beneficiaryCity").ToString & "<br/>
-                    '                             <br/><strong class='d-block'>Company:</strong>                                                 
-                    '                             <u>Ein/Tin</u>: " & R("beneficiaryEinTin").ToString & "<br/>
-                    '                             <u>Phone</u>: " & R("beneficiaryPhoneNumber").ToString & "<br/>
-                    '                             <u>Landline</u>: " & R("beneficiaryLandlineNumber").ToString & "<br/>
-                    '                             <u>Email</u>: " & R("beneficiaryEmailAddress").ToString & "<br/>
-                    '                             <br/><strong class='d-block'><u>Bank:</u></strong>
-                    '                             <u>Type</u>: " & If(R("beneficiaryType").ToString = "0", "Individual", "Corporate") & "<br/>
-                    '                             <u>Currency</u>: " & R("currency").ToString & "<br/>
-                    '                             <u>Name</u>: " & R("firstNameOnAccount").ToString & " " & R("lastNameOnAccount").ToString & "<br/>
-                    '                             <u>Account Number</u>: " & R("accountNumber").ToString & "<br/>
-                    '                             <u>Routing Number</u>: " & R("routingNumber").ToString & "<br/>
-                    '                             <u>SwiftBic</u>: " & R("swiftBic").ToString & "<br/>
-                    '                             <u>AccountType</u>: " & If(R("accountType").ToString = "0", "Checking", "Saving") & "<br/>"
-                    '                       })
-
-                    '    Next
-                    'Else
-                    If ExchangeID = ExchangeService.Exchange.Binance Then
-                        'no banks in binance
+                    If app.exchangeID <> Exchange.Kraken Then
+                        'no banks
                     Else
-                        If SecretID = "" Then
-                            Return Nothing
-                        End If
-
-                        Dim secretKey As String
-
-                        If SecretID.Length > 70 Then
-                            Dim vault As New VaultClient.DataManager(Nothing) With {
+                        Dim vault As New VaultClient.DataManager(Nothing) With {
                             .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
                             .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
                             .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
-                            Try
-                                secretKey = vault.GetString(0, New VaultClient.StorageKey(SecretID))
-                            Catch ex As Exception
-                                If ex.ToString.Contains("Length of the data to decrypt is invalid") Then ' might be brand new yet unencrypted key
-                                    secretKey = SecretID
-                                Else
-                                    Throw New Exception("Error connecting vault", ex)
-                                End If
-                            End Try
-                        Else
-                            secretKey = SecretID
-                        End If
+                        Dim secretKey As String
+                        Try
+                            secretKey = vault.GetString(0, New VaultClient.StorageKey())
+                        Catch ex As Exception
+                            If ex.ToString.Contains("Length of the data to decrypt is invalid") Then ' might be brand new yet unencrypted key
+                                secretKey = secretKeyID
+                            Else
+                                Throw New Exception("Error connecting vault", ex)
+                            End If
+                        End Try
+
+                        Dim proxy As String = SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, app.proxyID, True)
 
                         Dim ec As New ExchangeService.TokensExchangeServiceClient()
                         Dim res As ExchangeService.ListBankAccountsResult = ec.ListBankAccounts(New ExchangeService.ListBankAccountsRequest _
-                                                                                                With {.Exchange = ExchangeID,
-                                                                                                      .ExchangeApi = New ExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey},
-                                                                                                      .Proxy = New ExchangeService.ProxyAccount With {.RawData = Proxy}
+                                                                                                With {.Exchange = app.exchangeID,
+                                                                                                      .ExchangeApi = New ExchangeService.ExchangeApi With {.ApiKey = app.apiKey, .ApiSecret = secretKey},
+                                                                                                      .Proxy = New ExchangeService.ProxyAccount With {.RawData = proxy}
                                                                                                 })
 
-
                         For Each a As ExchangeService.BankAccount In res.Accounts
-                            accounts.Add(New DataItem With {.Value3 = 2,
-                                                    .ID = a.Id,
-                                                    .Value = If(a.Status.ToString.ToLower <> "active", "( " & a.Status & ") ", "") & a.Name,
-                                                    .Value2 = a.Name})
+                            accounts.Add(New LookupItemEx With {.ID = a.Id,
+                                                    .Value = a.Name,
+                                                    .Data1 = If(a.Status.ToString.ToLower <> "active", "( " & a.Status & ") ", "") & a.Name})
                         Next
                     End If
 
@@ -1843,7 +1800,7 @@ Public Class SessionBasket
                     cache.Remove("lock-" & key)
                 End Try
             Catch ex As Soss.Client.ObjectExistsException
-                accounts = CType(PollForCachedObj(key), List(Of DataItem))
+                accounts = CType(PollForCachedObj(key), List(Of LookupItemEx))
             Catch ex As Exception
                 If ex.ToString.Contains("Unauthorized") Then
                     Throw New Exception("Error getting ExchangeBankAccounts - Unauthorized", ex)
@@ -1854,7 +1811,7 @@ Public Class SessionBasket
         End If
 
 
-        Web.HttpContext.Current.Items("ExchangeBankAccounts") = accounts
+        Web.HttpContext.Current.Items($"ExchangeBankAccounts{appID}") = accounts
         Return accounts
 
     End Function
@@ -3796,9 +3753,9 @@ Public Class SessionBasket
         Dim availableUSDC As Decimal = CoinRates.ConvertAmountAsync(entryWallet.CoinCode, "USDC", availableWallet).GetAwaiter.GetResult
 
         Dim gasPrice As Decimal = 0 'GasMgr.NetworkFee("USDC", eTransferSpeed.Fast)
-        If fees < 5 Then
-            gasPrice = 5 - fees
-        End If
+        'If fees < 5 Then
+        '    gasPrice = 5 - fees
+        'End If
 
         If Customer.IsMasterCustomer = False AndAlso availableForFee - fees - gasPrice < 0 Then
             If Customer.feeReplenishMin < 0 Then 'post-pay

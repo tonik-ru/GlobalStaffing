@@ -1,5 +1,6 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
+Imports System.ServiceModel.Configuration
 Imports System.Web.Script.Serialization
 Imports Soss.Client
 Imports Twilio
@@ -112,9 +113,8 @@ Public Class restCommon
     End Function
 
     Public Shared Function getBankAccount(Request As HttpRequestMessage, req As getBankAccountInput) As HttpResponseMessage
-        Dim proxy As String = SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, req.proxyID, True)
+        Dim output = SessionBasket.ExchangeBankAccounts(req.appID)
 
-        Dim output = restCommon.GetBankAccountsString(req.exchangeID, req.apiK, req.secretK, proxy, req.appID, req.profileID, "")
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
@@ -246,8 +246,14 @@ Public Class restCommon
                 If ActiveCustomer.GasWallet <> "" Then
                     amount = Threading.Tasks.Task.Run(Async Function()
                                                           Try
+                                                              If ActiveCustomer Is Nothing Then
+                                                                  Return 0D
+                                                              End If
                                                               Return CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(ActiveCustomer.GasWallet, coin))
                                                           Catch ex As Exception
+                                                              If ActiveCustomer Is Nothing Then
+                                                                  Return 0D
+                                                              End If
                                                               Throw New Exception($"Error Getting balance [{ActiveCustomer.GasWallet}] [{coin.CoinCode}] cid:{ActiveCustomer.ID}", ex)
                                                           End Try
                                                       End Function).GetAwaiter.GetResult() / CDec(Math.Pow(10, coin.Decimals))
@@ -458,63 +464,6 @@ Public Class restCommon
         End If
 
         Return ""
-    End Function
-
-    Friend Shared Function GetBankAccountsString(ExchangeID As ExchangeService.Exchange, apiK As String, secretK As String, Proxy As String, appID As String, profileID As String, SelectedValue As String) As List(Of LookupItem)
-        Dim output As New List(Of LookupItem)
-        Dim secretKey As String = ""
-        Dim list As List(Of DataItem) = Nothing
-        If secretK <> "" Then
-            secretKey = secretK
-        ElseIf appID <> "" Then
-            Dim rows As DataRow() = SessionBasket.Apps.Select("id = " & appID)
-            If rows.Count > 0 Then
-                secretKey = rows(0)("secretKeyID").ToString
-            End If
-        ElseIf profileID <> "" Then
-            Dim rows As DataRow() = SessionBasket.Profiles.Select("id = " & profileID)
-            If rows.Count > 0 Then
-                secretKey = rows(0)("withdrawsecretKeyID").ToString
-            End If
-        End If
-        'If ExchangeID = ExchangeService.Exchange.SendWyreExternal Then
-        '    apiK = ID
-        'End If
-        Dim err As Boolean = False
-        If secretKey <> "" AndAlso apiK <> "" AndAlso (ExchangeID = ExchangeService.Exchange.Coinbase OrElse ExchangeID = ExchangeService.Exchange.SendWyre) Then
-            Try
-                list = SessionBasket.ExchangeBankAccounts(ExchangeID, apiK, secretKey, Proxy)
-            Catch ex As Exception
-                If ex.InnerException IsNot Nothing Then
-                    If ex.ToString.Contains("Invalid API key") Then
-                        Throw New gsException("Bank can't be retrieved. Please re-enter the API key to your bank account.")
-                    Else
-                        Throw New Exception("Bank can't be retrieved", ex)
-                    End If
-                Else
-                    Throw New gsException("Bank can't be retrieved")
-                End If
-            End Try
-            If list Is Nothing Then
-                output.Add(New LookupItem With {.ID = "", .Value = "couldn't retrieve"})
-                err = True
-            End If
-        Else
-            output.Add(New LookupItem With {.ID = "", .Value = "none"})
-            err = True
-        End If
-
-        If ExchangeID = eExchangeType.SendWyre AndAlso err = False Then
-            output.Add(New LookupItem With {.ID = "profile", .Value = "Profile defined", .Selected = If(SelectedValue = "", True, False)})
-        End If
-
-        If list IsNot Nothing Then
-            Dim found As Boolean = False
-            For Each a As DataItem In list
-                output.Add(New LookupItem With {.ID = a.ID & "~" & a.Value, .Value = a.Value, .Selected = If(SelectedValue = a.ID, True, False)})
-            Next
-        End If
-        Return output
     End Function
 
     Friend Shared Function CustomerList(Customers As List(Of Customer)) As Dictionary(Of String, Object)

@@ -45,7 +45,12 @@ Namespace Controller.ErrorHandler
                     End If
                 End If
 
-                Dim txt As String = $"{errId} {vbCrLf} {Left(ex.ToString, 1000)}"
+                Dim ServerTag = ConfigurationManager.AppSettings.Item("LogServerTag")
+                If String.IsNullOrEmpty(ServerTag) Then
+                    ServerTag = "not set"
+                End If
+
+                Dim txt As String = $"Server: {ServerTag}{vbCrLf}{errId} {vbCrLf} {Left(ex.ToString, 1000)}"
                 Dim _msgService As New Biz.Services.MessagesService
                 _msgService.EnqueueMessage(eTelegramDestination.BbaWebAlerts, txt)
             End If

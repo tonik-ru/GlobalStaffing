@@ -1273,7 +1273,7 @@ ContinueWhile:
                                     ElseIf T.type = eTransactionType.VendorAutoPay OrElse T.type = eTransactionType.AccountClosing Then
                                         'let it go negative if we cannot cancel auto transactions
                                     Else
-                                        pList.Add(New SqlParameter("@lastError", "Not enough money to cover the fee amount." & If(cf.ContainsKey("needed"), " Need $" & cf("needed") & " available on primary wallet", "")))
+                                        pList.Add(New SqlParameter("@lastError", "Not enough money to cover the fee amount"))
                                         feeFailed = True
                                     End If
                                 Case "confirm", "success"
