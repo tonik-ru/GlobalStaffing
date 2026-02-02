@@ -1251,7 +1251,7 @@ ContinueWhile:
                             End If
                         End If
                         'if transaction was started before then we will skip checking fee funds and funding fee account
-                        If Not String.IsNullOrEmpty(T.txIDBB) OrElse Not String.IsNullOrEmpty(T.txID) Then
+                        If Not String.IsNullOrEmpty(T.txIDBB) OrElse Not String.IsNullOrEmpty(T.txID) OrElse T.exchangeTicketID > 0 Then
                             skipChecking = True
                         End If
                         If T.CustomerID <> cID AndAlso skipChecking = False Then 'skip check if sending from master account. example: replenishing fees
