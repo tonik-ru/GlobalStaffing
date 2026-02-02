@@ -15466,7 +15466,7 @@ as
 		)
 GO
 
-create or create or ALTER proc [dbo].[spGetAppBalanceForCheck]
+create or ALTER proc [dbo].[spGetAppBalanceForCheck]
 	@appGroupID int=0
 as
 
