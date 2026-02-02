@@ -66,12 +66,14 @@
 
 	$: if (mobileStep === 1) {
 		$route.data.title = 'Invoice Details';
-		$route.data.mobileUI.headerBackButton = () => {
-			mobileStep = 0;
-		};
+		if ($route.data.mobileUI) {
+			$route.data.mobileUI.headerBackButton = () => {
+				mobileStep = 0;
+			};
+		}
 	} else {
 		$route.data.title = undefined;
-		$route.data.mobileUI.headerBackButton = undefined;
+		if ($route.data.mobileUI) $route.data.mobileUI.headerBackButton = undefined;
 	}
 
 	onMount(async () => {
@@ -85,7 +87,7 @@
 		scrollContainer?.removeEventListener('scroll', handleScroll);
 		mobileStep = 0;
 		$route.data.title = undefined;
-		$route.data.mobileUI.headerBackButton = undefined;
+		if ($route.data.mobileUI) $route.data.mobileUI.headerBackButton = undefined;
 	});
 
 	const handleSubmit = async () => {

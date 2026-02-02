@@ -818,29 +818,6 @@ export class Navigation {
 			{ title: 'Users Control', name: 'Users', route: '/settings/users', routeName: 'users', icon: 'outline/users', visibility: this.permissions.users },
 			{ title: 'Notifications', route: '/settings/notifications', routeName: 'notifications', icon: 'outline/notification' },
 			{
-				title: 'Fees Center',
-				name: 'Gas',
-				route: '/settings/gas',
-				routeName: 'gas',
-				icon: 'outline/gas-station',
-				visibility: this.permissions.accounts
-			},
-			{
-				title: 'Billing Information',
-				route: '/settings/billing',
-				routeName: 'billing',
-				icon: 'outline/receipt',
-				visibility: this.permissions.accounts
-			},
-			{
-				title: 'Quickbooks',
-				route: '/settings/quickbooks',
-				routeName: 'quickbooks',
-				icon: 'outline/book-2',
-				visibility: this.permissions.accounts
-			},
-
-			{
 				name: 'Wallets',
 				title: 'Wallets',
 				route: '/settings/accounts',
@@ -865,6 +842,30 @@ export class Navigation {
 				icon: 'outline/arrows-split-2',
 				visibility: this.permissions.accounts
 			},
+			{
+				title: 'Fees Center',
+				name: 'Gas',
+				route: '/settings/gas',
+				routeName: 'gas',
+				icon: 'outline/gas-station',
+				visibility: this.permissions.accounts
+			},
+			{
+				title: 'Billing Information',
+				route: '/settings/billing',
+				routeName: 'billing',
+				icon: 'outline/receipt',
+				visibility: this.permissions.accounts
+			},
+			{
+				title: 'Quickbooks',
+				route: '/settings/quickbooks',
+				routeName: 'quickbooks',
+				icon: 'outline/book-2',
+				visibility: this.permissions.accounts
+			},
+
+			
 			{
 				title: 'Processing Gateway',
 				name: 'Gateway',

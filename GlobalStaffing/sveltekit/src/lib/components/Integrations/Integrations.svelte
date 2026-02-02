@@ -8,6 +8,7 @@
 	import Dropdown from "$lib/components/elements/Dropdown.svelte";
 	import Button from "$lib/components/elements/Button.svelte";
 	import Context from "$lib/components/elements/Context.svelte";
+	import Checkbox from "$lib/components/elements/Checkbox.svelte";
 	import ActivityLoader from "$lib/components/loaders/ActivityLoader.svelte";
 
 	const core = new IntegrationsServices();
@@ -27,6 +28,7 @@
 	function generateContextItems(app: AddressBook.app) {
 		return [
 			{ text: 'Edit', value: 'edit', onClick: () => core.openEdit(app) },
+			{ text: 'Test IP Whitelist', value: 'test', onClick: () => core.testConnectionWithFeedback(app.id) },
 			{ text: 'Delete', value: 'delete', onClick: () => core.delete(app) }
 		];
 	}
@@ -45,7 +47,12 @@
 				<div class="db w-full! ss b-r b-1 bg-white p-0" on:click={(e) => protectGenericClickableElements(e) && core.openEdit(app)} on:keydown={(e) => e.key === 'Enter' && protectGenericClickableElements(e) && core.openEdit(app)} role="button" tabindex={0}>
 					<div class="flex items-center justify-between gap-2 px-3 py-2">
 						<div class="flex flex-col">
-							<span class="fs80 text-muted lh-1">{getExchangeName(app.exchangeID)}</span>
+							<div class="flex items-center gap-2">
+								<span class="fs80 text-muted lh-1">{getExchangeName(app.exchangeID)}</span>
+								{#if $IntegrationsStore.defaultExchangeAppID === app.id}
+									<span class="fs70 bg-success text-white px-1 py-0 b-r lh-sm t-6">Default</span>
+								{/if}
+							</div>
 							<span class="t-6 fs90 lh-sm">{app.name}</span>
 						</div>
 						<div class="flex items-center gap-2">
@@ -96,12 +103,27 @@
 				disabled={!$IntegrationsUIStore.isNew}
 				bind:value={$IntegrationsStore.selectedApp.secretKey}
 			/>
-			<div class="bg-default b-r p-3 flex flex-col gap-1">
-				<span class="fs80 t-6">IP Whitelist Required</span>
-				<span class="fs80 text-muted">Add this IP to your exchange API whitelist:</span>
-				<span class="fs90 t-6 font-mono">{whitelistIP}</span>
+			<Checkbox
+				text="Set as default exchange"
+				bind:checked={$IntegrationsStore.setAsDefault}
+			/>
+			<div class="bg-default b-r p-3 flex items-center justify-between gap-2">
+				<div class="flex flex-col gap-1">
+					<span class="fs80 t-6">IP Whitelist Required</span>
+					<span class="fs80 text-muted">Add this IP to your exchange API whitelist:</span>
+					<span class="fs90 t-6 font-mono">{whitelistIP}</span>
+				</div>
+				{#if !$IntegrationsUIStore.isNew}
+					<Button
+						text="Test Connection"
+						kind="white"
+						size="sm"
+						icon={$IntegrationsUIStore.connectionTestResult === 'success' ? 'check-black' : $IntegrationsUIStore.connectionTestResult === 'failed' ? 'close' : ''}
+						iconClass={$IntegrationsUIStore.connectionTestResult === 'success' ? 'text-success' : 'text-danger'}
+						onClick={() => core.testConnection()}
+					/>
+				{/if}
 			</div>
-			<Button text="Test Connection" disabled kind="secondary" />
 		</div>
 	</Modal>
 {/if}

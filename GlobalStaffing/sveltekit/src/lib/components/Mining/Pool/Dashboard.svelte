@@ -42,6 +42,7 @@
 	import Clipboard from '$components/elements/Clipboard.svelte';
 	import PayoutOriginVisualizer from './elements/PayoutOriginVisualizer.svelte';
 	import LocationEditModal from './elements/LocationEditModal.svelte';
+	import PackageEditModal from './elements/PackageEditModal.svelte';
 
 	const poolUIData = new PoolUIData();
 	const poolService = new PoolService();
@@ -53,6 +54,12 @@
 		const location = locations.find((l: iAccountNFTLocation) => l.id === $PoolStore.selectedPackage?.locationID);
 		if (location) {
 			poolAllPackagesManageService.openEditLocationModal(location);
+		}
+	};
+
+	const handleEditPackage = async () => {
+		if ($PoolStore.selectedPackage) {
+			await poolAllPackagesManageService.openEditModal($PoolStore.selectedPackage);
 		}
 	};
 
@@ -1166,7 +1173,12 @@
 											<Row>
 												<Cell className="">Cost</Cell>
 												<Cell>
-													{Number($PoolStore.selectedPackage.locationCost) * 100}<span class="fs95 t-5 text-neutral">¢ /kw</span>
+													<div class="flex items-center gap-2">
+														<span>{Number($PoolStore.selectedPackage.locationCost) * 100}<span class="fs95 t-5 text-neutral">¢ /kw</span></span>
+														{#if $permissions.backoffice_mining && $PoolStore.mode === 0}
+															<Button kind="transparent" icon="pencil-square-o" size="xxs" className="h-[20px]!" iconOnly iconSize={14} onClick={handleEditPackage} tip="Edit Package" />
+														{/if}
+													</div>
 												</Cell>
 											</Row>
 											{#if Array.isArray($PoolStore?.selectedPackage?.locationCostExtra) && $PoolStore?.selectedPackage?.locationCostExtra?.length > 0}
@@ -1372,6 +1384,7 @@
 {/if}
 
 <LocationEditModal idPrefix="loc_dash" />
+<PackageEditModal />
 
 <style>
 	.workerStatusBarContainer .workerStatusBar:first-child div {

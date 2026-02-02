@@ -284,7 +284,7 @@ class routeObject {
 		modals: 0,
 		fullscreenModals: 0
 	};
-	data: Route.Data = {};
+	data: Route.Data = { mobileUI: {} };
 	mobile = {
 		header: true
 	};

@@ -76,17 +76,21 @@
 
 	$: if (mobileStep === 1) {
 		$route.data.title = 'Amount';
-		$route.data.mobileUI.headerBackButton = () => {
-			mobileStep = 0;
-		};
+		if ($route.data.mobileUI) {
+			$route.data.mobileUI.headerBackButton = () => {
+				mobileStep = 0;
+			};
+		}
 	} else if (mobileStep === 2) {
 		$route.data.title = 'Summary';
-		$route.data.mobileUI.headerBackButton = () => {
-			mobileStep = 1;
-		};
+		if ($route.data.mobileUI) {
+			$route.data.mobileUI.headerBackButton = () => {
+				mobileStep = 1;
+			};
+		}
 	} else {
 		$route.data.title = undefined;
-		$route.data.mobileUI.headerBackButton = undefined;
+		if ($route.data.mobileUI) $route.data.mobileUI.headerBackButton = undefined;
 	}
 
 	onMount(async () => {

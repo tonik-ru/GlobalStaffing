@@ -273,11 +273,11 @@
 							<div class="flex w-full flex-col gap-3">
 								<div class="flex flex-col gap-1">
 									<span class="t-5 text-xs font-medium tracking-wider uppercase">Email Code</span>
-									<Input required placeholder="Enter 6-digit code" size="xl" componentClass="text-center tracking-widest font-mono text-lg" className="w-full" bind:value={core.emailCode} />
+									<Input required placeholder="Enter code" size="xl" componentClass="text-center tracking-widest font-mono text-lg" className="w-full" bind:value={core.emailCode} />
 								</div>
 								<div class="flex flex-col gap-1">
 									<span class="t-5 text-xs font-medium tracking-wider uppercase">SMS Code</span>
-									<Input required placeholder="Enter 6-digit code" size="xl" componentClass="text-center tracking-widest font-mono text-lg" className="w-full" bind:value={core.smsCode} />
+									<Input required placeholder="Enter code" size="xl" componentClass="text-center tracking-widest font-mono text-lg" className="w-full" bind:value={core.smsCode} />
 								</div>
 							</div>
 
