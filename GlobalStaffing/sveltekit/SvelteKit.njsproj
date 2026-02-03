@@ -1703,6 +1703,7 @@
     <Content Include="src\lib\components\Mining\Invoice\InvoiceFilters.svelte" />
     <Content Include="src\lib\components\Mining\Pool\AllPackages.svelte" />
     <Content Include="src\lib\components\Mining\Pool\elements\LocationEditModal.svelte" />
+    <Content Include="src\lib\components\Mining\Pool\elements\PackageEditModal.svelte" />
     <Content Include="src\lib\components\Mining\Pool\elements\PayoutOriginVisualizer.svelte" />
     <Content Include="src\lib\components\MobileNotAvailable.svelte" />
     <Content Include="src\lib\components\MPC\DownloadMPCKeys.svelte" />
