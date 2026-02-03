@@ -13,6 +13,7 @@ export class IntegrationsState {
 	selectedApp: Partial<AddressBook.app> = {};
 	defaultExchangeAppID: number = 0;
 	setAsDefault: boolean = false;
+	integrateBankWithdrawal: boolean = false;
 }
 export const IntegrationsStore = writable<IntegrationsState>(new IntegrationsState());
 
@@ -71,7 +72,7 @@ export class IntegrationsServices {
 			secretKey: '',
 			status: eStatus.NewAdded
 		};
-		storeUpdate(IntegrationsStore, { selectedApp: newApp, setAsDefault: hasNoApps });
+		storeUpdate(IntegrationsStore, { selectedApp: newApp, setAsDefault: hasNoApps, integrateBankWithdrawal: false });
 		storeUpdate(IntegrationsUIStore, { modalOpen: true, isNew: true });
 	}
 
@@ -83,7 +84,7 @@ export class IntegrationsServices {
 			secretKey: '',
 			status: eStatus.Updated
 		};
-		storeUpdate(IntegrationsStore, { selectedApp: editApp, setAsDefault: isCurrentDefault });
+		storeUpdate(IntegrationsStore, { selectedApp: editApp, setAsDefault: isCurrentDefault, integrateBankWithdrawal: false });
 		storeUpdate(IntegrationsUIStore, { modalOpen: true, isNew: false });
 	}
 
@@ -121,6 +122,9 @@ export class IntegrationsServices {
 				await this.setDefaultExchange(savedAppId);
 			} else if (!setAsDefault && state.defaultExchangeAppID === app.id) {
 				await this.setDefaultExchange(0);
+			}
+			if (state.integrateBankWithdrawal && savedAppId) {
+				await fetch.POSTJSON('getBankAccount', { appID: savedAppId });
 			}
 
 			await recurringModals.success({
@@ -171,7 +175,7 @@ export class IntegrationsServices {
 
 	async closeModal() {
 		await storeUpdate(IntegrationsUIStore, new IntegrationsUIState(), { replace: true });
-		await storeUpdate(IntegrationsStore, { selectedApp: {}, setAsDefault: false });
+		await storeUpdate(IntegrationsStore, { selectedApp: {}, setAsDefault: false, integrateBankWithdrawal: false });
 	}
 
 	delete(app: AddressBook.app) {

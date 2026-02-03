@@ -8,7 +8,7 @@
 	import Dropdown from "$lib/components/elements/Dropdown.svelte";
 	import Button from "$lib/components/elements/Button.svelte";
 	import Context from "$lib/components/elements/Context.svelte";
-	import Checkbox from "$lib/components/elements/Checkbox.svelte";
+	import ToggleSwitch from "$lib/components/elements/ToggleSwitch.svelte";
 	import ActivityLoader from "$lib/components/loaders/ActivityLoader.svelte";
 
 	const core = new IntegrationsServices();
@@ -35,6 +35,7 @@
 
 	const usBasedExchanges = [eExchangeTypes.Coinbase, eExchangeTypes.Kraken] as number[];
 	$: isUSExchange = usBasedExchanges.includes($IntegrationsStore.selectedApp.exchangeID as number);
+	$: isKraken = ($IntegrationsStore.selectedApp.exchangeID as number) === eExchangeTypes.Kraken;
 	$: whitelistIP = isUSExchange ? '66.216.39.154' : '45.91.171.52';
 	$: whitelistLabel = isUSExchange ? 'USA Server' : 'Non-USA Proxy';
 </script>
@@ -103,10 +104,10 @@
 				disabled={!$IntegrationsUIStore.isNew}
 				bind:value={$IntegrationsStore.selectedApp.secretKey}
 			/>
-			<Checkbox
-				text="Set as default exchange"
-				bind:checked={$IntegrationsStore.setAsDefault}
-			/>
+			<ToggleSwitch label="Set as default exchange" bind:checked={$IntegrationsStore.setAsDefault} />
+			{#if isKraken}
+				<ToggleSwitch label="Integrate Bank Withdrawal" bind:checked={$IntegrationsStore.integrateBankWithdrawal} />
+			{/if}
 			<div class="bg-default b-r p-3 flex items-center justify-between gap-2">
 				<div class="flex flex-col gap-1">
 					<span class="fs80 t-6">IP Whitelist Required</span>
