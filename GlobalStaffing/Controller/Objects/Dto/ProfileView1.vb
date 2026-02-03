@@ -56,7 +56,7 @@
             End If
         ElseIf (Common.ConvertInteger(R("incomingTransfer")) <> 0 OrElse incomingWallet <> "") AndAlso withdrawExchangeID = 0 Then
             segment = eSegment.Income
-        ElseIf withdrawExchangeID = 7 OrElse (withdrawBankID <> "" AndAlso (withdrawExchangeID = 1 OrElse withdrawExchangeID = 2 OrElse withdrawExchangeID = 3 OrElse withdrawExchangeID = 4)) Then
+        ElseIf withdrawExchangeID = 7 OrElse (withdrawBankID <> "" AndAlso (withdrawExchangeID = 1 OrElse withdrawExchangeID = 2 OrElse withdrawExchangeID = 3 OrElse withdrawExchangeID = 4 OrElse withdrawExchangeID = 16)) Then
             segment = eSegment.Bank
         ElseIf withdrawBankID = "" AndAlso (withdrawExchangeID = 3 OrElse withdrawExchangeID = 5) Then
             segment = eSegment.Wire
