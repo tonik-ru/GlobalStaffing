@@ -1720,6 +1720,7 @@
     <Content Include="src\lib\components\MPC\ProvideKeyMPCBulk.svelte" />
     <Content Include="src\lib\components\Payments3\Amount.svelte" />
     <Content Include="src\lib\components\Payments3\BankInformation.svelte" />
+    <Content Include="src\lib\components\Payments3\Components\BankWithdrawalConfig.svelte" />
     <Content Include="src\lib\components\Payments3\Components\DefiTradingWalletInfoModal.svelte" />
     <Content Include="src\lib\components\Payments3\Components\Destination.svelte" />
     <Content Include="src\lib\components\Payments3\Components\EditDestination.svelte" />
