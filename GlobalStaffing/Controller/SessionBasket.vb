@@ -1730,11 +1730,6 @@ Public Class SessionBasket
     End Sub
 
     Public Shared Function ExchangeBankAccounts(appID As Integer) As List(Of LookupItemEx)
-        Dim accounts As List(Of LookupItemEx) = CType(Web.HttpContext.Current.Items($"ExchangeBankAccounts{appID}"), List(Of LookupItemEx))
-        If accounts IsNot Nothing Then
-            Return accounts
-        End If
-
         Dim appR = SessionBasket.Apps().Select($"id ={appID}").FirstOrDefault
 
         If appR Is Nothing Then
@@ -1744,8 +1739,33 @@ Public Class SessionBasket
         Dim app = New App(appR)
         Dim secretKeyID As String = appR("secretKeyID").ToString
 
+        Dim vault As New VaultClient.DataManager(Nothing) With {
+            .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+            .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+            .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
-        Dim key As String = "ExchangeBankAccounts" & app.apiKey
+        Dim secretKey As String
+        Try
+            secretKey = vault.GetString(0, New VaultClient.StorageKey(secretKeyID))
+        Catch ex As Exception
+            If ex.ToString.Contains("Length of the data to decrypt is invalid") Then ' might be brand new yet unencrypted key
+                secretKey = secretKeyID
+            Else
+                Throw New Exception("Error connecting vault", ex)
+            End If
+        End Try
+
+        Dim proxy As String = SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, app.proxyID, False)
+
+        Return ExchangeBankAccounts(app.exchangeID, app.apiKey, secretKey, proxy)
+    End Function
+    Public Shared Function ExchangeBankAccounts(exchangeID As ExchangeService.Exchange, apiKey As String, secretKey As String, proxy As String) As List(Of LookupItemEx)
+        Dim accounts As List(Of LookupItemEx) = CType(Web.HttpContext.Current.Items($"ExchangeBankAccounts{apiKey}"), List(Of LookupItemEx))
+        If accounts IsNot Nothing Then
+            Return accounts
+        End If
+
+        Dim key As String = "ExchangeBankAccounts" & apiKey
 
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         accounts = CType(cache.Retrieve(key, False), List(Of LookupItemEx))
@@ -1757,35 +1777,19 @@ Public Class SessionBasket
                 Try
                     accounts = New List(Of LookupItemEx)
 
-                    If app.exchangeID <> Exchange.Kraken Then
+                    If exchangeID <> Exchange.Kraken Then
                         'no banks
                     Else
-                        Dim vault As New VaultClient.DataManager(Nothing) With {
-                            .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                            .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                            .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-
-                        Dim secretKey As String
-                        Try
-                            secretKey = vault.GetString(0, New VaultClient.StorageKey())
-                        Catch ex As Exception
-                            If ex.ToString.Contains("Length of the data to decrypt is invalid") Then ' might be brand new yet unencrypted key
-                                secretKey = secretKeyID
-                            Else
-                                Throw New Exception("Error connecting vault", ex)
-                            End If
-                        End Try
-
-                        Dim proxy As String = SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, app.proxyID, True)
-
                         Dim ec As New ExchangeService.TokensExchangeServiceClient()
                         Dim res As ExchangeService.ListBankAccountsResult = ec.ListBankAccounts(New ExchangeService.ListBankAccountsRequest _
-                                                                                                With {.Exchange = app.exchangeID,
-                                                                                                      .ExchangeApi = New ExchangeService.ExchangeApi With {.ApiKey = app.apiKey, .ApiSecret = secretKey},
+                                                                                                With {.Exchange = exchangeID,
+                                                                                                      .ExchangeApi = New ExchangeService.ExchangeApi With {.ApiKey = apiKey, .ApiSecret = secretKey},
                                                                                                       .Proxy = New ExchangeService.ProxyAccount With {.RawData = proxy}
                                                                                                 })
 
                         For Each a As ExchangeService.BankAccount In res.Accounts
+                            If String.IsNullOrEmpty(a.Status) Then a.Status = "active"
+
                             accounts.Add(New LookupItemEx With {.ID = a.Id,
                                                     .Value = a.Name,
                                                     .Data1 = If(a.Status.ToString.ToLower <> "active", "( " & a.Status & ") ", "") & a.Name})
@@ -1810,10 +1814,8 @@ Public Class SessionBasket
             End Try
         End If
 
-
-        Web.HttpContext.Current.Items($"ExchangeBankAccounts{appID}") = accounts
+        Web.HttpContext.Current.Items($"ExchangeBankAccounts{apiKey}") = accounts
         Return accounts
-
     End Function
 
     'Public Shared Sub ResetExchangeBalances()

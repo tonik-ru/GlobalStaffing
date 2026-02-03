@@ -113,7 +113,12 @@ Public Class restCommon
     End Function
 
     Public Shared Function getBankAccount(Request As HttpRequestMessage, req As getBankAccountInput) As HttpResponseMessage
-        Dim output = SessionBasket.ExchangeBankAccounts(req.appID)
+        Dim output As List(Of LookupItemEx)
+        If req.appID > 0 Then
+            output = SessionBasket.ExchangeBankAccounts(req.appID)
+        Else
+            output = SessionBasket.ExchangeBankAccounts(req.exchangeID, req.appID, req.secretKey, req.proxy)
+        End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
