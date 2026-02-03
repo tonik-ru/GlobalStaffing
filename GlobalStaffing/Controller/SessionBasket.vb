@@ -1760,23 +1760,20 @@ Public Class SessionBasket
         Return ExchangeBankAccounts(app.exchangeID, app.apiKey, secretKey, proxy)
     End Function
     Public Shared Function ExchangeBankAccounts(exchangeID As ExchangeService.Exchange, apiKey As String, secretKey As String, proxy As String) As List(Of LookupItemEx)
-        Dim accounts As List(Of LookupItemEx) = CType(Web.HttpContext.Current.Items($"ExchangeBankAccounts{apiKey}"), List(Of LookupItemEx))
-        If accounts IsNot Nothing Then
-            Return accounts
-        End If
+        Dim accounts As ExchangeService.BankAccount() = CType(Web.HttpContext.Current.Items($"ExchangeBankAccounts{apiKey}"), ExchangeService.BankAccount())
 
         Dim key As String = "ExchangeBankAccounts" & apiKey
 
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-        accounts = CType(cache.Retrieve(key, False), List(Of LookupItemEx))
+        If accounts Is Nothing Then
+            accounts = CType(cache.Retrieve(key, False), ExchangeService.BankAccount())
+        End If
 
         If accounts Is Nothing Then
             Try
                 cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                 Try
-                    accounts = New List(Of LookupItemEx)
-
                     If exchangeID <> Exchange.Kraken Then
                         'no banks
                     Else
@@ -1787,24 +1784,19 @@ Public Class SessionBasket
                                                                                                       .Proxy = New ExchangeService.ProxyAccount With {.RawData = proxy}
                                                                                                 })
 
-                        For Each a As ExchangeService.BankAccount In res.Accounts
-                            If String.IsNullOrEmpty(a.Status) Then a.Status = "active"
-
-                            accounts.Add(New LookupItemEx With {.ID = a.Id,
-                                                    .Value = a.Name,
-                                                    .Data1 = If(a.Status.ToString.ToLower <> "active", "( " & a.Status & ") ", "") & a.Name})
-                        Next
+                        accounts = res.Accounts
                     End If
 
                     cache.Insert(key, accounts, New CreatePolicy(120, True), True, False)
 
+                    Web.HttpContext.Current.Items($"ExchangeBankAccounts{apiKey}") = accounts
                 Catch ex As Exception
                     Throw New gsException("Error retriving Banks: " & ex.Message)
                 Finally
                     cache.Remove("lock-" & key)
                 End Try
             Catch ex As Soss.Client.ObjectExistsException
-                accounts = CType(PollForCachedObj(key), List(Of LookupItemEx))
+                accounts = CType(PollForCachedObj(key), ExchangeService.BankAccount())
             Catch ex As Exception
                 If ex.ToString.Contains("Unauthorized") Then
                     Throw New Exception("Error getting ExchangeBankAccounts - Unauthorized", ex)
@@ -1814,8 +1806,18 @@ Public Class SessionBasket
             End Try
         End If
 
-        Web.HttpContext.Current.Items($"ExchangeBankAccounts{apiKey}") = accounts
-        Return accounts
+        Dim output As New List(Of LookupItemEx)
+        If accounts IsNot Nothing Then
+            For Each a As ExchangeService.BankAccount In accounts
+                If String.IsNullOrEmpty(a.Status) Then a.Status = "active"
+
+                output.Add(New LookupItemEx With {.ID = a.Id,
+                                                    .Value = a.Name,
+                                                    .Data1 = If(a.Status.ToString.ToLower <> "active", "( " & a.Status & ") ", "") & a.Name})
+            Next
+        End If
+
+        Return output
     End Function
 
     'Public Shared Sub ResetExchangeBalances()
