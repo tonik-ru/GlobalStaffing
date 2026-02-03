@@ -374,6 +374,22 @@ export class MpcWallet {
 		}
 	};
 
+	grabKeysTest = async (partyNum: number, keyID: string, parse = true, keyPair?: { name: string; key: string; cid?: string }, cKey?: string) => {
+		const key = `partyKeys-3-${keyID}`;
+		let storedKey: string | null = keyPair?.key ? keyPair.key : storage.get(key);
+		let partyKey: MpcWallet.Model.PartyKeyPair | string = '';
+		if (storedKey) {
+			debugger;
+			const useCID = cKey ? cKey : keyPair?.cid;
+			storedKey = await this.decryptKeyLocal(storedKey, useCID ? String(useCID) : undefined);
+			storedKey = await this.decompressKey_LZMA(storedKey);
+			partyKey = parse ? (JSON.parse(storedKey) as MpcWallet.Model.PartyKeyPair) : (storedKey as string);
+			return partyKey;
+		} else {
+			throw new Error(`Key not found: ${key}`);
+		}
+	};
+
 	compressKey_LZMA = async (key: string): Promise<string> => {
 		try {
 			const lzma_module: any = await import('lzma-web/dist/lzma_worker');
@@ -404,6 +420,47 @@ export class MpcWallet {
 		const encoded = await AES.encryptKey(message, String(_accountInformation.cid));
 		const encodedString = arrayBufferToBase64(encoded);
 		return encodedString;
+	};
+
+	encryptKeyLocalWithCid = async (message: string, cid: string) => {
+		if (!message) {
+			throw new Error('Key is required');
+		}
+		if (!cid) {
+			throw new Error('CID is required');
+		}
+		const encoded = await AES.encryptKey(message, String(cid));
+		const encodedString = arrayBufferToBase64(encoded);
+		return encodedString;
+	};
+
+	encryptKeyWithCid = async (value: string, cid: string, compress: boolean = true, encode: boolean = true) => {
+		let result = value;
+		if (compress) {
+			result = await this.compressKey_LZMA(result);
+		}
+		if (encode) {
+			result = await this.encryptKeyLocalWithCid(result, cid);
+		}
+		return result;
+	};
+
+	encryptKeyForExport = async (key: string, uuid: string, cid: string, compress: boolean = true, encode: boolean = true) => {
+		if (!uuid) {
+			throw new Error('Key ID is required');
+		}
+		let value = key;
+		try {
+			value = JSON.stringify(JSON.parse(key), replacer);
+		} catch {}
+		const name = `partyKeys-3-${uuid}`;
+		if (compress) {
+			value = await this.compressKey_LZMA(value);
+		}
+		if (encode) {
+			value = await this.encryptKeyLocalWithCid(value, cid);
+		}
+		return `${name}~~!ii!~~${cid}~~!!!!~~${value}~~????~~`;
 	};
 
 	decryptKeyLocal = async (message: string, cid?: string) => {

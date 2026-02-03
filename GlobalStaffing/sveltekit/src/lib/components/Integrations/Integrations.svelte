@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { IntegrationsServices, IntegrationsStore, IntegrationsUIStore, IntegrationsData } from "./services";
-	import { onMount } from "svelte";
-	import { eExchangeTypes } from "$lib/services/misc/types";
-	import { protectGenericClickableElements } from "$lib/services/utilities/general";
-	import Modal from "$lib/components/elements/Modal.svelte";
-	import Input from "$lib/components/elements/Input.svelte";
-	import Dropdown from "$lib/components/elements/Dropdown.svelte";
-	import Button from "$lib/components/elements/Button.svelte";
-	import Context from "$lib/components/elements/Context.svelte";
-	import ToggleSwitch from "$lib/components/elements/ToggleSwitch.svelte";
-	import ActivityLoader from "$lib/components/loaders/ActivityLoader.svelte";
+	import { IntegrationsServices, IntegrationsStore, IntegrationsUIStore, IntegrationsData } from './services';
+	import { onMount } from 'svelte';
+	import { eExchangeTypes } from '$lib/services/misc/types';
+	import { protectGenericClickableElements } from '$lib/services/utilities/general';
+	import Modal from '$lib/components/elements/Modal.svelte';
+	import Input from '$lib/components/elements/Input.svelte';
+	import Dropdown from '$lib/components/elements/Dropdown.svelte';
+	import Button from '$lib/components/elements/Button.svelte';
+	import Context from '$lib/components/elements/Context.svelte';
+	import ToggleSwitch from '$lib/components/elements/ToggleSwitch.svelte';
+	import ActivityLoader from '$lib/components/loaders/ActivityLoader.svelte';
 
 	const core = new IntegrationsServices();
 	const data = new IntegrationsData();
@@ -45,13 +45,19 @@
 		<div class="fs100 t-6 flex">API Integrations</div>
 		<div class="flex flex-col gap-2">
 			{#each $IntegrationsStore.apps as app}
-				<div class="db w-full! ss b-r b-1 bg-white p-0" on:click={(e) => protectGenericClickableElements(e) && core.openEdit(app)} on:keydown={(e) => e.key === 'Enter' && protectGenericClickableElements(e) && core.openEdit(app)} role="button" tabindex={0}>
+				<div
+					class="db ss b-r b-1 w-full! bg-white p-0"
+					on:click={(e) => protectGenericClickableElements(e) && core.openEdit(app)}
+					on:keydown={(e) => e.key === 'Enter' && protectGenericClickableElements(e) && core.openEdit(app)}
+					role="button"
+					tabindex={0}
+				>
 					<div class="flex items-center justify-between gap-2 px-3 py-2">
 						<div class="flex flex-col">
 							<div class="flex items-center gap-2">
 								<span class="fs80 text-muted lh-1">{getExchangeName(app.exchangeID)}</span>
 								{#if $IntegrationsStore.defaultExchangeAppID === app.id}
-									<span class="fs70 bg-success text-white px-1 py-0 b-r lh-sm t-6">Default</span>
+									<span class="fs70 bg-success b-r lh-sm t-6 px-1 py-0 text-white">Default</span>
 								{/if}
 							</div>
 							<span class="t-6 fs90 lh-sm">{app.name}</span>
@@ -78,37 +84,26 @@
 		title={$IntegrationsUIStore.isNew ? 'New Integration' : 'Edit Integration'}
 		on:submit={() => core.save()}
 		on:close={() => core.closeModal()}
-        validate
+		validate
 	>
 		<div class="flex flex-col gap-3">
-			<Dropdown
-				label="Exchange"
-                required
-				items={data.exchangeOptions}
-				bind:selectedValue={$IntegrationsStore.selectedApp.exchangeID}
-			/>
-			<Input
-				label="Name"
-				required
-				bind:value={$IntegrationsStore.selectedApp.name}
-			/>
-			<Input
-				label="API Key"
-				required
-				disabled={!$IntegrationsUIStore.isNew}
-				bind:value={$IntegrationsStore.selectedApp.apiKey}
-			/>
-			<Input
-				label="Secret Key"
-				required
-				disabled={!$IntegrationsUIStore.isNew}
-				bind:value={$IntegrationsStore.selectedApp.secretKey}
-			/>
-			<ToggleSwitch label="Set as default exchange" bind:checked={$IntegrationsStore.setAsDefault} />
+			<Dropdown label="Exchange" required items={data.exchangeOptions} bind:selectedValue={$IntegrationsStore.selectedApp.exchangeID} on:select={() => core.handleBankAccountLookup()} />
+			<Input label="Name" required bind:value={$IntegrationsStore.selectedApp.name} />
+			<Input label="API Key" required disabled={!$IntegrationsUIStore.isNew} bind:value={$IntegrationsStore.selectedApp.apiKey} onInput={() => core.handleBankAccountLookup()} />
+			<Input label="Secret Key" required disabled={!$IntegrationsUIStore.isNew} bind:value={$IntegrationsStore.selectedApp.secretKey} onInput={() => core.handleBankAccountLookup()} />
 			{#if isKraken}
-				<ToggleSwitch label="Integrate Bank Withdrawal" bind:checked={$IntegrationsStore.integrateBankWithdrawal} />
+				<Dropdown
+					label="Withdrawal Bank Account"
+					placeholder="Select Withdrawal Bank Account"
+					required
+					items={$IntegrationsStore.bankAccounts}
+					itemsConstructor="text:Data1,value:ID"
+					isLoading={$IntegrationsStore.bankAccountsLoading}
+					bind:selectedValue={$IntegrationsStore.selectedApp.bankID}
+				/>
 			{/if}
-			<div class="bg-default b-r p-3 flex items-center justify-between gap-2">
+			<ToggleSwitch label="Set as default exchange" bind:checked={$IntegrationsStore.setAsDefault} />
+			<div class="bg-default b-r flex items-center justify-between gap-2 p-3">
 				<div class="flex flex-col gap-1">
 					<span class="fs80 t-6">IP Whitelist Required</span>
 					<span class="fs80 text-muted">Add this IP to your exchange API whitelist:</span>
@@ -128,4 +123,3 @@
 		</div>
 	</Modal>
 {/if}
-

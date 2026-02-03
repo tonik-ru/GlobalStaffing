@@ -1,4 +1,4 @@
-import { eDestinationTypes, eStatus, eLargeAmountDirective, eExchangeProviderType } from '$lib/services/misc/types';
+import { eDestinationTypes, eStatus, eLargeAmountDirective, eExchangeProviderType, eProfileSegments } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
 import fetch, { purgeCacheByEndpoint } from '$lib/services/utilities/fetch';
 import { accountsIncludingSub, publicTokens, accountLocale, storeUpdate, accounts } from '$lib/services/utilities/stores';
@@ -639,7 +639,11 @@ export class Payments extends PaymentsBase {
 				}
 				state.transaction._profile = profile;
 				if (profile) {
-					if ((profile.type === eDestinationTypes.Wallet || profile.type === eDestinationTypes.Withdraw) && profile.toAddress == '') {
+					if (
+						(profile.type === eDestinationTypes.Wallet || profile.type === eDestinationTypes.Withdraw) &&
+						profile.toAddress == '' &&
+						(profile.segment === eProfileSegments.Income || profile.segment === eProfileSegments.Vendor)
+					) {
 						state.ui.settings.paymentWizard.dynamicAddress = true;
 						if ($NewProfile.toAddress == '') {
 							state.ui.settings.allowEstimate = false;
@@ -1426,6 +1430,8 @@ export class Payments extends PaymentsBase {
 			const origins = await this.getDestinationWalletOrigins({ state: state });
 			state = origins.state;
 			state.uiData.destinationWalletOrigins = origins.response;
+		} else if (state.ui.settings.destinations.type === eDestinationTypes.Withdraw) {
+			$NewProfile.type = eDestinationTypes.Withdraw;
 		}
 		if (!config.state) {
 			await this.updateState(state);
@@ -1493,6 +1499,12 @@ export class Payments extends PaymentsBase {
 			return await recurringModals.hellobar_error({ open: true, type: 'error', title: 'Invalid Destination', message: 'Please fill out all required fields.' });
 		}
 
+		if ($payments.ui.settings.destinations.type === eDestinationTypes.Withdraw && profile.withdrawAppID) {
+			profile.segment = eProfileSegments.Bank;
+			profile.toCoinCode = 'USDC';
+			profile.preferredNetwork = 'ETH';
+		}
+
 		const save = await profileSave({
 			recipient: recipientObject.recipient,
 			profile: profile,
@@ -1537,8 +1549,8 @@ export class Payments extends PaymentsBase {
 	recipientDestinationsValidate = async (config: { profile: NewProfileObject; recipient: tPaymentMethodsRecipient }) => {
 		let { profile, recipient } = config;
 		const $payments = this.getState();
-debugger
-		if ($payments.ui.settings.destinations.type === eDestinationTypes.Wallet || $payments.ui.settings.destinations.type === eDestinationTypes.Withdraw) {
+		debugger;
+		if ($payments.ui.settings.destinations.type === eDestinationTypes.Wallet) {
 			if (profile._dynamicWallet) {
 				if (profile.toCoinCode && profile.preferredNetwork && profile.name) {
 					return true;
@@ -1547,6 +1559,10 @@ debugger
 				if (profile.toAddress && profile.toCoinCode && profile.preferredNetwork && profile.name) {
 					return true;
 				}
+			}
+		} else if ($payments.ui.settings.destinations.type === eDestinationTypes.Withdraw) {
+			if (profile.withdrawAppID && profile.name) {
+				return true;
 			}
 		} else if (
 			$payments.ui.settings.destinations.type === eDestinationTypes._SpritzUniversal ||

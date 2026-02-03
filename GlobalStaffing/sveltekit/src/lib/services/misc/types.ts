@@ -366,16 +366,16 @@ export enum eType {
 	Customer = 10
 }
 
-export enum eExchange {
-	None = 0,
-	Binance = 1,
-	Coinbase = 2,
-	SendWyre = 3,
-	BitPay = 4,
-	SendWyreExternal = 5,
-	Kuna = 6,
-	BinanceJE = 7
-}
+// export enum eExchange {
+// 	None = 0,
+// 	Binance = 1,
+// 	Coinbase = 2,
+// 	SendWyre = 3,
+// 	BitPay = 4,
+// 	SendWyreExternal = 5,
+// 	Kuna = 6,
+// 	BinanceJE = 7
+// }
 
 export enum eAppLockType {
 	None = 0,

@@ -40,6 +40,7 @@
 	import { BottomSheet } from '$lib/services/elements';
 	import DropdownContent from './DropdownContent.svelte';
 	import { key } from 'localforage';
+	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 
 	type T = $$Generic;
 
@@ -123,7 +124,8 @@
 		itemFunction1IconSize = 16,
 		itemFunction2Icon = '',
 		itemFunction2ClassName = '',
-		itemFunction2IconSize = 16;
+		itemFunction2IconSize = 16,
+		isLoading = false;
 
 	export const value: string | number = '';
 	export const onclick: object = {};
@@ -1095,6 +1097,7 @@
 	{#if label != ''}
 		<Label text={required && !label.endsWith('*') ? label + ' *' : label} {tip} {tipClass} {tipSize} className={labelClass} />
 	{/if}
+
 	<div
 		{id}
 		data-dropdown
@@ -1130,6 +1133,7 @@
 					? `fs95 dd_ps-25 ${hideArrow ? 'dd_pe-2' : 'dd_pe-42'}`
 					: `ps-3 ${hideArrow ? 'dd_pe-3' : 'dd_pe-48'}`} c-p {elementClass}"
 				style="{height ? 'height:' + height + 'px' : ''} {elementStyle}"
+				class:px-0!={isLoading}
 				class:bg-transparent={kind === 'transparent'}
 				on:click={handleClick}
 				on:keyup={(e) => {
@@ -1141,72 +1145,76 @@
 				role="button"
 				tabindex="0"
 			>
-				{#if accounts.length > 0 && selectedItem && selectedIndex != undefined && accounts[selectedIndex] && accounts[selectedIndex]?.coins?.[0].coinCode}
-					<SvgIcon size={16} coinCode={selectedItem?.coins?.[0]?.coinCode ?? accounts[selectedIndex]?.coins?.[0].coinCode} showCoinCode={false} />
-				{/if}
+				{#if isLoading}
+					<ContentLoader width="100%" className="h-full b-r position-absolute w-full left-0 top-0 right-0" />
+				{:else}
+					{#if accounts.length > 0 && selectedItem && selectedIndex != undefined && accounts[selectedIndex] && accounts[selectedIndex]?.coins?.[0].coinCode}
+						<SvgIcon size={16} coinCode={selectedItem?.coins?.[0]?.coinCode ?? accounts[selectedIndex]?.coins?.[0].coinCode} showCoinCode={false} />
+					{/if}
 
-				{#if coins}
-					<span class="wfc nowrap flex items-center"><SvgIcon showCoinCode={false} size={18} coinCode={selectedItem[itemValueKey]} /></span>
-				{/if}
-				{#if icon && selectedItem[itemIconKey]}
-					<span class="wfc nowrap flex items-center"><Image src={selectedItem[itemIconKey]} height={20} width={20} /></span>
-				{/if}
-				{#if itemSvgIconKey && selectedItem[itemSvgIconKey]}
-					<span class="wfc nowrap flex items-center"><SvgIcon icon={selectedItem[itemSvgIconKey]} /></span>
-				{/if}
-				{#if itemSvgIconKey && selectedItem[itemSvgIconKey]}
-					<span class="wfc nowrap flex items-center"><SvgIcon icon={selectedItem[itemSvgIconKey]} /></span>
-				{/if}
-				{#if itemSvgCoinCodeKey && selectedItem[itemSvgCoinCodeKey]}
-					<span class="wfc nowrap flex items-center"><SvgIcon showCoinCode={false} coinCode={selectedItem[itemSvgCoinCodeKey]} /></span>
-				{/if}
-				{#if flags}
-					<div class="fflag fflag-{selectedItem[itemValueKey].toUpperCase()} db" />
-				{/if}
-				{#if !minimal}
-					{#if truncate}
-						<span
-							class="wb-all fs90 block w-full! overflow-hidden"
-							style="flex: 1;line-height: 1.2; min-width: 0; max-height:1rem; white-space: nowrap;"
-							use:truncateMiddle={selectedItem[itemTextKey] ?? placeholder ?? ''}
-						/>
-					{:else}
-						<span class="wb-all fs90 block w-full! truncate" style="flex: 1;line-height: 1.2; min-width: 0; max-height:1rem; white-space: nowrap;">
-							{selectedItem[itemTextKey] ?? placeholder ?? ''}
+					{#if coins}
+						<span class="wfc nowrap flex items-center"><SvgIcon showCoinCode={false} size={18} coinCode={selectedItem[itemValueKey]} /></span>
+					{/if}
+					{#if icon && selectedItem[itemIconKey]}
+						<span class="wfc nowrap flex items-center"><Image src={selectedItem[itemIconKey]} height={20} width={20} /></span>
+					{/if}
+					{#if itemSvgIconKey && selectedItem[itemSvgIconKey]}
+						<span class="wfc nowrap flex items-center"><SvgIcon icon={selectedItem[itemSvgIconKey]} /></span>
+					{/if}
+					{#if itemSvgIconKey && selectedItem[itemSvgIconKey]}
+						<span class="wfc nowrap flex items-center"><SvgIcon icon={selectedItem[itemSvgIconKey]} /></span>
+					{/if}
+					{#if itemSvgCoinCodeKey && selectedItem[itemSvgCoinCodeKey]}
+						<span class="wfc nowrap flex items-center"><SvgIcon showCoinCode={false} coinCode={selectedItem[itemSvgCoinCodeKey]} /></span>
+					{/if}
+					{#if flags}
+						<div class="fflag fflag-{selectedItem[itemValueKey].toUpperCase()} db" />
+					{/if}
+					{#if !minimal}
+						{#if truncate}
+							<span
+								class="wb-all fs90 block w-full! overflow-hidden"
+								style="flex: 1;line-height: 1.2; min-width: 0; max-height:1rem; white-space: nowrap;"
+								use:truncateMiddle={selectedItem[itemTextKey] ?? placeholder ?? ''}
+							/>
+						{:else}
+							<span class="wb-all fs90 block w-full! truncate" style="flex: 1;line-height: 1.2; min-width: 0; max-height:1rem; white-space: nowrap;">
+								{selectedItem[itemTextKey] ?? placeholder ?? ''}
+							</span>
+						{/if}
+					{/if}
+					{#if flags && codes && selectedItem['phoneCode']}
+						<span class="muted-light">+{selectedItem['phoneCode']}</span>
+					{/if}
+
+					{#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex] && accounts[selectedIndex]?.coins?.[0] && accounts[selectedIndex].coins[0].balanceFiat != undefined}
+						{#if minimal}
+							<span
+								class="wb-all fs90 block w-full! overflow-hidden"
+								style="flex: 1;line-height: 1.2; min-width: 0; max-height:1rem; white-space: nowrap;"
+								use:truncateMiddle={selectedItem[itemTextKey] ?? placeholder ?? ''}
+							/>
+						{:else}
+							<div class="bDD_i_r fs90 ms-auto flex flex-col items-end justify-center">
+								<span class="text-muted fs90 t-6 lh-1">
+									<!-- {accounts[selectedIndex].coins[0].balanceCoin}
+								{accounts[selectedIndex].coins[0].coinCode} -->
+									{FormatString.Currency(accounts[selectedIndex].coins[0].balanceCoin, { forceCrypto: true, currency: accounts[selectedIndex].coins[0].coinCode })}
+								</span>
+								<span class="text-muted fs80 lh-1 mt-1">
+									<span>
+										≈{FormatString.Currency(accounts[selectedIndex].coins[0].balanceFiat)}
+									</span>
+								</span>
+							</div>
+						{/if}
+					{/if}
+
+					{#if !hideArrow}
+						<span class="l-r z10 ni absolute {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-3'}">
+							<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={size === 'xs' || size === 'sm' ? 12 : 14} />
 						</span>
 					{/if}
-				{/if}
-				{#if flags && codes && selectedItem['phoneCode']}
-					<span class="muted-light">+{selectedItem['phoneCode']}</span>
-				{/if}
-
-				{#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex] && accounts[selectedIndex]?.coins?.[0] && accounts[selectedIndex].coins[0].balanceFiat != undefined}
-					{#if minimal}
-						<span
-							class="wb-all fs90 block w-full! overflow-hidden"
-							style="flex: 1;line-height: 1.2; min-width: 0; max-height:1rem; white-space: nowrap;"
-							use:truncateMiddle={selectedItem[itemTextKey] ?? placeholder ?? ''}
-						/>
-					{:else}
-						<div class="bDD_i_r fs90 ms-auto flex flex-col items-end justify-center">
-							<span class="text-muted fs90 t-6 lh-1">
-								<!-- {accounts[selectedIndex].coins[0].balanceCoin}
-								{accounts[selectedIndex].coins[0].coinCode} -->
-								{FormatString.Currency(accounts[selectedIndex].coins[0].balanceCoin, { forceCrypto: true, currency: accounts[selectedIndex].coins[0].coinCode })}
-							</span>
-							<span class="text-muted fs80 lh-1 mt-1">
-								<span>
-									≈{FormatString.Currency(accounts[selectedIndex].coins[0].balanceFiat)}
-								</span>
-							</span>
-						</div>
-					{/if}
-				{/if}
-
-				{#if !hideArrow}
-					<span class="l-r z10 ni absolute {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-3'}">
-						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={size === 'xs' || size === 'sm' ? 12 : 14} />
-					</span>
 				{/if}
 			</span>
 		{:else}
@@ -1215,6 +1223,7 @@
 				class:t-i={placeholder != ''}
 				class:text-muted={placeholder != ''}
 				style={height ? 'height:' + height + 'px' : undefined}
+				class:px-0!={isLoading}
 				on:click|self={handleClick}
 				on:keyup={(e) => {
 					if (e.key === 'Enter') {
@@ -1225,18 +1234,22 @@
 				role="button"
 				tabindex="0"
 			>
-				{#if items && items?.length}
-					{#if placeholder}
-						{placeholder}
-					{/if}
+				{#if isLoading}
+					<ContentLoader width="100%" className="h-full b-r position-absolute w-full left-0 top-0 right-0" />
 				{:else}
-					Not Available
-				{/if}
+					{#if items && items?.length}
+						{#if placeholder}
+							{placeholder}
+						{/if}
+					{:else}
+						Not Available
+					{/if}
 
-				{#if !hideArrow}
-					<span class="l-r z10 ni absolute {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-3'}">
-						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={size === 'xs' || size === 'sm' ? 12 : 14} />
-					</span>
+					{#if !hideArrow}
+						<span class="l-r z10 ni absolute {size === 'xs' || size === 'sm' ? 'pe-2' : 'pe-3'}">
+							<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={size === 'xs' || size === 'sm' ? 12 : 14} />
+						</span>
+					{/if}
 				{/if}
 			</span>
 		{/if}
@@ -1311,6 +1324,7 @@
 			</div>
 		{/if}
 	</div>
+
 	{#if allowProgrammaticUpdate}
 		<input hidden id="{id}_i" bind:value={ref_i_selectedValue} readonly on:input={handleRefiInput} />
 	{/if}

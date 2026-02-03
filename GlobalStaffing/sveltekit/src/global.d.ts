@@ -52,7 +52,8 @@ import {
 	eNftContractType,
 	eNFTInvoiceCostType,
 	eGetNFTStatsType,
-	eNftInvoiceStatus
+	eNftInvoiceStatus,
+	eProfileSegments
 } from '$lib/services/misc/types';
 import type { number } from '$lib/services/utilities/format';
 import type { APIError } from '$lib/services/utilities/fetch';
@@ -255,7 +256,7 @@ declare global {
 			recreateInterval: number;
 			name: string;
 			displayName: string;
-			exchangeID: eExchange;
+			exchangeID: eExchangeTypes;
 			apiKey: string;
 			isSecretKeyExists: boolean;
 			isSignerKeyExists: boolean;
@@ -529,9 +530,9 @@ declare global {
 		interface iGetTransactionsResult {
 			transactions: Transactions.iTransactionView1[];
 			pendingRefund: number;
-			credits:number;
-			debits:number;
-			startBalance:number;
+			credits: number;
+			debits: number;
+			startBalance: number;
 			endBalance: number;
 		}
 
@@ -1040,6 +1041,14 @@ declare global {
 		}
 
 		namespace Accounts {
+			interface getBankAccountInput {
+				appID?: number;
+				exchangeID?: eExchange;
+				apiKey?: string;
+				secretKey?: string;
+				proxy?: string;
+			}
+
 			interface SaveAccount {
 				account: null | iAccountView3;
 				errors: tDataItems;
@@ -2392,13 +2401,13 @@ declare global {
 		locationID: number;
 		location: string;
 		locationCostExtra: iDataItem[];
-		locationCostHost:number;
+		locationCostHost: number;
 		locationCountry: string;
 		locationState: string;
-		locationCost:number;
-		locationCostAdmin:number;
-		locationCostRemote:number;
-		locationCostOnsite:number;
+		locationCost: number;
+		locationCostAdmin: number;
+		locationCostRemote: number;
+		locationCostOnsite: number;
 		managerID: number;
 		managerName: string;
 		wallets: PoolWallet[];

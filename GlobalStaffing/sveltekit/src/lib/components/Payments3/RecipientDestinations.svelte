@@ -10,6 +10,7 @@
 	import Button from '$elements/Button.svelte';
 	import WalletConfig from './Components/WalletConfig.svelte';
 	import SpritzConfig from './Components/SpritzConfig.svelte';
+	import BankWithdrawalConfig from './Components/BankWithdrawalConfig.svelte';
 	import ToggleButton from '$elements/ToggleButton.svelte';
 
 	const payments = new Payments();
@@ -48,7 +49,8 @@
 						iconSize={14}
 						items={[
 							{ text: 'Wallet', value: eDestinationTypes.Wallet, icon: 'outline/wallet' },
-							{ text: 'Spritz', value: eDestinationTypes._SpritzUniversal, icon: 'outline/plug' }
+							{ text: 'Spritz', value: eDestinationTypes._SpritzUniversal, icon: 'outline/plug' },
+							{ text: 'Bank Withdrawal', value: eDestinationTypes.Withdraw, icon: 'bank' }
 						]}
 						bind:selectedValue={$PaymentsStore.ui.settings.destinations.type}
 						forceInitialRun
@@ -57,8 +59,10 @@
 				</div>
 			{/if}
 
-			{#if $PaymentsStore.ui.settings.destinations.type === eDestinationTypes.Wallet || $PaymentsStore.ui.settings.destinations.type === eDestinationTypes.Withdraw}
+			{#if $PaymentsStore.ui.settings.destinations.type === eDestinationTypes.Wallet}
 				<WalletConfig mode="addressbook" />
+			{:else if $PaymentsStore.ui.settings.destinations.type === eDestinationTypes.Withdraw}
+				<BankWithdrawalConfig />
 			{:else if $PaymentsStore.ui.settings.destinations.type === eDestinationTypes._SpritzUniversal || $PaymentsStore.ui.settings.destinations.type === eDestinationTypes.SpritzBank || $PaymentsStore.ui.settings.destinations.type === eDestinationTypes.SpritzCard || $PaymentsStore.ui.settings.destinations.type === eDestinationTypes.SpritzBill}
 				<SpritzConfig />
 			{/if}

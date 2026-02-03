@@ -7,7 +7,7 @@
 
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { PaymentsStore, Payments, initWizardType, NewProfile, walletDetailsListStore } from './services';
-	import { eDestinationTypes } from '$services/misc/types';
+	import { eDestinationTypes, eProfileSegments } from '$services/misc/types';
 
 	import Dropdown from '$elements/Dropdown.svelte';
 	import Label from '$elements/Label.svelte';
@@ -119,7 +119,7 @@
 
 		{#if !$PaymentsStore.ui.settings.paymentWizard.ignoreRecipient}
 			<!-- {#if $PaymentsInterface?.recipients?.length} -->
-			<div class="w-full! flex flex-row">
+			<div class="flex w-full! flex-row">
 				<Dropdown
 					items={recipientsSorted}
 					placeholder="Select a recipient"
@@ -136,7 +136,7 @@
 				>
 					<svelte:fragment slot="dropdownItem" let:item>
 						{#if item}
-							<div class="ddCustomRecipients w-full! flex flex-row items-center justify-between gap-1 overflow-hidden" use:hoverClass>
+							<div class="ddCustomRecipients flex w-full! flex-row items-center justify-between gap-1 overflow-hidden" use:hoverClass>
 								<div class="flex flex-col items-start gap-1 truncate overflow-hidden">
 									<div class="flex flex-row items-center justify-start gap-1">
 										{item.name}
@@ -148,7 +148,9 @@
 									</div>
 									<div class="fs80 flex flex-row items-center justify-start gap-1">
 										{#each item.profilesFull.filter((i) => i.active && i.toCoinCode && i.toAddress) as profile}
-											<span class="lh-1 flex flex-row items-center justify-start gap-1"><SvgIcon size={11} showCoinCode={false} coinCode={profile.toCoinCode} /> {profile.toAddress?.slice(-4) ?? ''}</span>
+											<span class="lh-1 flex flex-row items-center justify-start gap-1"
+												><SvgIcon size={11} showCoinCode={false} coinCode={profile.toCoinCode} /> {profile.toAddress?.slice(-4) ?? ''}</span
+											>
 										{/each}
 									</div>
 									<div class="hidden">
@@ -286,11 +288,17 @@
 								<div class="ddCustomRecipients flex flex-row items-center gap-2">
 									<div class="flex flex-row items-center gap-2 py-1">
 										<div class="relative flex flex-row items-center gap-1">
-											<SvgIcon showCoinCode={false} coinCode={item?.toCoinCode} size={28} />
-											{#if item?.toCoinCode !== item?.preferredNetwork}
-												<span class="z2 absolute" style="top: -7px; right: -2px;">
-													<SvgIcon showCoinCode={false} coinCode={item?.preferredNetwork} size={15} />
+											{#if item?.segment === eProfileSegments.Bank}
+												<span class="bg-default br-100 lh-md tt-c t-5 fs90 text-default flex h-[28px] w-[28px] items-center justify-center px-1 py-1">
+													<SvgIcon icon="bank" size={14} />
 												</span>
+											{:else}
+												<SvgIcon showCoinCode={false} coinCode={item?.toCoinCode} size={28} />
+												{#if item?.toCoinCode !== item?.preferredNetwork}
+													<span class="z2 absolute" style="top: -7px; right: -2px;">
+														<SvgIcon showCoinCode={false} coinCode={item?.preferredNetwork} size={15} />
+													</span>
+												{/if}
 											{/if}
 										</div>
 										<div class="flex flex-col">
@@ -315,6 +323,9 @@
 												{/if}
 												{#if item.type === eDestinationTypes.SpritzBank || item.type === eDestinationTypes.SpritzCard || item.type === eDestinationTypes.SpritzBill}
 													<span class="bg-default br-100 lh-md tt-c t-5 fs90 text-default px-1 py-1"> Spritz </span>
+												{/if}
+												{#if item.segment === eProfileSegments.Bank}
+													<span class="bg-default br-100 lh-md tt-c t-5 fs90 text-default px-1 py-1"> Bank Withdrawal </span>
 												{/if}
 											</span>
 										</div>
@@ -400,7 +411,7 @@
 				/>
 			{/if}
 			{#if $PaymentsStore.ui.settings.paymentWizard.dynamicAddress}
-				<div class="w-full! mt-3 flex-1">
+				<div class="mt-3 w-full! flex-1">
 					<Label text="Wallet Address *" />
 					<div class="relative flex flex-row">
 						<Input
@@ -418,7 +429,7 @@
 				</div>
 			{/if}
 		{:else}
-			<div class="w-full! flex flex-1 flex-col gap-6" style="min-width: 0;">
+			<div class="flex w-full! flex-1 flex-col gap-6" style="min-width: 0;">
 				<WalletConfig mode="quickpay" />
 			</div>
 		{/if}

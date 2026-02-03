@@ -1,10 +1,10 @@
-import { eAppType, eExchange, eExchangeTypes, eStatus } from "$services/misc/types";
-import { storeUpdate } from "$services/utilities/stores";
-import { writable, get } from "svelte/store";
-import { getApps, saveApp } from "$lib/components/Accounts/services";
-import fetch from "$services/utilities/fetch";
-import { RecurringModals } from "$lib/components/modals/recurringModals";
-import { ErrorModalAdd } from "$lib/components/elements/services";
+import { eAppType, eExchangeTypes, eStatus } from '$services/misc/types';
+import { storeUpdate } from '$services/utilities/stores';
+import { writable, get } from 'svelte/store';
+import { getApps, saveApp } from '$lib/components/Accounts/services';
+import fetch from '$services/utilities/fetch';
+import { RecurringModals } from '$lib/components/modals/recurringModals';
+import { ErrorModalAdd } from '$lib/components/elements/services';
 
 const recurringModals = new RecurringModals();
 
@@ -13,7 +13,8 @@ export class IntegrationsState {
 	selectedApp: Partial<AddressBook.app> = {};
 	defaultExchangeAppID: number = 0;
 	setAsDefault: boolean = false;
-	integrateBankWithdrawal: boolean = false;
+	bankAccounts: tLookupItems = [];
+	bankAccountsLoading: boolean = false;
 }
 export const IntegrationsStore = writable<IntegrationsState>(new IntegrationsState());
 
@@ -37,14 +38,14 @@ export class IntegrationsData {
 }
 
 export class IntegrationsServices {
+	private bankAccountsLookupTimer: NodeJS.Timeout | undefined;
+	private lastBankAccountsLookupKey = '';
+
 	async init(forceNewCache = false) {
 		await storeUpdate(IntegrationsUIStore, { loading: true });
-		const [allApps, customerData] = await Promise.all([
-			getApps(true),
-			this.getCustomerData(forceNewCache)
-		]);
+		const [allApps, customerData] = await Promise.all([getApps(true), this.getCustomerData(forceNewCache)]);
 		const exchangeApps = allApps.filter((app) => app.type === eAppType.Exchange);
-		await storeUpdate(IntegrationsStore, { 
+		await storeUpdate(IntegrationsStore, {
 			apps: exchangeApps,
 			defaultExchangeAppID: customerData?.exchangeProviderAppID ?? 0
 		});
@@ -67,12 +68,14 @@ export class IntegrationsServices {
 			id: -1,
 			name: '',
 			type: eAppType.Exchange,
-			exchangeID: eExchange.Binance,
+			exchangeID: eExchangeTypes.Binance,
 			apiKey: '',
 			secretKey: '',
+			bankID: '',
 			status: eStatus.NewAdded
 		};
-		storeUpdate(IntegrationsStore, { selectedApp: newApp, setAsDefault: hasNoApps, integrateBankWithdrawal: false });
+		this.resetBankAccountsLookup();
+		storeUpdate(IntegrationsStore, { selectedApp: newApp, setAsDefault: hasNoApps, bankAccounts: [], bankAccountsLoading: false });
 		storeUpdate(IntegrationsUIStore, { modalOpen: true, isNew: true });
 	}
 
@@ -84,8 +87,82 @@ export class IntegrationsServices {
 			secretKey: '',
 			status: eStatus.Updated
 		};
-		storeUpdate(IntegrationsStore, { selectedApp: editApp, setAsDefault: isCurrentDefault, integrateBankWithdrawal: false });
+		this.resetBankAccountsLookup();
+		storeUpdate(IntegrationsStore, { selectedApp: editApp, setAsDefault: isCurrentDefault, bankAccounts: [], bankAccountsLoading: false });
 		storeUpdate(IntegrationsUIStore, { modalOpen: true, isNew: false });
+		if (app.exchangeID === eExchangeTypes.Kraken) {
+			void this.loadBankAccountsByAppId(app.id);
+		}
+	}
+
+	handleBankAccountLookup() {
+		if (this.bankAccountsLookupTimer) {
+			clearTimeout(this.bankAccountsLookupTimer);
+		}
+
+		this.bankAccountsLookupTimer = setTimeout(async () => {
+			const state = get(IntegrationsStore);
+			const uiState = get(IntegrationsUIStore);
+			const app = state.selectedApp;
+			const isNew = uiState.isNew;
+
+			if (isNew) {
+				const exchangeID = app.exchangeID;
+				const apiKey = app.apiKey?.trim() ?? '';
+				const secretKey = app.secretKey?.trim() ?? '';
+
+				if (!exchangeID || !apiKey || !secretKey) return;
+
+				const lookupKey = `${exchangeID}|${apiKey}|${secretKey}`;
+				if (lookupKey === this.lastBankAccountsLookupKey) return;
+				this.lastBankAccountsLookupKey = lookupKey;
+
+				await this.fetchBankAccounts({
+					exchangeID,
+					apiKey,
+					secretKey
+				});
+			} else {
+				const appID = app.id;
+				if (app.exchangeID !== eExchangeTypes.Kraken) return;
+				if (!appID || appID < 0) return;
+
+				const lookupKey = `appID:${appID}`;
+				if (lookupKey === this.lastBankAccountsLookupKey) return;
+				this.lastBankAccountsLookupKey = lookupKey;
+
+				await this.fetchBankAccounts({ appID });
+			}
+		}, 500);
+	}
+
+	private resetBankAccountsLookup() {
+		this.lastBankAccountsLookupKey = '';
+		if (this.bankAccountsLookupTimer) {
+			clearTimeout(this.bankAccountsLookupTimer);
+		}
+	}
+
+	private async loadBankAccountsByAppId(appId: number) {
+		if (!appId || appId < 0) return;
+		await this.fetchBankAccounts({ appID: appId });
+	}
+
+	private async fetchBankAccounts(payload: ServerAPI.Accounts.getBankAccountInput) {
+		await storeUpdate(IntegrationsStore, { bankAccountsLoading: true });
+		try {
+			const response = await fetch.POSTJSONSILENT('getBankAccount', payload);
+			let bankResponse = [];
+			if (response.ok) {
+				bankResponse = await response.json();
+				await storeUpdate(IntegrationsStore, { bankAccounts: bankResponse });
+			}
+			return bankResponse;
+		} catch {
+			// silent fetch: ignore and allow user to retry by re-entering keys
+		} finally {
+			await storeUpdate(IntegrationsStore, { bankAccountsLoading: false });
+		}
 	}
 
 	async save() {
@@ -101,7 +178,11 @@ export class IntegrationsServices {
 
 		await storeUpdate(IntegrationsUIStore, { loading: true });
 
-		const response = await fetch.POSTJSON('saveApp', { data: app }, {errorHandler: {customErrorHandler: true}});
+		if (state.selectedApp.bankID) {
+			app.bankName = state.bankAccounts.find((bank) => bank.ID === state.selectedApp.bankID)?.Value ?? '';
+		}
+
+		const response = await fetch.POSTJSON('saveApp', { data: app }, { errorHandler: { customErrorHandler: true } });
 		if (response.ok) {
 			const result = await response.json();
 			if (result.errors && result.errors.length) {
@@ -123,10 +204,6 @@ export class IntegrationsServices {
 			} else if (!setAsDefault && state.defaultExchangeAppID === app.id) {
 				await this.setDefaultExchange(0);
 			}
-			if (state.integrateBankWithdrawal && savedAppId) {
-				await fetch.POSTJSON('getBankAccount', { appID: savedAppId });
-			}
-
 			await recurringModals.success({
 				title: isNew ? 'Integration Created Successfully' : 'Integration Updated Successfully'
 			});
@@ -149,8 +226,6 @@ export class IntegrationsServices {
 					});
 				}
 			}
-
-			
 		} else {
 			const errorBody = await response.text().catch(() => '');
 			ErrorModalAdd({
@@ -168,20 +243,21 @@ export class IntegrationsServices {
 	async setDefaultExchange(appId: number) {
 		const customerData = await this.getCustomerData();
 		if (!customerData) return;
-		
+
 		customerData.exchangeProviderAppID = appId;
 		await fetch.POSTJSON('saveCustomer', { customer: customerData });
 	}
 
 	async closeModal() {
 		await storeUpdate(IntegrationsUIStore, new IntegrationsUIState(), { replace: true });
-		await storeUpdate(IntegrationsStore, { selectedApp: {}, setAsDefault: false, integrateBankWithdrawal: false });
+		this.resetBankAccountsLookup();
+		await storeUpdate(IntegrationsStore, { selectedApp: {}, setAsDefault: false, bankAccounts: [], bankAccountsLoading: false });
 	}
 
 	delete(app: AddressBook.app) {
 		const state = get(IntegrationsStore);
 		const isDefault = state.defaultExchangeAppID === app.id;
-		
+
 		recurringModals.confirmAction({
 			title: 'Delete Integration',
 			text: `Are you sure you want to delete "${app.name}"?${isDefault ? ' This is your default exchange.' : ''}`,
@@ -247,4 +323,3 @@ export class IntegrationsServices {
 		return result;
 	}
 }
-
