@@ -52,134 +52,122 @@
 {/if}
 
 {#if $DashboardGroupNewStore.filters.dynamicGrouping}
-	<div class="w-full! mt-2 flex flex-col gap-2">
+	<div class="filter_container w-full! mt-3 flex flex-col gap-3">
 		{#if type === 'full'}
-			<!-- <Label text="Wallet Types" className="m0 p0" /> -->
-			<div class="w-full! flex flex-col gap-2">
-				<ToggleButton
-					label="Exposure"
-					nav
-					light
-					size="sm"
-					className="w-full! mb-1"
-					buttonClass="mfs75"
-					elementClass=""
-					items={$AccountsInterface.ui.filters.walletTypesFilter.security.items}
-					bind:selectedValue={$DashboardGroupNewStore.filters.exposure}
-				/>
-				<ToggleButton
-					label="Ownership"
-					nav
-					light
-					size="sm"
-					className="w-full! mb-1"
-					buttonClass="mfs75"
-					items={$AccountsInterface.ui.filters.walletTypesFilter.type.items}
-					bind:selectedValue={$DashboardGroupNewStore.filters.ownership}
-				/>
-				<ToggleButton
-					label="Pinned"
-					nav
-					light
-					size="sm"
-					className="w-full! mb-1"
-					buttonClass="mfs75"
-					items={$AccountsInterface.ui.filters.walletTypesFilter.pinned.items}
-					bind:selectedValue={$DashboardGroupNewStore.filters.pinned}
-				/>
-			</div>
-			<Label text="Coins" subText="If left unselected, all coins will be included" className=" p0 mt-2 mb-0" />
-			<div class="dashScope w-full! grid" style="grid-template-columns: 2fr 2fr 2fr; gap: 0;">
-				{#each $AccountsInterface.objects.availableAssets as asset}
-					<span
-						class="gs_cm_item lh-md w-full! fs85 t-5 flex px-2 py-1"
-						style="min-width: 100%; max-width: 100%; word-break: break-word;"
-						class:active={$DashboardGroupNewStore?.filters?.coins && $DashboardGroupNewStore?.filters?.coins?.length > 0 && $DashboardGroupNewStore.filters.coins?.includes(asset.coinCode)}
-						on:click={() => dashboardGroups.handleCoinsFilter(asset.coinCode)}
-						on:keyup={(e) => {
-							if (e.key === 'Enter') {
-								dashboardGroups.handleCoinsFilter(asset.coinCode);
-							}
-						}}
-						role="button"
-						tabindex="0"
-					>
-						<span class="flex flex-row items-center gap-1 truncate">
-							<SvgIcon coinCode={asset.coinCode} showCoinCode={false} size={20} />
-							<span class="truncate">{asset.displayName}</span>
-						</span>
-					</span>
-				{/each}
+			<div class="filter_section w-full! flex flex-col gap-2">
+				<span class="fs80 t-6 text-muted lh-1 tracking-[0.02em] uppercase">Filter by Type</span>
+				<div class="w-full! flex flex-col gap-2">
+					<ToggleButton
+						label="Exposure"
+						nav
+						light
+						size="sm"
+						className="w-full!"
+						buttonClass="mfs80"
+						items={$AccountsInterface.ui.filters.walletTypesFilter.security.items}
+						bind:selectedValue={$DashboardGroupNewStore.filters.exposure}
+					/>
+					<ToggleButton
+						label="Ownership"
+						nav
+						light
+						size="sm"
+						className="w-full!"
+						buttonClass="mfs80"
+						items={$AccountsInterface.ui.filters.walletTypesFilter.type.items}
+						bind:selectedValue={$DashboardGroupNewStore.filters.ownership}
+					/>
+					<ToggleButton
+						label="Pinned"
+						nav
+						light
+						size="sm"
+						className="w-full!"
+						buttonClass="mfs80"
+						items={$AccountsInterface.ui.filters.walletTypesFilter.pinned.items}
+						bind:selectedValue={$DashboardGroupNewStore.filters.pinned}
+					/>
+				</div>
 			</div>
 
-			<Label text="Balance" className="p0 mt-2 mb-0" />
-
-			<div class="w-full! flex flex-row">
-				<Dropdown
-					className="w30 mw50"
-					elementClass="fs90 btr0 bbr0 br-0 mfs75 ps-2 md:ps-4"
-					items={[
-						{ text: 'Greater Than', value: eBalanceOperator['>'] },
-						{ text: 'Less Than', value: eBalanceOperator['<'] },
-						{ text: 'Equal To', value: eBalanceOperator['='] }
-					]}
-					size="md"
-					bind:selectedValue={$DashboardGroupNewStore.filters.balanceOperator}
-				/>
-
-				<Input size="md" className="w-full! btl0 bbl0" componentClass="btl0 bbl0" format="currency" placeholder="Amount..." bind:valueUnmasked={$DashboardGroupNewStore.filters.balanceAmount} />
-			</div>
-		{:else}
-			<div class="px-3 pb-3">
-				<div class="dashScope w-full! grid" style="grid-template-columns: 2fr 2fr; gap: 0;">
-					{#each $DashboardGroupsStore.availableAssets as asset}
-						<span
-							class="gs_cm_item lh-md w-full! fs85 t-5 flex px-2 py-1"
-							style="min-width: 100%; max-width: 100%; word-break: break-word;"
-							class:active={$DashboardGroupNewStore?.quickFilters?.coins &&
-								$DashboardGroupNewStore?.quickFilters?.coins?.length > 0 &&
-								$DashboardGroupNewStore.quickFilters.coins?.includes(asset.coinCode)}
-							on:click={() => handleQuickFilterCoin(asset.coinCode)}
-							on:keyup={(e) => {
-								if (e.key === 'Enter') {
-									handleQuickFilterCoin(asset.coinCode);
-								}
-							}}
-							role="button"
-							tabindex="0"
+			<div class="filter_section w-full! flex flex-col gap-2">
+				<div class="flex flex-row items-center justify-between">
+					<span class="fs80 t-6 text-muted lh-1 tracking-[0.02em] uppercase">Filter by Asset</span>
+					<span class="fs70 t-4 text-muted lh-1">Leave empty to include all</span>
+				</div>
+				<div class="w-full! grid grid-cols-3 max-[992px]:grid-cols-2 gap-[6px]">
+					{#each $AccountsInterface.objects.availableAssets as asset}
+						<button
+							class="coin_item b-r flex items-center gap-2 px-2 py-2 bg-default border border-transparent transition-all duration-150 ease-in-out cursor-pointer min-h-[36px]"
+							class:active={($DashboardGroupNewStore?.filters?.coins?.length ?? 0) > 0 && $DashboardGroupNewStore?.filters?.coins?.includes(asset.coinCode)}
+							on:click={() => dashboardGroups.handleCoinsFilter(asset.coinCode)}
 						>
-							<span class="flex flex-row items-center gap-1 truncate">
-								<SvgIcon coinCode={asset.coinCode} showCoinCode={false} size={20} />
-								<span class="truncate">{asset.displayName}</span>
-							</span>
-						</span>
+							<SvgIcon coinCode={asset.coinCode} showCoinCode={false} size={18} />
+							<span class="fs85 t-5 lh-1 truncate">{asset.displayName}</span>
+						</button>
 					{/each}
 				</div>
+			</div>
 
-				<Label text="Balance" className="p0 mt-2 mb-0" />
-
-				<div class="w-full! flex flex-row">
+			<div class="filter_section w-full! flex flex-col gap-2">
+				<span class="fs80 t-6 text-muted lh-1 tracking-[0.02em] uppercase">Filter by Balance</span>
+				<div class="balance_filter w-full! flex flex-row">
 					<Dropdown
-						className="w30"
-						elementClass="fs90 btr0 bbr0 br-0"
+						className="w-[140px]! min-w-[140px]!"
+						elementClass="fs85 btr0 bbr0 br-0 ps-3"
 						items={[
-							{ text: '>', value: eBalanceOperator['>'] },
-							{ text: '<', value: eBalanceOperator['<'] },
-							{ text: '=', value: eBalanceOperator['='] }
+							{ text: 'Greater Than', value: eBalanceOperator['>'] },
+							{ text: 'Less Than', value: eBalanceOperator['<'] },
+							{ text: 'Equal To', value: eBalanceOperator['='] }
 						]}
 						size="md"
-						bind:selectedValue={$DashboardGroupNewStore.quickFilters.balanceOperator}
+						bind:selectedValue={$DashboardGroupNewStore.filters.balanceOperator}
 					/>
+					<Input size="md" className="w-full! btl0 bbl0" componentClass="btl0 bbl0" format="currency" placeholder="Enter amount..." bind:valueUnmasked={$DashboardGroupNewStore.filters.balanceAmount} />
+				</div>
+			</div>
+		{:else}
+			<div class="px-2 pb-2 flex flex-col gap-3">
+				<div class="filter_section w-full! flex flex-col gap-2">
+					<span class="fs80 t-6 text-muted lh-1 px-1 tracking-[0.02em] uppercase">Filter by Asset</span>
+					<div class="w-full! grid grid-cols-2 gap-[6px]">
+						{#each $DashboardGroupsStore.availableAssets as asset}
+							<button
+								class="coin_item b-r flex items-center gap-2 px-2 py-2 bg-default border border-transparent transition-all duration-150 ease-in-out cursor-pointer min-h-[36px]"
+								class:active={($DashboardGroupNewStore?.quickFilters?.coins?.length ?? 0) > 0 && $DashboardGroupNewStore?.quickFilters?.coins?.includes(asset.coinCode)}
+								on:click={() => handleQuickFilterCoin(asset.coinCode)}
+							>
+								<SvgIcon coinCode={asset.coinCode} showCoinCode={false} size={18} />
+								<span class="fs85 t-5 lh-1 truncate">{asset.displayName}</span>
+							</button>
+						{/each}
+					</div>
+				</div>
 
-					<Input
-						size="md"
-						autoFocus={$device.desktop}
-						className="w-full! btl0 bbl0"
-						componentClass="btl0 bbl0"
-						format="currency"
-						placeholder="Amount..."
-						bind:valueUnmasked={$DashboardGroupNewStore.quickFilters.balanceAmount}
-					/>
+				<div class="filter_section w-full! flex flex-col gap-2">
+					<span class="fs80 t-6 text-muted lh-1 px-1 tracking-[0.02em] uppercase">Filter by Balance</span>
+					<div class="balance_filter w-full! flex flex-row">
+						<Dropdown
+							className="w-[100px]!"
+							elementClass="fs90 btr0 bbr0 br-0"
+							items={[
+								{ text: '>', value: eBalanceOperator['>'] },
+								{ text: '<', value: eBalanceOperator['<'] },
+								{ text: '=', value: eBalanceOperator['='] }
+							]}
+							size="md"
+							bind:selectedValue={$DashboardGroupNewStore.quickFilters.balanceOperator}
+						/>
+						<Input
+							size="md"
+							autoFocus={$device.desktop}
+							className="w-full! btl0 bbl0"
+							componentClass="btl0 bbl0"
+							format="currency"
+							placeholder="Amount..."
+							bind:valueUnmasked={$DashboardGroupNewStore.quickFilters.balanceAmount}
+						/>
+					</div>
 				</div>
 			</div>
 		{/if}
@@ -191,34 +179,19 @@
 </div> -->
 
 <style>
-	:global(body .dashScope .gs_cm_item.active) {
-		background: none !important;
-	}
-	:global(.dashScope .gs_cm_item) {
-		position: relative;
-		padding-left: 25px !important;
-	}
-	:global(.dashScope .gs_cm_item:before) {
-		content: '';
-		display: block;
-		width: 16px;
-		height: 16px;
-		position: absolute;
-		top: calc(50% - 8px);
-		left: 0px;
-		background: url('/assets/content/icons/icons/checkbox-empty.svg') center center no-repeat;
-		background-size: 16px;
-		opacity: 0.4;
-	}
-	:global(.dashScope .gs_cm_item.active:before) {
-		background: url('/assets/content/icons/icons/checkbox-full.svg') center center no-repeat;
-		opacity: 0.8;
+	.coin_item.active {
+		background: var(--bg-primary-light);
+		border-color: var(--bba-primary);
 	}
 
-	:global(html[data-theme='dark'] .dashScope .gs_cm_item:before) {
-		background: url('/assets/content/icons/icons/checkbox-white-empty.svg') center center no-repeat;
+	.coin_item.active span {
+		color: var(--bba-primary);
 	}
-	:global(html[data-theme='dark'] .dashScope .gs_cm_item.active:before) {
-		background: url('/assets/content/icons/icons/checkbox-white-full.svg') center center no-repeat;
+
+	@media (min-width: 992px) {
+		.coin_item:hover:not(.active) {
+			background: var(--bg-whitesmoke);
+			border-color: var(--border-color);
+		}
 	}
 </style>
