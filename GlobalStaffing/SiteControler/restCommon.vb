@@ -251,7 +251,7 @@ Public Class restCommon
                 If ActiveCustomer.GasWallet <> "" Then
                     amount = Threading.Tasks.Task.Run(Async Function()
                                                           Try
-                                                              If ActiveCustomer Is Nothing Then
+                                                              If ActiveCustomer Is Nothing OrElse String.IsNullOrEmpty(ActiveCustomer.GasWallet) Then
                                                                   Return 0D
                                                               End If
                                                               Return CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(ActiveCustomer.GasWallet, coin))
@@ -259,7 +259,11 @@ Public Class restCommon
                                                               If ActiveCustomer Is Nothing Then
                                                                   Return 0D
                                                               End If
-                                                              Throw New Exception($"Error Getting balance [{ActiveCustomer.GasWallet}] [{coin.CoinCode}] cid:{ActiveCustomer.ID}", ex)
+                                                              If coin Is Nothing Then
+                                                                  Throw New Exception($"Error Getting balance. Coin missing. [{ActiveCustomer.GasWallet}] cid:{ActiveCustomer.ID}", ex)
+                                                              Else
+                                                                  Throw New Exception($"Error Getting balance [{ActiveCustomer.GasWallet}] [{coin.CoinCode}] cid:{ActiveCustomer.ID}", ex)
+                                                              End If
                                                           End Try
                                                       End Function).GetAwaiter.GetResult() / CDec(Math.Pow(10, coin.Decimals))
                     amountFiat = Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, ActiveCustomer.fiatCode, amount)).GetAwaiter.GetResult

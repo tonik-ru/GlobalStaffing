@@ -55,7 +55,7 @@ Public Class NftFeeHandler
                 For Each rNFT As DataRow In rC.GetChildRows("nfts")
                     Dim assets = rNFT.GetChildRows("assets").Select(Function(x) New asset() With {.MinerName = x("minerName").ToString.ToLower, .MinerPower = x("minerPower"), .SerialNumber = x("SerialNumber"), .OutputTH = Val(x("OutputTH").ToString)}).ToList
 
-                    'If rNFT("id") <> 207 Then
+                    'If rNFT("id") <> 192 Then
                     '    Continue For
                     'End If
                     Select Case rNFT("id")
@@ -239,30 +239,38 @@ Public Class NftFeeHandler
                                                     If latestUnits?.total > 0 Then
                                                         'do nothing . found correct record
                                                     Else
-                                                        Dim startDate = GlobalStaffing.Common.ConvertDate(rNFT("startDate"))
-                                                        startDate = New DateTime(startDate.Year, startDate.Month, startDate.Day)
-
-                                                        If startDate.AddDays(3) >= newdt Then
-                                                            'very first distribution. and units turned on later in a day
-                                                            Dim u = units.FirstOrDefault(Function(x) x.dt = newdt)
-                                                            Dim liveU = units.Where(Function(x) x.hashrate > 0)
-                                                            If u Is Nothing AndAlso (liveU.Count = 0 OrElse liveU.Min(Function(X) X.dt) > newdt) Then
-                                                                'units didn't turned on on this date yet
-                                                                Continue For
-                                                            ElseIf u.hr > hour OrElse u.hashrate = -1 Then
-                                                                'units didn't turned on on this hour yet
-                                                                Continue For
-                                                            Else
-                                                                Throw New gsException($"Active units are not available for calculation of {newdt.ToShortDateString} hour: {countH} [nft:{rNFT("id")}]")
-                                                            End If
+                                                        Dim lastDepositDt = GlobalStaffing.Common.ConvertDate(rNFT("lastDepositDt"))
+                                                        'try to take first active hour between deposits
+                                                        latestUnits = units.FirstOrDefault(Function(x) x.active > 0 AndAlso x.dt >= newdt AndAlso x.hr >= hour AndAlso x.dt < lastDepositDt)
+                                                        If latestUnits?.total > 0 Then
+                                                            'do nothing . found correct record
                                                         Else
-                                                            If units.FirstOrDefault(Function(x) x.dt = newdt) IsNot Nothing AndAlso units.FirstOrDefault(Function(x) x.dt = newdt.AddDays(-1)) IsNot Nothing Then
-                                                                'data is there . but units were turned off during this day
-                                                                Continue For
+                                                            Dim startDate = GlobalStaffing.Common.ConvertDate(rNFT("startDate"))
+                                                            startDate = New DateTime(startDate.Year, startDate.Month, startDate.Day)
+
+                                                            If startDate.AddDays(3) >= newdt Then
+                                                                'very first distribution. and units turned on later in a day
+                                                                Dim u = units.FirstOrDefault(Function(x) x.dt = newdt)
+                                                                Dim liveU = units.Where(Function(x) x.hashrate > 0)
+                                                                If u Is Nothing AndAlso (liveU.Count = 0 OrElse liveU.Min(Function(X) X.dt) > newdt) Then
+                                                                    'units didn't turned on on this date yet
+                                                                    Continue For
+                                                                ElseIf u.hr > hour OrElse u.hashrate = -1 Then
+                                                                    'units didn't turned on on this hour yet
+                                                                    Continue For
+                                                                Else
+                                                                    Throw New gsException($"Active units are not available for calculation of {newdt.ToShortDateString} hour: {countH} [nft:{rNFT("id")}]")
+                                                                End If
                                                             Else
-                                                                Throw New gsException($"Active units are not available for calculation of {newdt.ToShortDateString} hour: {countH} [nft:{rNFT("id")}]")
+                                                                If units.FirstOrDefault(Function(x) x.dt = newdt) IsNot Nothing AndAlso units.FirstOrDefault(Function(x) x.dt = lastDepositDt) IsNot Nothing Then
+                                                                    'data is there . but units were turned off during this day
+                                                                    Continue For
+                                                                Else
+                                                                    Throw New gsException($"Active units are not available for calculation of {newdt.ToShortDateString} hour: {countH} [nft:{rNFT("id")}]")
+                                                                End If
                                                             End If
                                                         End If
+
                                                     End If
                                                 End If
                                             End If

@@ -62,7 +62,7 @@ Public Class NftHarvestStatsHandler
                 'If harvestList(0).accountName <> "bkSub157" Then
                 '    Continue For
                 'End If
-                'If rNFT("id").ToString <> "206" Then
+                'If rNFT("id").ToString <> "162" Then
                 '    Continue For
                 'End If
                 Dim data As New List(Of HarvesterFullData)
@@ -213,14 +213,24 @@ Public Class NftHarvestStatsHandler
                     newHfd.TotalUnits = totalUnits + otherActiveUnits
                     newHfd.RunId = runID
 
-                    Await SaveUnitData(rNFT, newHfd, alerts)
+                    Try
+                        Await SaveUnitData(rNFT, newHfd, alerts)
+                    Catch ex As Exception
+                        Logger.Log("NftHarvestStatsHandler.RunAsync", New Exception($"Error saving stats nftID: {rNFT("id")}", ex))
+                        Continue For
+                    End Try
                 Else
                     If data.Count > 0 AndAlso data(0).TotalUnits > 0 Then
                         For Each dp In data(0).Datapoints
                             dp.poolTypeId = data(0).PoolTypeId
                         Next
                         data(0).RunId = runID
-                        Await SaveUnitData(rNFT, data(0), alerts)
+                        Try
+                            Await SaveUnitData(rNFT, data(0), alerts)
+                        Catch ex As Exception
+                            Logger.Log("NftHarvestStatsHandler.RunAsync", New Exception($"Error saving stats nftID: {rNFT("id")}", ex))
+                            Continue For
+                        End Try
                     End If
                 End If
                 Logger.Info(whereStr, $"{runID} nftId - {rNFT("id")} saved and ended", True)
