@@ -1105,7 +1105,7 @@ ContinueWhile:
 #End Region
 #Region "Check for balance error"
             st = ExecutionTimeLogger.Start()
-            If Wfrom.appID > 0 AndAlso Not String.IsNullOrEmpty(Wfrom.bbAddress) AndAlso Await CheckBalanceIssues(Wfrom).ConfigureAwait(False) Then
+            If Wfrom.appID > 0 AndAlso Not String.IsNullOrEmpty(Wfrom.bbAddress) AndAlso String.IsNullOrEmpty(T.txIDBB) AndAlso Await CheckBalanceIssues(Wfrom).ConfigureAwait(False) Then
                 Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, $"Balance error").ConfigureAwait(False)
                 Return False
             End If
