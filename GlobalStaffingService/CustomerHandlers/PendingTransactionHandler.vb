@@ -2224,6 +2224,7 @@ ContinueWhile:
     Private Async Function PrepareIntermediateForExchangeAsync(T As Transaction, interWallets As List(Of GlobalStaffingCrypto.WalletAccount), exchangeSplit As Integer, toCoin As CryptoCoin, Optional useTempMovementWallet As Boolean = False) As Task
         SubTask.Enter("PrepareIntermediateForExchangeAsync")
         Try
+            If Customer.allowHotWallet = False Then Return
             'commented out by Pavel. Let Anton replenish gas if he uses intermediate wallet
             'Dim checkSubjects As New List(Of String)
             For i As Integer = 0 To exchangeSplit - 1
@@ -2277,6 +2278,7 @@ ContinueWhile:
     Private Async Function PrepareIntermediateForOKXAsync(T As Transaction, interWallets As List(Of GlobalStaffingCrypto.WalletAccount), toCoin As CryptoCoin) As Task
         SubTask.Enter("PrepareIntermediateForOKXAsync")
         Try
+            If Customer.allowHotWallet = False Then Return
             Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(ReservePoolMgr.GetOKXPoolID()).ConfigureAwait(False)
             Dim W = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = toCoin.CoinCode.ToLower AndAlso x.network.ToLower = toCoin.Network.ToLower AndAlso x.Preferred > 0)
             If W Is Nothing Then Throw New Exception($"No OKX wallet for {toCoin.CoinCode}({toCoin.Network})")
