@@ -21,7 +21,17 @@ Public Class CustomerApp
         bankName = GlobalStaffing.Common.ConvertString(R("bankName"))
         Network = Common.ConvertString(R("network"))
         proxyID = GlobalStaffing.Common.ConvertInteger(pR("proxyID"))
-        Me.proxy = Proxy
+        If String.IsNullOrEmpty(Proxy) Then
+            Select Case exchangeID
+                Case ExchangeService.Exchange.Binance, ExchangeService.Exchange.GateIo, ExchangeService.Exchange.Mexc, ExchangeService.Exchange.OKX
+                    Me.proxy = "45.91.171.52:3128::"  'bba central proxy
+                Case else
+                    Me.proxy = ""
+            End Select
+        Else
+            Me.proxy = Proxy
+        End If
+
         createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
         deleteDate = GlobalStaffing.Common.ConvertDate(pR("deleteDate"))
         updateDate = GlobalStaffing.Common.ConvertDate(pR("updateDate"))

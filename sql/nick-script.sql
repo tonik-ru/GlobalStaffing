@@ -3638,11 +3638,14 @@ ALTER proc [dbo].[spGetNFTforFee]
 as
 	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
+	declare @msg varchar(100), @timestamp datetime
+	set @timeStamp=getdate()
+
 	declare @nfts table (nftID int, customerID int, ownerCustomerID int, totalCoin decimal(38, 18), totalFiat money, 
-						lastServiceBillDate datetime, lastVendorBillDate datetime, lastDepositID int, extServiceFeeID int, extHostingFeeID int, extHostingFeeMinCoin nvarchar(6), extHostingFeeMaxCoin nvarchar(6),
+						lastServiceBillDate datetime, lastVendorBillDate datetime, lastDepositID int, lastDepositDt datetime, extServiceFeeID int, extHostingFeeID int, extHostingFeeMinCoin nvarchar(6), extHostingFeeMaxCoin nvarchar(6),
 						prefFromWallet nvarchar(50), prefFromWalletBB nvarchar(50), prefFromCoinCode nvarchar(20), prefFromNetwork nvarchar(20), prefFromAccounID int, prefFromAccountColdStorage nvarchar(50),bb bit )
 
-	declare @distributions table (nftID int,  customerID int, ownerCustomerID int, transactionID int, distributionID int, bb bit, lastInvoiceDt datetime)
+	declare @distributions table (nftID int,  customerID int, ownerCustomerID int, transactionID int, distributionID int, distributionDt datetime,  bb bit, lastInvoiceDt datetime)
 
 	insert into @distributions 
 	select 
@@ -3657,6 +3660,7 @@ as
 							else tC_nonbb.id
 						end,
 		d.id,
+		d.createDate,
 		case	
 			when i.transactionId != d.transactionId then 1
 			else 0
@@ -3677,7 +3681,11 @@ as
 		and (inv.dt is null or cast(d.createDate as date) > inv.dt)
 		and td.fromCoinCode in ('ltc','doge','btc','etc','kas','kda') --ignore all alt-coin deposits
 
-	insert into @nfts (nftID,customerID,ownerCustomerID,totalCoin,totalFiat,lastServiceBillDate,lastVendorBillDate,lastDepositID,extServiceFeeID,extHostingFeeID,bb)
+	set @msg = 'a - ' + convert(varchar(20),getdate() - @timeStamp,114)
+	print @msg
+	set @timeStamp=getdate()
+
+	insert into @nfts (nftID,customerID,ownerCustomerID,totalCoin,totalFiat,lastServiceBillDate,lastVendorBillDate,lastDepositID,lastDepositDt,extServiceFeeID,extHostingFeeID,bb)
 	select 'nftID' = dist.nftID, dist.customerID, dist.ownerCustomerID,
 		'totalCoin'=sum(d.amountCoin), 'totalFiat'=sum(d.amountFiat),
 		'lastServiceBillDate' = isnull(
@@ -3691,6 +3699,7 @@ as
 								) 
 								),
 		'lastDepositID' = max(dist.transactionID),
+		'lastDepositDt' = max(dist.distributionDt),
 		'extServiceFeeID' = case when max(dist.transactionID) > max(tService.id) then null else max(tService.id) end,
 		'extHostingFeeID' = case when max(dist.transactionID) > max(tHosting.id) then null else max(tHosting.id) end,
 		dist.bb 
@@ -3700,6 +3709,9 @@ as
 		left join transactions tService on tService.parentTransactionID = dist.transactionID and tService.notes like 'service% ' + cast(dist.nftID as varchar(100)) and tService.confirmStatus != 3 and tService.id > d.transactionId 
 	group by dist.nftID, dist.customerID, dist.ownerCustomerID, dist.bb	
 		
+	set @msg = 'b - ' + convert(varchar(20),getdate() - @timeStamp,114)
+	print @msg
+	set @timeStamp=getdate()
 
 	update @nfts set
 		prefFromAccounID = isnull(app.preferredFeeAccountID,fwdApp.id),
@@ -3726,15 +3738,27 @@ as
 		group by t.parentTransactionID) data 
 		inner join @nfts nfts on nfts.lastDepositID =  data.parentTransactionID 
 
+	set @msg = 'c - ' + convert(varchar(20),getdate() - @timeStamp,114)
+	print @msg
+	set @timeStamp=getdate()
+
 	select ids.customerID, u.fname, u.lname, u.emailAddress, u.phoneMobileCountryCode, u.phoneMobile, t.id, t.url      
 	from (select distinct customerid from @nfts) ids 
 		inner join customer c on c.id = ids.customerID 
 		inner join users u on u.id = c.masterUserID 
 		inner join theme t on t.id = c.themeID 
 
+	set @msg = 'd - ' + convert(varchar(20),getdate() - @timeStamp,114)
+	print @msg
+	set @timeStamp=getdate()
+
 	select distinct cc.*, et.contractAddress, et.decimals, et.bbCoinCode, et.bbContractAddress, et.isCredit, et.creditCustomerID, et.coldStorage 
 	from dbo.customerCoinCode cc inner join @nfts nfts on cc.customerID = nfts.customerID 
 	inner join etherToken et on cc.coinCode = et.coinCode and cc.network = et.network  
+
+	set @msg = 'e - ' + convert(varchar(20),getdate() - @timeStamp,114)
+	print @msg
+	set @timeStamp=getdate()
 
 	select n.id, n.name, n.serviceFee, n.serviceAppID, 'serviceWallet' = sapp.bankID, 'serviceWalletBB' = sapp.bbWallet, 'serviceCoinCode' = sApp.bankName, 'serviceNetwork' = sApp.network,
 			n.vendorFees,n.vendorAppID, 'vendorWallet' = vapp.bankID, 'vendorWalletBB' =vapp.bbWallet, 'vendorCoinCode' = vApp.bankName, 'vendorNetwork' = vApp.network,
@@ -3767,7 +3791,8 @@ as
 																					and [date] >=  isnull(case when n.startDate > lastVendorBillDate then n.startDate else lastVendorBillDate end,isnull(n.startDate,n.createDate))
 																				),-1) end,
 			'locationID' = loc.id,
-			nfts.bb
+			nfts.bb,
+			'lastDepositDt' = cast(nfts.lastDepositDt as date)
 	from customerNft n inner join @nfts nfts on n.id = nfts.nftID
 		inner join customerNftLocation loc on loc.id = n.locationID 
 		inner join customer c on c.id = nfts.customerID 
@@ -3775,6 +3800,10 @@ as
 		left join customerApp sApp on sApp.id = n.serviceAppID 
 		left join customerApp vApp on vApp.id = n.vendorAppID 
 		left join (select distinct customerid, bankID from vCustomerApp where isCredit=1) as cAppCredit on n.customerID = cAppCredit.customerID 
+	
+	set @msg = 'f - ' + convert(varchar(20),getdate() - @timeStamp,114)
+	print @msg
+	set @timeStamp=getdate()
 
 	select nfts.nftID, t.createDate,  t.id, t.fromWallet,t.fromWalletBB,t.fromNetwork,t.fromCoinCode,t.toCoinCode,t.toWallet,t.toWalletBB,t.network,t.toGroupID  
 		,'coldStorage' = app.coldStorageID 
@@ -3783,6 +3812,10 @@ as
 		inner join @nfts nfts on t.id = nfts.lastDepositID 
 		inner join vCustomerApp app on app.groupID = t.toGroupID  
 		left join customerTransferRule r on t.toGroupID = r.appGroupID and r.typeID=1
+	
+	set @msg = 'g - ' + convert(varchar(20),getdate() - @timeStamp,114)
+	print @msg
+	set @timeStamp=getdate()
 
 	declare @stats table (id int)
 	insert into @stats
@@ -3791,6 +3824,10 @@ as
 		where createDate >= isnull(dateadd(day,-1,lastVendorBillDate),dateadd(month,-6,getdate()))
 		group by ss.nftID, ss.stamp
 	
+	set @msg = 'h1 - ' + convert(varchar(20),getdate() - @timeStamp,114)
+	print @msg
+	set @timeStamp=getdate()
+
 	select s.nftID, s.stamp, 'dt'=convert(datetime,Convert(date, s.stamp )), 'hr' = datepart(HOUR,s.stamp), 'active'=activeMiners, 'total'=totalMiners, 'inactive' = s.inactiveWorkers, 'registredWorkers' = w.total, 'hashrate' = isnull(s.hashrate,-1), 'rejectrate' = isnull(s.rejectRate,0)
 	from nftMining.dbo.nftMiningStats s inner join @nfts nfts on s.nftID = nfts.nftID 
 		inner join @stats as ids on s.id = ids.id 
@@ -3799,6 +3836,10 @@ as
 					where hourHashrate > 0 
 					group by nftID,stamp) as w on w.nftID = s.nftID and w.stamp = s.stamp 
 	order by s.nftID, s.stamp
+	
+	set @msg = 'h2 - ' + convert(varchar(20),getdate() - @timeStamp,114)
+	print @msg
+	set @timeStamp=getdate()
 
 
 
@@ -3809,6 +3850,11 @@ as
 	where feeIssued is null
 	--and d.createDate < Convert(date, getdate() )
 
+	
+	set @msg = 'i - ' + convert(varchar(20),getdate() - @timeStamp,114)
+	print @msg
+	set @timeStamp=getdate()
+
 	SELECT a.[nftID]
 		  ,[serialNumber]
 		  ,[internalName] 'minerName'
@@ -3817,6 +3863,11 @@ as
 	from customerNftAsset a
 		inner join @nfts as ids on a.nftID = ids.nftID
 	where a.deleteDate is null
+	
+	set @msg = 'j - ' + convert(varchar(20),getdate() - @timeStamp,114)
+	print @msg
+	set @timeStamp=getdate()
+
 
 	select app.customerID, app.bankID, app.bankName, app.groupID
 		,'balance' = b.amountCoin 
@@ -3824,15 +3875,29 @@ as
 		inner join @nfts as ids on ids.customerID = c.id 
 		inner join etherToken t on t.coinCode = app.bankName and t.isCredit = 1
 		cross apply dbo.ftAvailableBalanaceV2(app.customerID,app.bankID,app.bankName,0) b
+	
+	set @msg = 'k - ' + convert(varchar(20),getdate() - @timeStamp,114)
+	print @msg
+	set @timeStamp=getdate()
+
 
 	select s.nftID,max(stamp) 'stamp' from nftMining.dbo.nftMiningStats s
 		inner join @nfts as ids on ids.nftID = s.nftID 
 	group by s.nftID 
+	
+	set @msg = 'l - ' + convert(varchar(20),getdate() - @timeStamp,114)
+	print @msg
+	set @timeStamp=getdate()
+
 
 	select s.nftID,avg(hashrate) 'stamp' from nftMining.dbo.nftMiningStats s
 		inner join @nfts as ids on ids.nftID = s.nftID 
 	where stamp > DATEADD(day,-5,getdate()) and hashrate > 0
 	group by s.nftID 
+		
+	set @msg = 'm - ' + convert(varchar(20),getdate() - @timeStamp,114)
+	print @msg
+	set @timeStamp=getdate()
 GO
 
 ALTER proc [dbo].[spGetReport]

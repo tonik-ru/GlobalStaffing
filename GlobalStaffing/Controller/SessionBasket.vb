@@ -1787,9 +1787,10 @@ Public Class SessionBasket
                         accounts = res.Accounts
                     End If
 
-                    cache.Insert(key, accounts, New CreatePolicy(120, True), True, False)
-
-                    Web.HttpContext.Current.Items($"ExchangeBankAccounts{apiKey}") = accounts
+                    If accounts IsNot Nothing Then
+                        cache.Insert(key, accounts, New CreatePolicy(120, True), True, False)
+                        Web.HttpContext.Current.Items($"ExchangeBankAccounts{apiKey}") = accounts
+                    End If
                 Catch ex As Exception
                     Throw New gsException("Error retriving Banks: " & ex.Message)
                 Finally
@@ -3170,7 +3171,7 @@ Public Class SessionBasket
                 End If
             End If
 
-            'Dim BankPaymentMethodInfo As ExchangeService.BankPaymentMethodInfo = Nothing
+            Dim BankPaymentMethodInfo As ExchangeService.BankPaymentMethodInfo = Nothing
             'If Profile.BankSettings IsNot Nothing Then
             '    BankPaymentMethodInfo = New ExchangeService.BankPaymentMethodInfo With {
             '                .BeneficiaryName = Profile.BankSettings.BeneficiaryName,
@@ -3194,8 +3195,8 @@ Public Class SessionBasket
             '            }
             'End If
 
-            'BankInfo = New ExchangeService.WithdrawToBankInfo With {.BankAccountId = If(withdrawBankID <> "", withdrawBankID, Nothing),
-            '                                                                                  .SendWyreBankPaymentMethod = BankPaymentMethodInfo}
+            BankInfo = New ExchangeService.WithdrawToBankInfo With {.BankAccountId = If(withdrawBankID <> "", withdrawBankID, Nothing),
+                                                                                              .SendWyreBankPaymentMethod = BankPaymentMethodInfo}
         ElseIf taskDestination <> ExchangeService.TaskDestination.BitpayInvoice AndAlso taskDestination <> ExchangeService.TaskDestination.DebitCard Then
             ReserveExists = False
         End If
@@ -3241,9 +3242,12 @@ Public Class SessionBasket
                         .Proxy = If(Not String.IsNullOrEmpty(app.proxy), New ExchangeService.ProxyAccount With {.RawData = app.proxy}, Nothing)
                     }
 
-                Dim walletResult = GetExchangeWhitelistAddresses(app, OutputCoin.CoinCode)
-                If walletResult.FirstOrDefault(Function(x) String.Compare(x.Value, toAddress, True) = 0) Is Nothing Then
-                    Throw New Exception($"Wallet [{toAddress }] was not whitelisted on {app.exchangeID.ToString}")
+                If app.exchangeID > 0 AndAlso app.exchangeID <> Exchange.OKX Then 'okx doesn't allow to see whitelist addresses
+                    Dim walletResult = GetExchangeWhitelistAddresses(app, OutputCoin.CoinCode)
+                    Dim address As String = IIf(toAddress <> "", toAddress, app.bankID)
+                    If walletResult.FirstOrDefault(Function(x) String.Compare(x.Value, address, True) = 0) Is Nothing Then
+                        Throw New gsException($"Wallet [{address }] was not whitelisted on {app.exchangeID.ToString}")
+                    End If
                 End If
 
             Else
@@ -3675,7 +3679,7 @@ Public Class SessionBasket
                                        .CoinCode = CoinCode
                                     })
         Catch ex As Exception
-            Throw New Exception($"Error retrieving whitelisted addresses from {app.exchangeID.ToString}", ex)
+            Throw New gsExceptionEx($"Error retrieving whitelisted addresses from {app.exchangeID.ToString}", ex.ToString, "", True)
         End Try
 
         Return walletResult.Addresses.Select(Function(x) New ListItem(x.Network, x.Address)).ToList

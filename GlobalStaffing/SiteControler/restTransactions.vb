@@ -1067,6 +1067,8 @@ Public Class restTransactions
                 ' ignore if manually replenishing fee account
             ElseIf type = eTransactionType.VendorAutoPay Then
                 ' ignore if we cannot cancel auto transactions
+            ElseIf SessionBasket.Visitor.ActiveCustomer.IncomingGasWallet = req.toAddress Then
+                ' ignore if manually replenish fee station
             Else
                 output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughForFees").Replace("~FEE~", FormatCurrency(req.fees)), .Value3 = "cID-notEnoughForFees"})
             End If
@@ -1553,7 +1555,7 @@ Public Class restTransactions
 
             output.transactionID = transactionID
             output.sourcewallet = WalletFrom.Address
-            output.blockchain = restCommon.BlockchainURL(WalletFrom, WalletFrom.Type, 0)
+            output.blockchain = restCommon.BlockchainURL(WalletFrom, IIf(WalletFrom.IsBB, Account.eBlockChain.Internal, Account.eBlockChain.External), 0)
 
             If req.receiptID = 0 AndAlso req.receipt IsNot Nothing AndAlso req.receipt.Count > 0 Then
                 Dim PrivateInvoice = New Invoice With {.items = New List(Of InvoiceItem)}
