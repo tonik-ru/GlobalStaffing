@@ -8873,15 +8873,15 @@ as
 	union all
 	select 'id'=-id,
 		'customerID'=id,
-		'bankID'= gasWallet,
-		'secretKeyID'=gasWalletPrivateKeyID,
+		'bankID'= incomingGasWallet,
+		'secretKeyID'=incomingGasWalletPKID,
 		'providerID' = null,
 		'providerData' = null,
 		'bbWallet' = null,
 		'bankName' = 'USDC',
 		'network' = 'ETH'
 	from customer
-	where DATALENGTH(gasWallet)>0 and DATALENGTH(gasWalletPrivateKeyID)>0
+	where DATALENGTH(incomingGasWallet)>0 and DATALENGTH(incomingGasWalletPKID)>0
 GO
 
 create or alter proc spGetLastAppID
@@ -9259,7 +9259,7 @@ BEGIN
        ,tx.toAmountFiat AS AmountFiat,@sumFiat
     FROM @foundTransactions f
         INNER JOIN dbo.transactions tx ON tx.id = f.id
-	where tx.externalPrivateInvoiceID != @invoiceId;
+	where isnull(tx.externalPrivateInvoiceID,0) != @invoiceId;
 
 END;
 GO
