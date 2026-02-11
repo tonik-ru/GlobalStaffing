@@ -3999,6 +3999,15 @@ ContinueWhile:
                     st = ExecutionTimeLogger.Start()
                     Dim RefundAddress = If(ServiceFee > 0, RefundWallet, T.fromAddress)
 
+                    Dim masterUserInfo = Await GetMasterUserInfo(Customer).ConfigureAwait(False)
+                    Dim customerInfo As New CustomerInfo With {
+                        .Address = Customer.address1 & If(Not String.IsNullOrEmpty(Customer.address2), vbCrLf & Customer.address2, ""),
+                        .City = Customer.city,
+                        .CountryCode = Customer.country,
+                        .FName = masterUserInfo("fname").ToString(),
+                        .LName = masterUserInfo("lname").ToString()
+                        }
+
                     Dim balanceEnough = (fromWallet Is Nothing OrElse (fromCoin.AmountToDecimal(Await GetBalanceAsync(If(bbFromCoin IsNot Nothing AndAlso info?.it Is Nothing, T.fromWalletBB, fromWallet.address), If(bbFromCoin IsNot Nothing AndAlso info?.it Is Nothing, bbFromCoin, fromCoin)).ConfigureAwait(False)) >= fromAmount * CDec(Math.Pow(10, If(bbFromCoin, fromCoin).Decimals))))
                     If balanceEnough = False AndAlso bbFromCoin IsNot Nothing AndAlso T.Details.FirstOrDefault(Function(x) x.toWallet = bbWalletAddress AndAlso x.fromAmount > 0) IsNot Nothing Then
                         balanceEnough = True
@@ -4199,7 +4208,7 @@ ContinueWhile:
                                 res = Await GlobalStaffingCrypto.Crypto.ExchangeV2(wa, toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, P.destinationTransactionNote, nominatedCoin, P.Anonymous,
                                     ExchangeInfo1, taskID, P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
                                     speed, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, RefundAddress,
-                                    fromAmount, If(Spritz1000, "MATIC", T.Network), cardProvider, iwa, feeToApply, T.allowedSlippage, T.allowedRetries, T.maxAmountOverride, T.estimateCoinAmount).ConfigureAwait(False)
+                                    fromAmount, If(Spritz1000, "MATIC", T.Network), cardProvider, iwa, feeToApply, T.allowedSlippage, T.allowedRetries, T.maxAmountOverride, T.estimateCoinAmount, customerInfo).ConfigureAwait(False)
                                 Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CP2.ExchangeV2({T.id})", st).ConfigureAwait(False)
                             Catch ex As Exception
                                 If info.it Is Nothing AndAlso Not String.IsNullOrEmpty(wFrom.App?.ColdStorageID) AndAlso ex.ToString.IndexOf("Account already has pending tasks for") > 0 Then
@@ -4428,6 +4437,13 @@ ContinueWhile:
         Finally
             SubTask.Exit()
         End Try
+    End Function
+
+    Private Async Function GetMasterUserInfo(customer As Customer) As Task(Of DataRow)
+        Dim DS = Await DB.ExecuteDSAsyncV2(CN, "spGetUser", {New SqlParameter("@customerID", customer.ID), New SqlParameter("@userID", customer.MasterUserID)}).ConfigureAwait(False)
+        If DS.Tables(0).Rows.Count = 0 Then Throw New Exception("Master user not found")
+        Dim R = DS.Tables(0).Rows(0)
+        Return R
     End Function
 
     Private Function forceDeFi(T As Transaction) As Boolean
