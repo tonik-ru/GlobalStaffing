@@ -715,9 +715,20 @@
       <xs:element minOccurs="0" name="Network" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="NominatedIn" nillable="true" type="tns:AssetInfo" />
       <xs:element minOccurs="0" name="OutputAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="OutputAddressOwner" nillable="true" type="tns:AddressOwner" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="AssetOutput" nillable="true" type="tns:AssetOutput" />
+  <xs:complexType name="AddressOwner">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="CountryCode" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="FirstName" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="LastName" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="StreetName" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="TownName" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="AddressOwner" nillable="true" type="tns:AddressOwner" />
   <xs:complexType name="ArrayOfWalletAssetAmount">
     <xs:sequence>
       <xs:element minOccurs="0" maxOccurs="unbounded" name="WalletAssetAmount" nillable="true" type="tns:WalletAssetAmount" />

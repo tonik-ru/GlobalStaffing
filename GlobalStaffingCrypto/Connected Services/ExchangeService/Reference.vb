@@ -2723,6 +2723,9 @@ Namespace ExchangeService
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private OutputAddressField As String
         
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private OutputAddressOwnerField As ExchangeService.AddressOwner
+        
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
             Get
@@ -2820,6 +2823,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.OutputAddressField, value) <> true) Then
                     Me.OutputAddressField = value
                     Me.RaisePropertyChanged("OutputAddress")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property OutputAddressOwner() As ExchangeService.AddressOwner
+            Get
+                Return Me.OutputAddressOwnerField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.OutputAddressOwnerField, value) <> true) Then
+                    Me.OutputAddressOwnerField = value
+                    Me.RaisePropertyChanged("OutputAddressOwner")
                 End If
             End Set
         End Property
@@ -3094,6 +3110,117 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.ContractAddressField, value) <> true) Then
                     Me.ContractAddressField = value
                     Me.RaisePropertyChanged("ContractAddress")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="AddressOwner", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class AddressOwner
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private CountryCodeField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private FirstNameField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private LastNameField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private StreetNameField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private TownNameField As String
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property CountryCode() As String
+            Get
+                Return Me.CountryCodeField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.CountryCodeField, value) <> true) Then
+                    Me.CountryCodeField = value
+                    Me.RaisePropertyChanged("CountryCode")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property FirstName() As String
+            Get
+                Return Me.FirstNameField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.FirstNameField, value) <> true) Then
+                    Me.FirstNameField = value
+                    Me.RaisePropertyChanged("FirstName")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property LastName() As String
+            Get
+                Return Me.LastNameField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.LastNameField, value) <> true) Then
+                    Me.LastNameField = value
+                    Me.RaisePropertyChanged("LastName")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property StreetName() As String
+            Get
+                Return Me.StreetNameField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.StreetNameField, value) <> true) Then
+                    Me.StreetNameField = value
+                    Me.RaisePropertyChanged("StreetName")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property TownName() As String
+            Get
+                Return Me.TownNameField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.TownNameField, value) <> true) Then
+                    Me.TownNameField = value
+                    Me.RaisePropertyChanged("TownName")
                 End If
             End Set
         End Property
