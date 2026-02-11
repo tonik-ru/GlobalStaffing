@@ -3999,14 +3999,19 @@ ContinueWhile:
                     st = ExecutionTimeLogger.Start()
                     Dim RefundAddress = If(ServiceFee > 0, RefundWallet, T.fromAddress)
 
-                    Dim masterUserInfo = Await GetMasterUserInfo(Customer).ConfigureAwait(False)
                     Dim customerInfo As New CustomerInfo With {
                         .Address = Customer.address1 & If(Not String.IsNullOrEmpty(Customer.address2), vbCrLf & Customer.address2, ""),
                         .City = Customer.city,
                         .CountryCode = Customer.country,
-                        .FName = masterUserInfo("fname").ToString(),
-                        .LName = masterUserInfo("lname").ToString()
+                        .FName = Customer.company,
+                        .LName = "N/A"
                         }
+
+                    If ExchangeInfo1.Exchange <> ExchangeService.Exchange.OKX Then
+                        Dim masterUserInfo = Await GetMasterUserInfo(Customer).ConfigureAwait(False)
+                        customerInfo.FName = masterUserInfo("fname").ToString()
+                        customerInfo.LName = masterUserInfo("lname").ToString()
+                    End If
 
                     Dim balanceEnough = (fromWallet Is Nothing OrElse (fromCoin.AmountToDecimal(Await GetBalanceAsync(If(bbFromCoin IsNot Nothing AndAlso info?.it Is Nothing, T.fromWalletBB, fromWallet.address), If(bbFromCoin IsNot Nothing AndAlso info?.it Is Nothing, bbFromCoin, fromCoin)).ConfigureAwait(False)) >= fromAmount * CDec(Math.Pow(10, If(bbFromCoin, fromCoin).Decimals))))
                     If balanceEnough = False AndAlso bbFromCoin IsNot Nothing AndAlso T.Details.FirstOrDefault(Function(x) x.toWallet = bbWalletAddress AndAlso x.fromAmount > 0) IsNot Nothing Then
