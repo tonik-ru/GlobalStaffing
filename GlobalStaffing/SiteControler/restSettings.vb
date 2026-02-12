@@ -338,226 +338,238 @@ Public Class restSettings
 
         Dim customer = req.customer
 
+        Dim output As New SaveCustomerResult
+
         'Dim keyID As String = ""
         'Dim tempKeyID As String = ""
         'Dim refundKeyID As String = ""
 
-        If superUser Then
-            'If customer.entryWalletPrivateKey <> "" Then
-            '    Dim vault As New DataManager(Nothing) With {
-            '        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-            '        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-            '        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-
-
-            '    If C.allowReserve AndAlso String.IsNullOrEmpty(C.EntryWallet.PrivateKeyID) = False Then
-            '        vault.RemoveData(New StorageKey(C.EntryWallet.PrivateKeyID))
-            '    End If
-
-            '    Dim temp As IStorageKey = vault.AddString(customer.entryWalletPrivateKey)
-            '    keyID = temp.EncodedKey
-            'End If
-
-            'If customer.tempWalletPrivateKey <> "" Then
-            '    Dim vault As New DataManager(Nothing) With {
-            '        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-            '        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-            '        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-
-
-            '    If String.IsNullOrEmpty(C.TempWalletPrivateKeyID) = False Then
-            '        vault.RemoveData(New StorageKey(C.TempWalletPrivateKeyID))
-            '    End If
-
-            '    Dim temp As IStorageKey = vault.AddString(customer.tempWalletPrivateKey)
-            '    tempKeyID = temp.EncodedKey
-            'End If
-
-            'If customer.refundWalletPrivateKey <> "" Then
-            '    Dim vault As New DataManager(Nothing) With {
-            '        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-            '        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-            '        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-
-
-            '    If String.IsNullOrEmpty(C.RefundWalletPrivateKeyID) = False Then
-            '        vault.RemoveData(New StorageKey(C.RefundWalletPrivateKeyID))
-            '    End If
-
-            '    Dim temp As IStorageKey = vault.AddString(customer.refundWalletPrivateKey)
-            '    refundKeyID = temp.EncodedKey
-            'End If
-
+        If output.authentication Is Nothing Then
+            Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "SaveCustomer", 0, "Authentication Needed")
+            output.authentication = auth
         End If
 
-        Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@id", C.ID))
-        'params.Add(New SqlParameter("@activeStatus", C.ActiveStatus))
-        params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
+        If output.authentication.success Then
+            If superUser Then
+                'If customer.entryWalletPrivateKey <> "" Then
+                '    Dim vault As New DataManager(Nothing) With {
+                '        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                '        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                '        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
-        If superUser Then
-            params.Add(New SqlParameter("@name", customer.name))
-            params.Add(New SqlParameter("@tag", customer.tag))
-            If customer.tierID > 0 Then params.Add(New SqlParameter("@tierID", customer.tierID))
-            params.Add(New SqlParameter("@maxEthGasPrice", customer.maxEthGasPrice))
-            'params.Add(New SqlParameter("@entryWallet", customer.entryWallet.Trim))  'TODO: validate wallet type
-            params.Add(New SqlParameter("@tempWallet", customer.tempWallet.Trim))  'TODO: validate wallet type
-            params.Add(New SqlParameter("@refundWallet", customer.refundWallet.Trim))  'TODO: validate wallet type
-            'If keyID <> "" Then
-            '    params.Add(New SqlParameter("@privateKeyID", keyID))
-            '    C.EntryWallet.PrivateKeyID = keyID
-            'End If
-            'If tempKeyID <> "" Then
-            '    params.Add(New SqlParameter("@tempWalletPrivateKeyID", tempKeyID))
-            '    C.TempWalletPrivateKeyID = tempKeyID
-            'End If
-            'If refundKeyID <> "" Then
-            '    params.Add(New SqlParameter("@refundWalletPrivateKeyID", refundKeyID))
-            '    C.RefundWalletPrivateKeyID = refundKeyID
-            'End If
-            params.Add(New SqlParameter("@tempWalletAgreementHook", customer.tempWalletAgreementHook.Trim))
-            params.Add(New SqlParameter("@tempWalletRightSignatureAPI", customer.tempWalletRightSignatureAPI.Trim))
-            'params.Add(New SqlParameter("@serviceWallet", customer.serviceWallet.Trim))  'TODO: validate wallet type
-            'params.Add(New SqlParameter("@feeServiceWallet", customer.feeServiceWallet.Trim))
-            params.Add(New SqlParameter("@serviceFee", customer.serviceFee))
-            params.Add(New SqlParameter("@taxFee", customer.taxFee))
-            params.Add(New SqlParameter("@exchangeFee", customer.exchangeFee))
 
-            params.Add(New SqlParameter("@signerName", customer.signerName.Trim))
-            params.Add(New SqlParameter("@signerEmail", customer.signerEmail.Trim))
+                '    If C.allowReserve AndAlso String.IsNullOrEmpty(C.EntryWallet.PrivateKeyID) = False Then
+                '        vault.RemoveData(New StorageKey(C.EntryWallet.PrivateKeyID))
+                '    End If
 
-            params.Add(New SqlParameter("@backupWalletETH", customer.backupWalletETH))
-            params.Add(New SqlParameter("@backupWalletBTC", customer.backupWalletBTC))
-            params.Add(New SqlParameter("@feeReplenishMin", customer.feeReplenishMin))
-            params.Add(New SqlParameter("@feeExchange", customer.feeExchange))
-            params.Add(New SqlParameter("@feeExchangeMin", customer.feeExchangeMin))
-            params.Add(New SqlParameter("@feeExchangeMax", customer.feeExchangeMax))
-            params.Add(New SqlParameter("@feeExchangeType", customer.feeExchangeType))
-            params.Add(New SqlParameter("@feeWallet", customer.feeWallet))
-            params.Add(New SqlParameter("@feeWalletMax", customer.feeWalletMax))
-            params.Add(New SqlParameter("@feeWalletMin", customer.feeWalletMin))
-            params.Add(New SqlParameter("@feeWalletType", customer.feeWalletType))
-            params.Add(New SqlParameter("@feeAnonymous", customer.feeAnonymous))
-            params.Add(New SqlParameter("@feeAnonymousMin", customer.feeAnonymousMin))
-            params.Add(New SqlParameter("@feeAnonymousMax", customer.feeAnonymousMax))
-            params.Add(New SqlParameter("@feeAnonymousType", customer.feeAnonymousType))
-            params.Add(New SqlParameter("@feeCard", customer.feeCard))
-            params.Add(New SqlParameter("@feeCardType", customer.feeCardType))
-            params.Add(New SqlParameter("@feeWithdrawCB", customer.feeWithdrawCB))
-            params.Add(New SqlParameter("@feeWithdrawCBMin", customer.feeWithdrawCBMin))
-            params.Add(New SqlParameter("@feeWithdrawCBMax", customer.feeWithdrawCBMax))
-            params.Add(New SqlParameter("@feeWithdrawCBType", customer.feeWithdrawCBType))
-            params.Add(New SqlParameter("@feeWithdrawSWusdc", customer.feeWithdrawSWusdc))
-            params.Add(New SqlParameter("@feeWithdrawSWusdcMin", customer.feeWithdrawSWusdcMin))
-            params.Add(New SqlParameter("@feeWithdrawSWusdcMax", customer.feeWithdrawSWusdcMax))
-            params.Add(New SqlParameter("@feeWithdrawSWusdcType", customer.feeWithdrawSWusdcType))
-            params.Add(New SqlParameter("@feeWithdrawSWoth", customer.feeWithdrawSWoth))
-            params.Add(New SqlParameter("@feeWithdrawSWothMin", customer.feeWithdrawSWothMin))
-            params.Add(New SqlParameter("@feeWithdrawSWothMax", customer.feeWithdrawSWothMin))
-            params.Add(New SqlParameter("@feeWithdrawSWothType", customer.feeWithdrawSWothType))
+                '    Dim temp As IStorageKey = vault.AddString(customer.entryWalletPrivateKey)
+                '    keyID = temp.EncodedKey
+                'End If
 
-            If customer.outgoingAgreements Then
-                params.Add(New SqlParameter("@outgoingAgreements", 1))
-            Else
-                params.Add(New SqlParameter("@outgoingAgreements", 0))
+                'If customer.tempWalletPrivateKey <> "" Then
+                '    Dim vault As New DataManager(Nothing) With {
+                '        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                '        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                '        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+
+                '    If String.IsNullOrEmpty(C.TempWalletPrivateKeyID) = False Then
+                '        vault.RemoveData(New StorageKey(C.TempWalletPrivateKeyID))
+                '    End If
+
+                '    Dim temp As IStorageKey = vault.AddString(customer.tempWalletPrivateKey)
+                '    tempKeyID = temp.EncodedKey
+                'End If
+
+                'If customer.refundWalletPrivateKey <> "" Then
+                '    Dim vault As New DataManager(Nothing) With {
+                '        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                '        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                '        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+
+                '    If String.IsNullOrEmpty(C.RefundWalletPrivateKeyID) = False Then
+                '        vault.RemoveData(New StorageKey(C.RefundWalletPrivateKeyID))
+                '    End If
+
+                '    Dim temp As IStorageKey = vault.AddString(customer.refundWalletPrivateKey)
+                '    refundKeyID = temp.EncodedKey
+                'End If
+
             End If
+
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", C.ID))
+            'params.Add(New SqlParameter("@activeStatus", C.ActiveStatus))
+            params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
+
+            If superUser Then
+                params.Add(New SqlParameter("@name", customer.name))
+                params.Add(New SqlParameter("@tag", customer.tag))
+                If customer.tierID > 0 Then params.Add(New SqlParameter("@tierID", customer.tierID))
+                params.Add(New SqlParameter("@maxEthGasPrice", customer.maxEthGasPrice))
+                'params.Add(New SqlParameter("@entryWallet", customer.entryWallet.Trim))  'TODO: validate wallet type
+                params.Add(New SqlParameter("@tempWallet", customer.tempWallet.Trim))  'TODO: validate wallet type
+                params.Add(New SqlParameter("@refundWallet", customer.refundWallet.Trim))  'TODO: validate wallet type
+                'If keyID <> "" Then
+                '    params.Add(New SqlParameter("@privateKeyID", keyID))
+                '    C.EntryWallet.PrivateKeyID = keyID
+                'End If
+                'If tempKeyID <> "" Then
+                '    params.Add(New SqlParameter("@tempWalletPrivateKeyID", tempKeyID))
+                '    C.TempWalletPrivateKeyID = tempKeyID
+                'End If
+                'If refundKeyID <> "" Then
+                '    params.Add(New SqlParameter("@refundWalletPrivateKeyID", refundKeyID))
+                '    C.RefundWalletPrivateKeyID = refundKeyID
+                'End If
+                params.Add(New SqlParameter("@tempWalletAgreementHook", customer.tempWalletAgreementHook.Trim))
+                params.Add(New SqlParameter("@tempWalletRightSignatureAPI", customer.tempWalletRightSignatureAPI.Trim))
+                'params.Add(New SqlParameter("@serviceWallet", customer.serviceWallet.Trim))  'TODO: validate wallet type
+                'params.Add(New SqlParameter("@feeServiceWallet", customer.feeServiceWallet.Trim))
+                params.Add(New SqlParameter("@serviceFee", customer.serviceFee))
+                params.Add(New SqlParameter("@taxFee", customer.taxFee))
+                params.Add(New SqlParameter("@exchangeFee", customer.exchangeFee))
+
+                params.Add(New SqlParameter("@signerName", customer.signerName.Trim))
+                params.Add(New SqlParameter("@signerEmail", customer.signerEmail.Trim))
+
+                params.Add(New SqlParameter("@backupWalletETH", customer.backupWalletETH))
+                params.Add(New SqlParameter("@backupWalletBTC", customer.backupWalletBTC))
+                params.Add(New SqlParameter("@feeReplenishMin", customer.feeReplenishMin))
+                params.Add(New SqlParameter("@feeExchange", customer.feeExchange))
+                params.Add(New SqlParameter("@feeExchangeMin", customer.feeExchangeMin))
+                params.Add(New SqlParameter("@feeExchangeMax", customer.feeExchangeMax))
+                params.Add(New SqlParameter("@feeExchangeType", customer.feeExchangeType))
+                params.Add(New SqlParameter("@feeWallet", customer.feeWallet))
+                params.Add(New SqlParameter("@feeWalletMax", customer.feeWalletMax))
+                params.Add(New SqlParameter("@feeWalletMin", customer.feeWalletMin))
+                params.Add(New SqlParameter("@feeWalletType", customer.feeWalletType))
+                params.Add(New SqlParameter("@feeAnonymous", customer.feeAnonymous))
+                params.Add(New SqlParameter("@feeAnonymousMin", customer.feeAnonymousMin))
+                params.Add(New SqlParameter("@feeAnonymousMax", customer.feeAnonymousMax))
+                params.Add(New SqlParameter("@feeAnonymousType", customer.feeAnonymousType))
+                params.Add(New SqlParameter("@feeCard", customer.feeCard))
+                params.Add(New SqlParameter("@feeCardType", customer.feeCardType))
+                params.Add(New SqlParameter("@feeWithdrawCB", customer.feeWithdrawCB))
+                params.Add(New SqlParameter("@feeWithdrawCBMin", customer.feeWithdrawCBMin))
+                params.Add(New SqlParameter("@feeWithdrawCBMax", customer.feeWithdrawCBMax))
+                params.Add(New SqlParameter("@feeWithdrawCBType", customer.feeWithdrawCBType))
+                params.Add(New SqlParameter("@feeWithdrawSWusdc", customer.feeWithdrawSWusdc))
+                params.Add(New SqlParameter("@feeWithdrawSWusdcMin", customer.feeWithdrawSWusdcMin))
+                params.Add(New SqlParameter("@feeWithdrawSWusdcMax", customer.feeWithdrawSWusdcMax))
+                params.Add(New SqlParameter("@feeWithdrawSWusdcType", customer.feeWithdrawSWusdcType))
+                params.Add(New SqlParameter("@feeWithdrawSWoth", customer.feeWithdrawSWoth))
+                params.Add(New SqlParameter("@feeWithdrawSWothMin", customer.feeWithdrawSWothMin))
+                params.Add(New SqlParameter("@feeWithdrawSWothMax", customer.feeWithdrawSWothMin))
+                params.Add(New SqlParameter("@feeWithdrawSWothType", customer.feeWithdrawSWothType))
+
+                If customer.outgoingAgreements Then
+                    params.Add(New SqlParameter("@outgoingAgreements", 1))
+                Else
+                    params.Add(New SqlParameter("@outgoingAgreements", 0))
+                End If
+            End If
+
+            params.Add(New SqlParameter("@company", customer.company))
+            params.Add(New SqlParameter("@address1", customer.address1))
+            params.Add(New SqlParameter("@address2", customer.address2))
+            params.Add(New SqlParameter("@city", customer.city))
+            params.Add(New SqlParameter("@state", customer.state))
+            params.Add(New SqlParameter("@zip", customer.zip))
+            params.Add(New SqlParameter("@country", customer.country))
+            params.Add(New SqlParameter("@phone", customer.phone))
+            params.Add(New SqlParameter("@accountingCompanyPublic", customer.accountingCompanyPublic.Replace(" ", "")))
+            params.Add(New SqlParameter("@accountingCompanyPrivate", customer.accountingCompanyPrivate.Replace(" ", "")))
+            params.Add(New SqlParameter("@accountingProxyPrivateID", customer.accountingProxyPrivateID))
+            params.Add(New SqlParameter("@accountingProxyPublicID", customer.accountingProxyPublicID))
+            params.Add(New SqlParameter("@accountingInvoiceToAccountID", customer.accountingInvoiceToAccountID))
+            params.Add(New SqlParameter("@language", C.DefaultLanguage))
+            params.Add(New SqlParameter("@historyDays", C.HistoryDays))
+            params.Add(New SqlParameter("@exchangeProviderAppID", customer.exchangeProviderAppID))
+
+            'C.ActiveStatus = customer.activeStatus
+            C.Name = customer.name
+            C.Tag = customer.tag
+            C.MaxEthGasPrice = customer.maxEthGasPrice
+            If customer.tierID > 0 Then C.TierID = customer.tierID
+            'C.EntryWallet.Address = customer.entryWallet
+            C.TempWallet = customer.tempWallet
+            C.TempWalletAgreementHook = customer.tempWalletAgreementHook
+            C.TempWalletRightSignatureAPI = customer.tempWalletRightSignatureAPI
+            C.RefundWallet = customer.refundWallet
+            'C.ServiceWallet = customer.serviceWallet
+            C.ServiceFee = customer.serviceFee
+            C.TaxFee = customer.taxFee
+            C.ExchangeFee = customer.exchangeFee
+            C.company = customer.company
+            C.phone = customer.phone
+            C.country = customer.country
+            C.address1 = customer.address1
+            C.address2 = customer.address2
+            C.city = customer.city
+            C.state = customer.state
+            C.zip = customer.zip
+            C.SignerName = customer.signerName
+            C.SignerEmail = customer.signerEmail
+            C.OutgoingAgreements = customer.outgoingAgreements
+            C.BackupWalletETH = customer.backupWalletETH
+            C.BackupWalletBTC = customer.backupWalletBTC
+            C.AccountingCompanyPublic = customer.accountingCompanyPublic.Replace(" ", "")
+            C.AccountingCompanyPrivate = customer.accountingCompanyPrivate.Replace(" ", "")
+            C.AccountingProxyPrivateID = customer.accountingProxyPrivateID
+            C.AccountingProxyPublicID = customer.accountingProxyPublicID
+            C.AccountingInvoiceToAccountID = customer.accountingInvoiceToAccountID
+
+            'C.FeeServiceWallet = Customer.FeeServiceWallet
+            C.feeReplenishMin = customer.feeReplenishMin
+            C.feeExchange = customer.feeExchange
+            C.feeExchangeMin = customer.feeExchangeMin
+            C.feeExchangeMax = customer.feeExchangeMax
+            C.feeExchangeType = customer.feeExchangeType
+            C.feeWallet = customer.feeWallet
+            C.feeWalletMax = customer.feeWalletMax
+            C.feeWalletMin = customer.feeWalletMin
+            C.feeWalletType = customer.feeWalletType
+            C.feeAnonymous = customer.feeAnonymous
+            C.feeAnonymousMin = customer.feeAnonymousMin
+            C.feeAnonymousMax = customer.feeAnonymousMax
+            C.feeAnonymousType = customer.feeAnonymousType
+            C.feeWithdrawCB = customer.feeWithdrawCB
+            C.feeWithdrawCBType = customer.feeWithdrawCBType
+            C.feeWithdrawCBMax = customer.feeWithdrawCBMax
+            C.feeWithdrawCBMin = customer.feeWithdrawCBMin
+            C.feeWithdrawSWusdc = customer.feeWithdrawSWusdc
+            C.feeWithdrawSWusdcType = customer.feeWithdrawSWusdcType
+            C.feeWithdrawSWusdcMax = customer.feeWithdrawSWusdcMax
+            C.feeWithdrawSWusdcMin = customer.feeWithdrawSWusdcMin
+            C.feeWithdrawSWoth = customer.feeWithdrawSWoth
+            C.feeWithdrawSWothType = customer.feeWithdrawSWothType
+            C.feeWithdrawSWothMax = customer.feeWithdrawSWothMax
+            C.feeWithdrawSWothMin = customer.feeWithdrawSWothMin
+            C.feeCard = customer.feeCard
+            C.feeCardType = customer.feeCardType
+            C.DefaultLanguage = customer.defaultLanguage
+            C.HistoryDays = customer.historyDays
+            C.ExchangeProviderAppID = customer.exchangeProviderAppID
+
+            'If chkConfirmOutgoing.Enabled Then
+            '    C.ConfirmPaymentSMS = chkConfirmOutgoing.Checked
+            '    C.SigninAlertSMS = chkSigninAlertSMS.Checked
+            'End If
+
+            Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+            C.TimeStamp = DT.Rows(0).Item("timeStamp")
+
+            SessionBasket.Visitor.IsDirty = True
+            SessionBasket.Visitor = SessionBasket.Visitor
+
+            output.customer = New Customer.CustomerView3(SessionBasket.CurrentVisitor.ActiveCustomer)
         End If
-
-        params.Add(New SqlParameter("@company", customer.company))
-        params.Add(New SqlParameter("@address1", customer.address1))
-        params.Add(New SqlParameter("@address2", customer.address2))
-        params.Add(New SqlParameter("@city", customer.city))
-        params.Add(New SqlParameter("@state", customer.state))
-        params.Add(New SqlParameter("@zip", customer.zip))
-        params.Add(New SqlParameter("@country", customer.country))
-        params.Add(New SqlParameter("@phone", customer.phone))
-        params.Add(New SqlParameter("@accountingCompanyPublic", customer.accountingCompanyPublic.Replace(" ", "")))
-        params.Add(New SqlParameter("@accountingCompanyPrivate", customer.accountingCompanyPrivate.Replace(" ", "")))
-        params.Add(New SqlParameter("@accountingProxyPrivateID", customer.accountingProxyPrivateID))
-        params.Add(New SqlParameter("@accountingProxyPublicID", customer.accountingProxyPublicID))
-        params.Add(New SqlParameter("@accountingInvoiceToAccountID", customer.accountingInvoiceToAccountID))
-        params.Add(New SqlParameter("@language", C.DefaultLanguage))
-        params.Add(New SqlParameter("@historyDays", C.HistoryDays))
-        params.Add(New SqlParameter("@exchangeProviderAppID", customer.exchangeProviderAppID))
-
-        'C.ActiveStatus = customer.activeStatus
-        C.Name = customer.name
-        C.Tag = customer.tag
-        C.MaxEthGasPrice = customer.maxEthGasPrice
-        If customer.tierID > 0 Then C.TierID = customer.tierID
-        'C.EntryWallet.Address = customer.entryWallet
-        C.TempWallet = customer.tempWallet
-        C.TempWalletAgreementHook = customer.tempWalletAgreementHook
-        C.TempWalletRightSignatureAPI = customer.tempWalletRightSignatureAPI
-        C.RefundWallet = customer.refundWallet
-        'C.ServiceWallet = customer.serviceWallet
-        C.ServiceFee = customer.serviceFee
-        C.TaxFee = customer.taxFee
-        C.ExchangeFee = customer.exchangeFee
-        C.company = customer.company
-        C.phone = customer.phone
-        C.country = customer.country
-        C.address1 = customer.address1
-        C.address2 = customer.address2
-        C.city = customer.city
-        C.state = customer.state
-        C.zip = customer.zip
-        C.SignerName = customer.signerName
-        C.SignerEmail = customer.signerEmail
-        C.OutgoingAgreements = customer.outgoingAgreements
-        C.BackupWalletETH = customer.backupWalletETH
-        C.BackupWalletBTC = customer.backupWalletBTC
-        C.AccountingCompanyPublic = customer.accountingCompanyPublic.Replace(" ", "")
-        C.AccountingCompanyPrivate = customer.accountingCompanyPrivate.Replace(" ", "")
-        C.AccountingProxyPrivateID = customer.accountingProxyPrivateID
-        C.AccountingProxyPublicID = customer.accountingProxyPublicID
-        C.AccountingInvoiceToAccountID = customer.accountingInvoiceToAccountID
-
-        'C.FeeServiceWallet = Customer.FeeServiceWallet
-        C.feeReplenishMin = Customer.feeReplenishMin
-        C.feeExchange = Customer.feeExchange
-        C.feeExchangeMin = Customer.feeExchangeMin
-        C.feeExchangeMax = Customer.feeExchangeMax
-        C.feeExchangeType = Customer.feeExchangeType
-        C.feeWallet = Customer.feeWallet
-        C.feeWalletMax = Customer.feeWalletMax
-        C.feeWalletMin = Customer.feeWalletMin
-        C.feeWalletType = Customer.feeWalletType
-        C.feeAnonymous = Customer.feeAnonymous
-        C.feeAnonymousMin = Customer.feeAnonymousMin
-        C.feeAnonymousMax = Customer.feeAnonymousMax
-        C.feeAnonymousType = Customer.feeAnonymousType
-        C.feeWithdrawCB = Customer.feeWithdrawCB
-        C.feeWithdrawCBType = Customer.feeWithdrawCBType
-        C.feeWithdrawCBMax = Customer.feeWithdrawCBMax
-        C.feeWithdrawCBMin = Customer.feeWithdrawCBMin
-        C.feeWithdrawSWusdc = Customer.feeWithdrawSWusdc
-        C.feeWithdrawSWusdcType = Customer.feeWithdrawSWusdcType
-        C.feeWithdrawSWusdcMax = Customer.feeWithdrawSWusdcMax
-        C.feeWithdrawSWusdcMin = Customer.feeWithdrawSWusdcMin
-        C.feeWithdrawSWoth = Customer.feeWithdrawSWoth
-        C.feeWithdrawSWothType = Customer.feeWithdrawSWothType
-        C.feeWithdrawSWothMax = Customer.feeWithdrawSWothMax
-        C.feeWithdrawSWothMin = Customer.feeWithdrawSWothMin
-        C.feeCard = Customer.feeCard
-        C.feeCardType = Customer.feeCardType
-        C.DefaultLanguage = Customer.defaultLanguage
-        C.HistoryDays = customer.historyDays
-        C.ExchangeProviderAppID = customer.exchangeProviderAppID
-
-        'If chkConfirmOutgoing.Enabled Then
-        '    C.ConfirmPaymentSMS = chkConfirmOutgoing.Checked
-        '    C.SigninAlertSMS = chkSigninAlertSMS.Checked
-        'End If
-
-        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
-        C.TimeStamp = DT.Rows(0).Item("timeStamp")
-
-        SessionBasket.Visitor.IsDirty = True
-        SessionBasket.Visitor = SessionBasket.Visitor
 
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
     Public Shared Function GetQBUrl(Request As HttpRequestMessage) As HttpResponseMessage

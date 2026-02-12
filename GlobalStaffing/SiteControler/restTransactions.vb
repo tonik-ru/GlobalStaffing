@@ -1633,7 +1633,12 @@ Public Class restTransactions
 
         Dim exchanges As String() = New String() {eExchangeType.Binance, eExchangeType.Coinbase, eExchangeType.OKX, eExchangeType.GateIo, eExchangeType.Kraken}
 
-        output.exchangeProviders = SessionBasket.Apps.Select($"exchangeID in({Join(exchanges, ",")})").Select(Function(x) New LookupItem2 With {.ID = x("id"), .Value = x("name")}).ToList
+        If req.toAccountID > 0 Then
+            'allow user exchanges only for transfers, for compliance
+            output.exchangeProviders = SessionBasket.Apps.Select($"exchangeID in({Join(exchanges, ",")})").Select(Function(x) New LookupItem2 With {.ID = x("id"), .Value = x("name")}).ToList
+        Else
+            output.exchangeProviders = New List(Of LookupItem2)
+        End If
 
         Dim Profile As ProfileView1
         Dim fromCoinCode As String

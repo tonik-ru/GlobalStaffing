@@ -582,6 +582,7 @@
     <Compile Include="Controller\Objects\Dto\ProcessTransactionApprovalInput.vb" />
     <Compile Include="Controller\Objects\Dto\ProcessTransactionRecoveryInput.vb" />
     <Compile Include="Controller\Objects\Dto\ProcessTransactionSignatureInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveCustomerResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveCustomersInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveCustomViewResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveKYCRuleInput.vb" />

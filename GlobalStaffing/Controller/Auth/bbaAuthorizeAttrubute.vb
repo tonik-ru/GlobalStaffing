@@ -262,7 +262,7 @@ Namespace Controller.Auth
                         End If
                     Case "savecustomer"
                         'settings new 
-                        If p.IsInRole("AllowTransfer") Then
+                        If p.IsInRole("owner") Then
                             Return True
                         End If
                     Case "resetqbcache", "delinkqb", "newqbcategory", "saveaccountinginvoicetoaccountid", "getqburl"
