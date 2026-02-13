@@ -801,6 +801,7 @@ Public Class restAccounts
             params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@isPause", Rule.isPause))
             params.Add(New SqlParameter("@frequencyID", Rule.frequencyID))
+            params.Add(New SqlParameter("@exchangeProviderAppID", Rule.exchangeProviderAppID))
         End If
 
         Try

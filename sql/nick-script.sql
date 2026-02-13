@@ -7,6 +7,9 @@ GO
 if not exists(select top 1 1 from sys.columns where name = 'exchangeProviderAppID' and object_id=object_id('customer'))
 	alter table customer add exchangeProviderAppID int null
 GO
+if not exists(select top 1 1 from sys.columns where name = 'exchangeProviderAppID' and object_id=object_id('customerTransferRule'))
+	alter table customerTransferRule add exchangeProviderAppID int null
+GO
 if  COL_LENGTH('nftMining.dbo.poolDeposits', 'minerShare') IS NULL
 	ALTER TABLE nftMining.dbo.poolDeposits ADD minerShare DECIMAL(5, 2) NULL
 GO
@@ -12251,7 +12254,8 @@ create or ALTER proc [dbo].[spSaveCustomerTransferRule]
 @isPause bit = null,
 @frequencyID int = null,
 @lastRunDate datetime = null,
-@approveRuleId int = null
+@approveRuleId int = null,
+@exchangeProviderAppID int = null
 as
 
 declare @t table (appGroupID int, profileID int, percentage int)
@@ -12311,8 +12315,8 @@ begin
 	else
 		THROW 50000,'UVE:Rule Type cannot be identified',1
 
-	insert into customerTransferRule (typeid,appGroupID,customerID,minBalanceFiat,maxBalanceFiat,transferAmountFiat,fundAppGroupID,invoiceLine,createDate,createBy,frequencyID,approveDate)
-	select @typeid,@appGroupID,@customerID,@minBalanceFiat,@maxBalanceFiat,@transferAmountFiat,@fundAppGroupID,@invoiceLine,getdate(),@updateBy,@frequencyID, case when @approveRuleId is null then getdate() else null end
+	insert into customerTransferRule (typeid,appGroupID,customerID,minBalanceFiat,maxBalanceFiat,transferAmountFiat,fundAppGroupID,invoiceLine,createDate,createBy,frequencyID,approveDate,exchangeProviderAppID)
+	select @typeid,@appGroupID,@customerID,@minBalanceFiat,@maxBalanceFiat,@transferAmountFiat,@fundAppGroupID,@invoiceLine,getdate(),@updateBy,@frequencyID, case when @approveRuleId is null then getdate() else null end,@exchangeProviderAppID
 
 	select @id = SCOPE_IDENTITY()
 
@@ -12353,6 +12357,7 @@ begin
 			frequencyID = isnull(@frequencyID,frequencyID),
 			lastRunDate = isnull(@lastRunDate,lastRunDate),
 			isPause = isnull(@isPause,isPause),
+			exchangeProviderAppID = isnull(@exchangeProviderAppID, exchangeProviderAppID),
 			updateBy = isnull(@updateBy,updateBy),
 			updateDate = case when @updateBy is not null then getdate() else updateDate end
 		where id = @id
@@ -12451,7 +12456,8 @@ as
 		r.lastRunDate,
 		'billPay' = case when ids.billAccID > 0 then 1 else 0 end,
 		'versionStamp' = convert(bigint,r.versionStamp),
-		r.approveDate 
+		r.approveDate,
+		r.exchangeProviderAppID 
 	from customerTransferRule r 
 			inner join @ids as ids on r.id = ids.id 
 	where deleteDate is null

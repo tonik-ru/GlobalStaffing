@@ -18,6 +18,7 @@ Public Class appTransferRule
         frequencyID = Common.ConvertInteger(r("frequencyID"))
         lastRunDate = Common.ConvertDate(r("lastRunDate"))
         approveDate = Common.ConvertDate(r("approveDate"))
+        exchangeProviderAppID = Common.ConvertInteger(r("exchangeProviderAppID"))
 
         If r.Table.Columns.Contains("lastCheckDate") Then 'called from service handler
             appGroupID = GlobalStaffing.Common.ConvertInteger(r("appGroupID"))
@@ -71,6 +72,7 @@ Public Class appTransferRule
     Public Property frequencyID As eFrequency
     Public Property approveDate As DateTime
     Public Property approveID As Integer
+    Public Property exchangeProviderAppID As Integer
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property lastRunDate As DateTime
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property isBillPay As Boolean
     Public Property Distributions As New List(Of Distribution)

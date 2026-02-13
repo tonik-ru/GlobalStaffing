@@ -2,7 +2,9 @@
 Imports System.CodeDom
 Imports System.Data.SqlClient
 Imports System.Runtime.InteropServices
+Imports System.Runtime.InteropServices.ComTypes
 Imports System.Threading
+Imports System.Web
 Imports GlobalStaffing
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
@@ -172,6 +174,7 @@ Public Class TransferRuleHandler
                             If String.IsNullOrEmpty(monitoredApp.bbWallet) = False Then
                                 params.Add(New SqlParameter("@fromWalletBB", monitoredApp.bbWallet))
                             End If
+                            Dim toCoinCode As String
                             If fundApp IsNot Nothing Then
                                 params.Add(New SqlParameter("@toWallet", fundApp.bankID))
                                 If String.IsNullOrEmpty(fundApp.bbWallet) = False Then
@@ -179,10 +182,13 @@ Public Class TransferRuleHandler
                                 End If
                                 params.Add(New SqlParameter("@toCoinCode", fundApp.bankName))
                                 params.Add(New SqlParameter("@network", fundApp.Network))
+
+                                toCoinCode = fundApp.bankName.ToUpper
                             Else
                                 params.Add(New SqlParameter("@toWallet", fundProfile.toAddress))
                                 params.Add(New SqlParameter("@toCoinCode", fundProfile.toCoinCode))
                                 params.Add(New SqlParameter("@network", fundProfile.PreferredNetwork))
+                                toCoinCode = fundProfile.toCoinCode.ToUpper
                             End If
                             params.Add(New SqlParameter("@fromCoinCode", monitoredApp.bankName.ToUpper))
                             params.Add(New SqlParameter("@fromAmountFiat", amountUSD))
@@ -190,6 +196,12 @@ Public Class TransferRuleHandler
                             params.Add(New SqlParameter("@toAmountFiat", amountUSD))
                             params.Add(New SqlParameter("@fromAmountFixed", DBNull.Value))
                             params.Add(New SqlParameter("@fromNetwork", monitoredApp.Network))
+                            If monitoredApp.bankName.ToUpper <> toCoinCode Then
+                                If rule.exchangeProviderAppID > 0 Then
+                                    params.Add(New SqlParameter("@exchangeProviderAppID", rule.exchangeProviderAppID))
+                                    params.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.UserExchange))
+                                End If
+                            End If
 
                             If monitoredApp.ColdStorageID <> "" Then
                                 params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.mpcSign))
