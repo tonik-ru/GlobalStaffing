@@ -435,26 +435,8 @@ Public Class IncomingHandler
             SyncLock incomingTransferLog
                 incomingTransferLog.Add($"{Now:yyyy.MM.dd HH:mm:ss.fff} - {blockchain.Network & If(blockchain.VariantID > 0, ":" & blockchain.VariantID.ToString(), "")}, nblk:{nBlock}, txID:{TE.TxID}, blkD:{TE.BlockDate:yyyy-MM-dd-HH:mm:ss}, coin:{TE.Coin.CoinCode}({TE.Coin.Network}), from:""{TE.From}"", to:""{TE.To}"", amount:{TE.Amount}{If(TE.LogIndex > 0, ", idx:" & TE.LogIndex.ToString, "")}")
             End SyncLock
-            Dim pList As List(Of SqlParameter) = {
-                New SqlParameter("@amount", TE.Amount),
-                New SqlParameter("@blockDate", TE.BlockDate),
-                New SqlParameter("@blockNum", CLng(TE.BlockNumber)),
-                New SqlParameter("@blockHash", TE.BlockHash),
-                New SqlParameter("@coinCode", TE.Coin.CoinCode),
-                New SqlParameter("@network", TE.Coin.Network),
-                New SqlParameter("@fromAddress", TE.From),
-                New SqlParameter("@gasLimit", CLng(TE.GasLimit)),
-                New SqlParameter("@gasPrice", CLng(TE.GasPrice)),
-                New SqlParameter("@nonce", CLng(TE.Nonce)),
-                New SqlParameter("@toAddress", TE.To),
-                New SqlParameter("@txID", TE.TxID),
-                New SqlParameter("@logIndex", TE.LogIndex),
-                New SqlParameter("@customerID", _currentAddressList(TE.To.ToLower()))
-                }.ToList()
-            If Not String.IsNullOrEmpty(TE.RawTx) Then
-                pList.Add(New SqlParameter("@rawTx", TE.RawTx))
-            End If
-            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransferEvent", pList.ToArray()).ConfigureAwait(False)
+
+            Await SaveTransferEvent(TE).ConfigureAwait(False)
         Next
         If blockchain.Network = "WYRE" Then
             If trans.Count > 0 Then
@@ -471,6 +453,29 @@ Public Class IncomingHandler
         'End If
         Logger.Info($"IncomingHandler.LookupNewTransactions.FinishBlock", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
         Return trList.Count
+    End Function
+
+    Public Async Function SaveTransferEvent(TE As TransferEvent) As Task
+        Dim pList As List(Of SqlParameter) = {
+            New SqlParameter("@amount", TE.Amount),
+            New SqlParameter("@blockDate", TE.BlockDate),
+            New SqlParameter("@blockNum", CLng(TE.BlockNumber)),
+            New SqlParameter("@blockHash", TE.BlockHash),
+            New SqlParameter("@coinCode", TE.Coin.CoinCode),
+            New SqlParameter("@network", TE.Coin.Network),
+            New SqlParameter("@fromAddress", TE.From),
+            New SqlParameter("@gasLimit", CLng(TE.GasLimit)),
+            New SqlParameter("@gasPrice", CLng(TE.GasPrice)),
+            New SqlParameter("@nonce", CLng(TE.Nonce)),
+            New SqlParameter("@toAddress", TE.To),
+            New SqlParameter("@txID", TE.TxID),
+            New SqlParameter("@logIndex", TE.LogIndex),
+            New SqlParameter("@customerID", _currentAddressList(TE.To.ToLower()))
+            }.ToList()
+        If Not String.IsNullOrEmpty(TE.RawTx) Then
+            pList.Add(New SqlParameter("@rawTx", TE.RawTx))
+        End If
+        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransferEvent", pList.ToArray()).ConfigureAwait(False)
     End Function
 
     Private Shared _lastSetBlockchainTime As DateTime = DateTime.MinValue

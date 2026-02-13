@@ -22,6 +22,7 @@ Public Class BlockchainDetail
     Public Property Network As String
     Public Property GasCoinCode As String
     'Public Property GasAmount As Decimal
+    Public Property LogIndex As Integer
 
     Public ReadOnly Property gasUsedEth As Decimal
         Get

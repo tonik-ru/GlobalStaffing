@@ -233,6 +233,12 @@
       <DependentUpon>Form1.vb</DependentUpon>
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="frmLost.Designer.vb">
+      <DependentUpon>frmLost.vb</DependentUpon>
+    </Compile>
+    <Compile Include="frmLost.vb">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="frmMassiveMove.Designer.vb">
       <DependentUpon>frmMassiveMove.vb</DependentUpon>
     </Compile>
@@ -320,6 +326,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Form1.resx">
       <DependentUpon>Form1.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="frmLost.resx">
+      <DependentUpon>frmLost.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="frmMassiveMove.resx">
       <DependentUpon>frmMassiveMove.vb</DependentUpon>

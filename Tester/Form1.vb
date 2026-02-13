@@ -94,7 +94,7 @@ Public Class Form1
         Dim belCoin = New CryptoCoin With {.CoinCode = "BEL", .ContractAddress = "", .Decimals = 8, .isBBNetwork = False, .Network = "BEL"}
         HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-        Await ReloadKaspaTransactions().ConfigureAwait(False)
+        'Await ReloadKaspaTransactions().ConfigureAwait(False)
 
         'Dim h = New IncomingHandler
         'Dim b = New IncomingHandler.BlockchainInfo() With {
@@ -359,6 +359,18 @@ Public Class Form1
         'Await MoveCustomersToReservePool().ConfigureAwait(False)
         'Await CreateOKXWallets().ConfigureAwait(False)
     End Sub
+
+    Private Shared Async Function LoadLostTransaction(coin As CryptoCoin, txID As String) As Task
+        Dim h = New IncomingHandler()
+        Dim bd = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
+        Dim te = New TransferEvent(coin, bd)
+        Dim bi = Await GlobalStaffingCrypto.Crypto.GetBlockInfo(coin.Network, bd.blockNum, "").ConfigureAwait(False)
+        te.BlockDate = bi.BlockDate
+        te.BlockHash = bi.BlockHash
+        Await h.GetAddressList().ConfigureAwait(False)
+        Await h.SaveTransferEvent(te).ConfigureAwait(False)
+    End Function
+
     Private Shared Async Function ReloadKaspaTransactions() As Task
         Dim blkNum = 0L
         Try
@@ -462,22 +474,22 @@ Public Class Form1
         Next
     End Function
 
-    Private Async Function ReplenishmentTest() As Task
-        Try
+    'Private Async Function ReplenishmentTest() As Task
+    '    Try
 
-            Dim C = CommonHandlerBase.CachedCustomers.FirstOrDefault(Function(x) x.ID = 59)
-            If C Is Nothing Then Return
-            Dim config As New ReplenishmentConfig With {.ReplenishmentType = eReplenishmentType.Regular}
-            Dim T As New Transaction With {.id = -1}
-            Dim toA = "0x588DA98d8EF09Fdfd39752B3e7B13990634a1933"
-            Dim cList = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
-            Dim coin = cList.FindCoin("USDC", "ETH")
-            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(C.themeURL, T, 0, 0, 0, config, toA, C.fiatCode, BigInteger.Zero, coin, toA, False, C.Apps).ConfigureAwait(False)
-            id.ToString()
-        Catch ex As Exception
-            ex.ToString()
-        End Try
-    End Function
+    '        Dim C = CommonHandlerBase.CachedCustomers.FirstOrDefault(Function(x) x.ID = 59)
+    '        If C Is Nothing Then Return
+    '        Dim config As New ReplenishmentConfig With {.ReplenishmentType = eReplenishmentType.Regular}
+    '        Dim T As New Transaction With {.id = -1}
+    '        Dim toA = "0x588DA98d8EF09Fdfd39752B3e7B13990634a1933"
+    '        Dim cList = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
+    '        Dim coin = cList.FindCoin("USDC", "ETH")
+    '        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(C.themeURL, T, 0, 0, 0, config, toA, C.fiatCode, BigInteger.Zero, coin, toA, False).ConfigureAwait(False)
+    '        id.ToString()
+    '    Catch ex As Exception
+    '        ex.ToString()
+    '    End Try
+    'End Function
 
     Private Async Function RunStress(tm As TimeSpan) As Task
         Dim t = GetType(GlobalStaffingService.NetworkRollbackHandler)
@@ -2093,4 +2105,27 @@ ZKl7zDN0oelO0V2HkK5TtNgJmAiVlG0neoJVYfXXjMn9//ndezksMRFL8vGQJJg1K1pxIJQtOZXOw/Te
         'MsgBox($"Execution time: {tm}" + vbCrLf + $"Transaction count: {Lst.Count}")
         'tm.ToString()
     End Function
+
+    Private Async Sub btnLostTransaction_Click(sender As Object, e As EventArgs) Handles btnLostTransaction.Click
+        Net.ServicePointManager.SecurityProtocol = Net.SecurityProtocolType.Tls12
+        System.Net.ServicePointManager.ServerCertificateValidationCallback = Function(s As Object, certificate As System.Security.Cryptography.X509Certificates.X509Certificate, chain As System.Security.Cryptography.X509Certificates.X509Chain, sslPolicyErrors As System.Net.Security.SslPolicyErrors)
+                                                                                 If certificate.Issuer = "CN=TokensExchange.Service" Then Return True
+                                                                                 If sslPolicyErrors = Net.Security.SslPolicyErrors.None Then Return True
+                                                                                 Return False
+
+                                                                             End Function
+        Using frm As New frmLost
+            Dim coins = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
+            frm.cboCoin.Items.AddRange(coins.OrderBy(Function(x) x.Network).ThenBy(Function(x) x.CoinCode).Select(Function(y) $"{y.CoinCode} ({y.Network})").ToArray)
+            If frm.ShowDialog() <> DialogResult.OK Then Return
+            Dim coin As CryptoCoin = coins.FirstOrDefault(Function(x) frm.cboCoin.SelectedItem.ToString = $"{x.CoinCode} ({x.Network})")
+            If coin Is Nothing Then
+                MsgBox("Coin not found!", MsgBoxStyle.Exclamation)
+                Return
+            End If
+            Dim txID = frm.txID.Text
+            Await LoadLostTransaction(coin, txID).ConfigureAwait(False)
+        End Using
+
+    End Sub
 End Class

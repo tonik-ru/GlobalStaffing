@@ -55,6 +55,7 @@ Partial Class Form1
         Me.btnMassiveMove = New System.Windows.Forms.Button()
         Me.btnSetExchangeTaskState = New System.Windows.Forms.Button()
         Me.btnSendTransaction = New System.Windows.Forms.Button()
+        Me.btnLostTransaction = New System.Windows.Forms.Button()
         Me.SuspendLayout()
         '
         'btnTest
@@ -378,6 +379,16 @@ Partial Class Form1
         Me.btnSendTransaction.Text = "Send Transaction"
         Me.btnSendTransaction.UseVisualStyleBackColor = True
         '
+        'btnLostTransaction
+        '
+        Me.btnLostTransaction.Location = New System.Drawing.Point(884, 229)
+        Me.btnLostTransaction.Margin = New System.Windows.Forms.Padding(4, 6, 4, 6)
+        Me.btnLostTransaction.Name = "btnLostTransaction"
+        Me.btnLostTransaction.Size = New System.Drawing.Size(220, 44)
+        Me.btnLostTransaction.TabIndex = 0
+        Me.btnLostTransaction.Text = "Lost Transaction"
+        Me.btnLostTransaction.UseVisualStyleBackColor = True
+        '
         'Form1
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(12.0!, 25.0!)
@@ -413,6 +424,7 @@ Partial Class Form1
         Me.Controls.Add(Me.btnReplenishGas)
         Me.Controls.Add(Me.btnMintBB)
         Me.Controls.Add(Me.btnAnalyze)
+        Me.Controls.Add(Me.btnLostTransaction)
         Me.Controls.Add(Me.btnSendTransaction)
         Me.Controls.Add(Me.btnTest2)
         Me.Controls.Add(Me.btnTest)
@@ -457,4 +469,5 @@ End Sub
     Friend WithEvents btnMassiveMove As Button
     Friend WithEvents btnSetExchangeTaskState As Button
     Friend WithEvents btnSendTransaction As Button
+    Friend WithEvents btnLostTransaction As Button
 End Class

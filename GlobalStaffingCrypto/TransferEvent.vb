@@ -64,6 +64,21 @@ Public Class TransferEvent
         Me.From = tx.From
         Me.To = tx.To
         Me.Amount = tx.Value?.Value
+        Me.GasPrice = tx.GasPrice
+        Me.Nonce = tx.Nonce
+        Me.SignStatus = eSignTransactionStatus.FullSigned
+    End Sub
+    Public Sub New(coin As CryptoCoin, bd As BlockchainDetail)
+        Me.Coin = coin
+        Me.BlockNumber = bd.blockNum
+        Me.Amount = bd.amount
+        Me.From = bd.From
+        Me.GasLimit = bd.gasLimit
+        Me.GasPrice = bd.gasPrice
+        Me.To = bd.To
+        Me.TxID = bd.txID
+        Me.Nonce = bd.Nonce
+        Me.LogIndex = bd.LogIndex
         Me.SignStatus = eSignTransactionStatus.FullSigned
     End Sub
 

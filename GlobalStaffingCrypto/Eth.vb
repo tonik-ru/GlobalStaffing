@@ -1816,6 +1816,7 @@ Public Class EthBase
             ret.Nonce = T.Nonce.Value
             ret.amount = T.Value.Value
             ret.From = T.From
+            ret.LogIndex = CInt(tr?.TransactionIndex.ToUlong())
             If ret.blockNum > 0 Then
                 Dim blocks As HexBigInteger
                 Await Log("GetTransactionDetailsAsync").ConfigureAwait(False)

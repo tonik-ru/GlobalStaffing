@@ -4,6 +4,7 @@ Imports System.ServiceProcess
 Imports System.Threading
 Imports System.Web
 Imports GlobalStaffing
+Imports GlobalStaffing.Core
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.Core
 Imports GlobalStaffingService.Model
@@ -185,53 +186,61 @@ Public Class Service1
             End Try
 
             While Not ExitRequested
-                If ServicePaused Then
-                    Thread.Sleep(100)
-                    Continue While
-                End If
-                HandlerManagement = SessionBasket.HandlerManagement().GetAwaiter().GetResult()
-                For Each h In handlers
-                    If isHandlerPaused(h.Type.FullName) Then Continue For
-
-                    RemoveExpiredHandlerTasks(h)
-
-                    Dim t1 = h.StarterTask
-                    If (t1 Is Nothing OrElse t1.IsCompleted OrElse t1.IsFaulted OrElse t1.IsCanceled) Then
-                        If runningHandlers.Contains(h) Then
-                            runningHandlers.Remove(h)
-                        End If
-                        If IsHandlerReadyToRun(h) Then
-                            If h.Type = GetType(CommonPendingTransactionHandler) Then
-                                h.StarterTask = Task.Run(Function() h.InstanceStarter(h))
-                                runningHandlers.Add(h)
-                            ElseIf handlersToRun.Contains(h) = False Then
-                                handlersToRun.Enqueue(h)
-                            End If
-                            'h.StarterTask = Task.Run(Function() h.InstanceStarter(h))
-                        End If
-                    End If
-                Next
-
-                While handlersToRun.Any AndAlso runningHandlers.Count < SIMULTANEOUSLY_RUNNING_HANDLERS AndAlso runningHandlers.Sum(Function(x) x.Tasks.Count) < SIMULTANEOUSLY_RUNNING_TASKS
-                    Dim h = handlersToRun.Dequeue()
-                    h.StarterTask = Task.Run(Function() h.InstanceStarter(h))
-                    runningHandlers.Add(h)
-                End While
-
-                If nextMaintenance < Now Then
-                    RunMaintenance()
-                    nextMaintenance = Now.AddHours(1)
-                End If
-                Thread.Sleep(100)
+                Task.Run(Async Sub()
+                             nextMaintenance = Await MainLoopRun(handlers, nextMaintenance, handlersToRun, runningHandlers).ConfigureAwait(False)
+                         End Sub).TimeoutAfter(TimeSpan.FromSeconds(10)).Wait()
             End While
 
         Catch ex As Reflection.ReflectionTypeLoadException
             IO.File.AppendAllText("c:\Log\GSS_UnhandledExceptions.log", Now & " - loop error " & ex.ToString & vbCrLf & Join(ex.LoaderExceptions.Select(Function(x) x.ToString).ToArray, vbCrLf) & vbCrLf)
+        Catch ex As TimeoutException
+            IO.File.AppendAllText("c:\Log\GSS_UnhandledExceptions.log", Now & " - timeout in loop" & vbCrLf)
         Catch ex As Exception
             IO.File.AppendAllText("c:\Log\GSS_UnhandledExceptions.log", Now & " - loop error " & ex.ToString & vbCrLf)
         End Try
     End Sub
 
+    Private Async Function MainLoopRun(handlers As List(Of HandlerInfo), nextMaintenance As Date, handlersToRun As Queue(Of HandlerInfo), runningHandlers As List(Of HandlerInfo)) As Task(Of Date)
+        If ServicePaused Then
+            Thread.Sleep(100)
+            Return nextMaintenance
+        End If
+        HandlerManagement = SessionBasket.HandlerManagement().GetAwaiter().GetResult()
+        For Each h In handlers
+            If isHandlerPaused(h.Type.FullName) Then Continue For
+
+            RemoveExpiredHandlerTasks(h)
+
+            Dim t1 = h.StarterTask
+            If (t1 Is Nothing OrElse t1.IsCompleted OrElse t1.IsFaulted OrElse t1.IsCanceled) Then
+                If runningHandlers.Contains(h) Then
+                    runningHandlers.Remove(h)
+                End If
+                If IsHandlerReadyToRun(h) Then
+                    If h.Type = GetType(CommonPendingTransactionHandler) Then
+                        h.StarterTask = Task.Run(Function() h.InstanceStarter(h))
+                        runningHandlers.Add(h)
+                    ElseIf handlersToRun.Contains(h) = False Then
+                        handlersToRun.Enqueue(h)
+                    End If
+                    'h.StarterTask = Task.Run(Function() h.InstanceStarter(h))
+                End If
+            End If
+        Next
+
+        While handlersToRun.Any AndAlso runningHandlers.Count < SIMULTANEOUSLY_RUNNING_HANDLERS AndAlso runningHandlers.Sum(Function(x) x.Tasks.Count) < SIMULTANEOUSLY_RUNNING_TASKS
+            Dim h = handlersToRun.Dequeue()
+            h.StarterTask = Task.Run(Function() h.InstanceStarter(h))
+            runningHandlers.Add(h)
+        End While
+
+        If nextMaintenance < Now Then
+            RunMaintenance()
+            nextMaintenance = Now.AddHours(1)
+        End If
+        Thread.Sleep(100)
+        Return nextMaintenance
+    End Function
 
     Public Sub RunMaintenance()
         If MaintenaceTask Is Nothing OrElse MaintenaceTask.IsCompleted OrElse MaintenaceTask.IsFaulted OrElse MaintenaceTask.IsCanceled Then
