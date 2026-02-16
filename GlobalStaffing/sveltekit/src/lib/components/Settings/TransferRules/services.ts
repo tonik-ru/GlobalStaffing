@@ -1,13 +1,14 @@
-import { eStatus, eTransferRuleType, eFrequency } from '$lib/services/misc/types';
+import { eStatus, eTransferRuleType, eFrequency, eExchangeProviderType } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
 import { storeUpdate } from '$lib/services/utilities/stores';
 import { accountsIncludingSub } from '$lib/services/utilities/stores';
 import { recipientsGet } from '$lib/components/AddressBook/services';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
-import { DashboardGroups, getAccounts } from '$lib/components/Dashboard/services';
 import { permissions } from '$lib/services/utilities/permissions';
 import { ApprovalRequestNote } from '../Security/services';
+import { fetchAvailableExchangeProviders } from '$lib/services/utilities/exchange';
+import { IntegrationsServices } from '$lib/components/Integrations/services';
 
 const recurringModals = new RecurringModals();
 const approvalRequestNote = new ApprovalRequestNote();
@@ -56,9 +57,14 @@ class UI {
 	frequencyID = eFrequency.PerTransaction;
 	_distributionsCount = 0;
 	_totalPercentage = 0;
+	exchangeProviderType = 0;
+	exchangeProviderAppID = 0;
+	availableExchangeTypes = [] as iLookupItem[];
+	availableExchangeProviders = [] as iLookupItem[];
+	availableExchangeProvidersLoading = false;
 }
 
-type TransferRule = UI & { status?: eStatus; appGroupID?: number; fundAppGroupID?: number };
+type TransferRule = UI & { status?: eStatus; appGroupID?: number; fundAppGroupID?: number; exchangeProviderType?: number; exchangeProviderAppID?: number };
 
 class TransferRulesMethods {
 	ui = new UI();
@@ -79,8 +85,6 @@ class TransferRulesMethods {
 export const TransferRulesInterface = writable(new TransferRulesMethods());
 
 export class TransferRules {
-	DashboardGroups = new DashboardGroups();
-
 	newTransferRule = async (account?: iAccountView3) => {
 		const _permissions = get(permissions);
 		if (!_permissions.wallets) {
@@ -100,6 +104,110 @@ export class TransferRules {
 		}
 
 		storeUpdate(TransferRulesInterface, _TransferRulesInterface, { replace: false });
+	};
+
+	fetchAvailableExchangeProvidersForRule = async (preselectedExchangeProviderAppID?: number, preselectedExchangeProviderType?: number) => {
+		const _TransferRulesInterface = get(TransferRulesInterface);
+		const _ui = _TransferRulesInterface.ui;
+		const dict = _TransferRulesInterface.dictionary?.accountsByGroupIDDict ?? {};
+		if (_ui.mode === eTransferRulesMode.DistributeByPercentage && _ui.Distributions[0]?._destinationType === 2) {
+			await storeUpdate(
+				TransferRulesInterface,
+				{
+					'ui.availableExchangeTypes': [],
+					'ui.availableExchangeProviders': [],
+					'ui.exchangeProviderType': 0,
+					'ui.exchangeProviderAppID': 0,
+					'ui.availableExchangeProvidersLoading': false
+				},
+				{ replace: false }
+			);
+			return;
+		}
+		let toGroupID: number | undefined;
+		if (_ui.mode === eTransferRulesMode.DistributeByPercentage) {
+			const first = _ui.Distributions[0];
+			if (first?._destinationType !== 1 || !first.appGroupID || first.appGroupID < 1) {
+				await storeUpdate(
+					TransferRulesInterface,
+					{
+						'ui.availableExchangeProviders': [],
+						'ui.exchangeProviderAppID': 0,
+						'ui.availableExchangeProvidersLoading': false
+					},
+					{ replace: false }
+				);
+				return;
+			}
+			toGroupID = first.appGroupID;
+		} else {
+			toGroupID = _ui.destinationGroupID;
+		}
+		const sourceAccount = _ui.sourceGroupID ? dict[_ui.sourceGroupID] : undefined;
+		const destAccount = toGroupID ? dict[toGroupID] : undefined;
+		if (!sourceAccount?.coins?.length || !destAccount?.coins?.length) {
+			await storeUpdate(
+				TransferRulesInterface,
+				{
+					'ui.availableExchangeTypes': [],
+					'ui.availableExchangeProviders': [],
+					'ui.exchangeProviderType': 0,
+					'ui.exchangeProviderAppID': 0,
+					'ui.availableExchangeProvidersLoading': false
+				},
+				{ replace: false }
+			);
+			return;
+		}
+		const fromCoin = sourceAccount.coins[0];
+		const toCoin = destAccount.coins[0];
+		const input: availableExchangeProvidersInput = {
+			direction: 1,
+			fromAccountID: sourceAccount.id,
+			fromCoinCode: fromCoin.coinCode,
+			fromNetwork: fromCoin.network,
+			profileID: 0,
+			toAccountID: destAccount.id,
+			toCoinCode: toCoin.coinCode,
+			toNetwork: toCoin.network
+		};
+		await storeUpdate(TransferRulesInterface, { 'ui.availableExchangeProvidersLoading': true }, { replace: false });
+		const result = await fetchAvailableExchangeProviders(input);
+		const exchangeTypes = result.exchangeTypes ?? [];
+		const exchangeProviders = result.exchangeProviders ?? [];
+		let exchangeProviderType = 0;
+		if (exchangeTypes.length) {
+			const preselectedTypeInList = preselectedExchangeProviderType != null && exchangeTypes.some((t) => Number(t.ID) === preselectedExchangeProviderType);
+			if (preselectedTypeInList) {
+				exchangeProviderType = preselectedExchangeProviderType;
+			} else {
+				const selectedType = exchangeTypes.find((t) => t.Selected);
+				exchangeProviderType = selectedType ? Number(selectedType.ID) : Number(exchangeTypes[0].ID);
+			}
+		}
+		let exchangeProviderAppID = 0;
+		if (exchangeProviderType === eExchangeProviderType.UserExchange && exchangeProviders.length) {
+			const preselectedInList = preselectedExchangeProviderAppID != null && exchangeProviders.some((p) => Number(p.ID) === preselectedExchangeProviderAppID);
+			if (preselectedInList) {
+				exchangeProviderAppID = preselectedExchangeProviderAppID;
+			} else {
+				const customer = await new IntegrationsServices().getCustomerData();
+				const defaultId = (customer?.exchangeProviderAppID ?? 0) as number;
+				const match = exchangeProviders.find((p) => Number(p.ID) === defaultId);
+				exchangeProviderAppID = match ? Number(match.ID) : Number(exchangeProviders[0].ID);
+			}
+		}
+		await storeUpdate(
+			TransferRulesInterface,
+			{
+				'ui.availableExchangeTypes': exchangeTypes,
+				'ui.availableExchangeProviders': exchangeProviders,
+				'ui.exchangeProviderType': exchangeProviderType,
+				'ui.exchangeProviderAppID': exchangeProviderAppID,
+				'ui.availableExchangeProvidersLoading': false
+			},
+			{ replace: false }
+		);
 	};
 
 	createAppsDictionary = async (purgeCache?) => {
@@ -167,6 +275,10 @@ export class TransferRules {
 		_ui.Distributions = [];
 		_ui.sourceGroupID = -1;
 		_ui.destinationGroupID = -1;
+		_ui.exchangeProviderType = 0;
+		_ui.exchangeProviderAppID = 0;
+		_ui.availableExchangeTypes = [];
+		_ui.availableExchangeProviders = [];
 
 		if (_ui.shortcutAccount) {
 			if (_ui.mode === eTransferRulesMode.MaintainBalance) {
@@ -205,6 +317,15 @@ export class TransferRules {
 			) {
 				return recurringModals.hellobar_error({ title: 'Source and destination cannot be the same.', open: true, type: 'error', timeout: 2000 });
 			}
+		}
+
+		const allowExchange = _ui.mode !== eTransferRulesMode.DistributeByPercentage || _ui.Distributions[0]?._destinationType === 1;
+		const hasExchangeTypes = _ui.availableExchangeTypes?.length > 0;
+		if (allowExchange && hasExchangeTypes && (!_ui.exchangeProviderType || _ui.exchangeProviderType < 1)) {
+			return recurringModals.hellobar_error({ title: 'Please select an Exchange Type.', open: true, type: 'error', timeout: 2000 });
+		}
+		if (allowExchange && hasExchangeTypes && _ui.exchangeProviderType === eExchangeProviderType.UserExchange && _ui.availableExchangeProviders?.length && (!_ui.exchangeProviderAppID || _ui.exchangeProviderAppID < 1)) {
+			return recurringModals.hellobar_error({ title: 'Please select an Exchange App.', open: true, type: 'error', timeout: 2000 });
 		}
 
 		if (_ui.openAuth && !authenticated && !edit && !passRule) return;
@@ -252,6 +373,12 @@ export class TransferRules {
 				}
 
 				rule = _ui;
+			}
+			if (_ui.availableExchangeTypes?.length) {
+				rule.exchangeProviderType = _ui.exchangeProviderType;
+				if (_ui.exchangeProviderType === eExchangeProviderType.UserExchange && _ui.availableExchangeProviders?.length) {
+					rule.exchangeProviderAppID = _ui.exchangeProviderAppID;
+				}
 			}
 		}
 
@@ -351,8 +478,11 @@ export class TransferRules {
 			_TransferRulesInterface.ui.minBalanceFiat = rule.minBalanceFiat || '';
 			_TransferRulesInterface.ui.maxBalanceFiat = rule.maxBalanceFiat || '';
 			_TransferRulesInterface.ui.frequencyID = rule.frequencyID || 0;
+			_TransferRulesInterface.ui.exchangeProviderType = rule.exchangeProviderType ?? 0;
+			_TransferRulesInterface.ui.exchangeProviderAppID = rule.exchangeProviderAppID ?? 0;
 		}
 		await storeUpdate(TransferRulesInterface, _TransferRulesInterface, { replace: false });
+		await this.fetchAvailableExchangeProvidersForRule(rule?.exchangeProviderAppID, rule?.exchangeProviderType);
 	};
 
 	deleteTransferRule = async (id: number) => {
@@ -504,8 +634,10 @@ export class TransferRules {
 		const _TransferRulesInterface = get(TransferRulesInterface);
 		if (saved) {
 			if (_TransferRulesInterface.ui.shortcutAccount !== undefined) {
+				const { getAccounts, DashboardGroups } = await import('$lib/components/Dashboard/services');
 				await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
-				await this.DashboardGroups.initGroups();
+				const dashboardGroups = new DashboardGroups();
+				await dashboardGroups.initGroups();
 			}
 		}
 		let newInterface = { ..._TransferRulesInterface };

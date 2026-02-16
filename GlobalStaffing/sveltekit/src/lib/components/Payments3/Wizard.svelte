@@ -54,7 +54,8 @@
 		mainActionDisabled = false;
 	} else if ($PaymentsStore.ui.wizardType === eWizardType.Invoices && $PaymentsStore.transaction.invoicePublicURL && $PaymentsStore.transaction.fromAccountID) {
 		mainActionDisabled = false;
-		if ($PaymentsStore.invoices.selectedInvoice && $PaymentsStore.invoices.selectedInvoice.totalValue > $PaymentsStore.transaction._fromAccount?.balanceFiat) {
+		const fromBalance = $PaymentsStore.transaction._fromAccount?.coins?.[0]?.balanceCoin ?? $PaymentsStore.transaction._fromAccount?.balanceFiat;
+		if ($PaymentsStore.invoices.selectedInvoice && $PaymentsStore.invoices.selectedInvoice.totalValue > fromBalance) {
 			mainActionDisabled = true;
 		}
 	} else {

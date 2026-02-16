@@ -1,12 +1,18 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
 	import { Button, Link, Input, Label } from '$lib/services/elements';
-	import { forceuserLogoff, LoginInterface } from '../services';
+	import { goto } from '$app/navigation';
+	import { LoginInterface } from '../services';
 	import type { Login } from '../services';
 	import { isSafe, assets } from '$lib/services/utilities/general';
 	import { onMount } from 'svelte';
 
 	export let core: Login;
+
+	const handleCancel = async () => {
+		await core.resetLoginScreen();
+		goto('/login');
+	};
 
 	let isMounted = false;
 	let showManual2FA = false;
@@ -69,5 +75,5 @@
 			</div>
 		</div>
 	</div>
-	<Link text={_.GetLabel('cancel')} kind="default" className="loginNote AlignCenter" onClick={() => forceuserLogoff()} />
+	<Link text={_.GetLabel('cancel')} kind="default" className="loginNote AlignCenter" onClick={() => handleCancel()} />
 {/if}

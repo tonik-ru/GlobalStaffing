@@ -105,6 +105,8 @@ declare global {
 		transferAmountFiat: number;
 		fundAppGroupID: number;
 		invoiceLine: string;
+		exchangeProviderType?: number;
+		exchangeProviderAppID?: number;
 		Distributions: {
 			appGroupID: number;
 			profileID: number;

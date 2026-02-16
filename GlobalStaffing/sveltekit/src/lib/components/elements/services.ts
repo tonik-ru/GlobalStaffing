@@ -27,12 +27,10 @@ export class HelloBar {
 	preventResetRequested = false;
 
 	open = async (config: tHBConfig) => {
-		config.open = true;
-		if (!config.timeout) config.timeout = 6000;
-		await storeUpdate(helloBar, new HelloBar(), { replace: true }); // resets before new open
-		await storeUpdate(helloBar, { config }, { replace: true });
+		const cfg: tHBConfig = { ...config, open: true, timeout: config.timeout ?? 6000 };
+		await storeUpdate(helloBar, { config: cfg }, { replace: true });
 		if (!this.preventResetRequested) {
-			await this.reset(config.timeout);
+			await this.reset(cfg.timeout);
 		}
 	};
 

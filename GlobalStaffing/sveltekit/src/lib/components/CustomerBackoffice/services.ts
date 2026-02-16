@@ -70,6 +70,7 @@ export class CustomerAccountsData {
 		{ text: 'System Gas', id: 'allowGasReplenish', dataType: 'boolean-graphic' }, //allowed keys -> checkmarks
 		{ text: 'Hot Wallet', id: 'allowHotWallet', dataType: 'boolean-graphic' }, //allowed keys -> checkmarks
 		{ text: 'Reserve', id: 'allowReserve', dataType: 'boolean-graphic' }, //allowed keys -> checkmarks
+		{ text: 'System Exchange', id: 'allowSystemExchange', dataType: 'boolean-graphic' }, //allowed keys -> checkmarks
 		{ text: 'Exchange Fee', id: 'feeExchangeSpread', dataType: 'percentage' }, //percentage
 		{ text: 'Min Fee Balance', id: 'feeReplenishMin', dataType: 'currency' },
 		{ text: 'Status', id: 'activeStatus', customCellID: 'activeStatus' },

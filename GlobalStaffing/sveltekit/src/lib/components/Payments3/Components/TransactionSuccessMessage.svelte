@@ -141,10 +141,10 @@
 </script>
 
 {#if isMounted}
-	<div id="successMessage" class="md:justify-center w-full! md:flex-none md:pt-0 flex flex-1 flex-col justify-start gap-6 pt-3">
-		<div class="md:mb-4 mb-0 flex flex-col items-center justify-start gap-6 md:flex-row">
-			<div class="w-full! flex flex-col items-center justify-between gap-1 md:flex-row">
-				<div class="md:items-start flex flex-col items-center justify-center gap-1">
+	<div id="successMessage" class="flex w-full! flex-1 flex-col justify-start gap-6 pt-3 md:flex-none md:justify-center md:pt-0">
+		<div class="mb-0 flex flex-col items-center justify-start gap-6 md:mb-4 md:flex-row">
+			<div class="flex w-full! flex-col items-center justify-between gap-1 md:flex-row">
+				<div class="flex flex-col items-center justify-center gap-1 md:items-start">
 					<span class="fs120 t-6 lh-1 m-0 p-0">Transfer Initiated</span>
 					{#if txDetails?.id}
 						<span class="fs85 lh-1 t-5">Transaction ID {txDetails.id ?? ''}</span>
@@ -153,8 +153,8 @@
 					{/if}
 				</div>
 
-				<span class="fs80 t-6 md:mt-0 mt-3">
-					<span class="fs85 t-4 lh-md db md:text-right text-center">Transaction Status</span>
+				<span class="fs80 t-6 mt-3 md:mt-0">
+					<span class="fs85 t-4 lh-md db text-center md:text-right">Transaction Status</span>
 					{#if txDetails?.id}
 						<TransactionStatus transaction={txDetails} iconSize={14} className="justify-center md:justify-end" strongVisuals />
 					{:else}
@@ -165,10 +165,10 @@
 		</div>
 
 		{#if $PaymentsStore.transactionResults}
-			<div class="w-full! bg-frame b-r ss b-1 w-full! flex p-0">
+			<div class="bg-frame b-r ss b-1 flex w-full! p-0">
 				{#if $PaymentsStore.ui.wizardType === 0}
 					{#if $PaymentsStore.transactionResults._toAccount}
-						<table class="w-full! confirmTable fs90">
+						<table class="confirmTable fs90 w-full!">
 							<tr>
 								<td class="text-neutral">Destination Name</td>
 								<td class="t-6">{$PaymentsStore.transactionResults._toAccount.displayNameDashboard}</td>
@@ -184,15 +184,17 @@
 									/>
 								</td>
 							</tr>
-							<tr>
-								<td class="text-muted">Transaction ID:</td>
-								<td>
-									{txDetails?.id ?? ''}
-									{#if txDetails?.id}
-										<Clipboard clipboard={String(txDetails?.id)} />
-									{/if}
-								</td>
-							</tr>
+							{#if $device.desktop}
+								<tr>
+									<td class="text-muted">Transaction ID:</td>
+									<td>
+										{txDetails?.id ?? ''}
+										{#if txDetails?.id}
+											<Clipboard clipboard={String(txDetails?.id)} />
+										{/if}
+									</td>
+								</tr>
+							{/if}
 							{#if $PaymentsStore.estimate}
 								<tr>
 									<td class="text-neutral"> Amount</td>
@@ -240,7 +242,7 @@
 						</table>
 					{/if}
 				{:else if $PaymentsStore.transactionResults?.profile}
-					<table class="w-full! confirmTable fs90">
+					<table class="confirmTable fs90 w-full!">
 						<tr>
 							<td class="text-neutral">Recipient</td>
 							<td class="t-6">{$PaymentsStore.recipient?.name === 'Generic' ? `Quick Pay - ${$PaymentsStore.transactionResults._profile?.name}` : $PaymentsStore.recipient?.name}</td>
@@ -275,19 +277,21 @@
 							<tr>
 								<td class="text-neutral"> Destination Wallet </td>
 								<td class="t-6">
-									<span class="fs85 t-6 db w-full! lh-sm">{$PaymentsStore.transactionResults.profile.toAddress}</span>
+									<span class="fs85 t-6 db lh-sm w-full!">{$PaymentsStore.transactionResults.profile.toAddress}</span>
 								</td>
 							</tr>
 						{/if}
-						<tr>
-							<td class="text-muted">Transaction ID:</td>
-							<td>
-								{txDetails?.id ?? ''}
-								{#if txDetails?.id}
-									<Clipboard clipboard={String(txDetails?.id)} />
-								{/if}
-							</td>
-						</tr>
+						{#if $device.desktop}
+							<tr>
+								<td class="text-muted">Transaction ID:</td>
+								<td>
+									{txDetails?.id ?? ''}
+									{#if txDetails?.id}
+										<Clipboard clipboard={String(txDetails?.id)} />
+									{/if}
+								</td>
+							</tr>
+						{/if}
 
 						{#if $PaymentsStore.estimate}
 							{#if $PaymentsStore.transactionResults?.profile}
@@ -391,7 +395,7 @@
 			</div>
 
 			{#if txDetails?.id}
-				<div class="w-full! flex flex-row items-center justify-start gap-2">
+				<div class="flex w-full! flex-row items-center justify-start gap-2">
 					{#if txDetails?.allowCancel && txDetails?.confirmStatus !== eTransactionStatus.Cancelled}
 						<Button text="Cancel Transaction" kind="default" size="xxs" className="fs80 t-6 px-2" onClick={handleCancelTransaction} />
 					{/if}
@@ -409,7 +413,7 @@
 			{#if findMatchApproval()}
 				<div in:fly={{ y: -50 }} class="relative flex flex-col {$device.desktop ? '' : 'fs80'} mt-3" style="padding:2px">
 					<span
-						class="fs85 t-6 lh-md b-r w-full! AlignCenter w-full! bbl0 bbr0 ss flex flex-row items-center justify-center gap-2 px-2"
+						class="fs85 t-6 lh-md b-r AlignCenter bbl0 bbr0 ss flex w-full! flex-row items-center justify-center gap-2 px-2"
 						style="position: relative; margin-bottom:-2px; padding-top:3px; padding-bottom:5px;"
 					>
 						<SvgIcon icon="outline/user-check" size={12} className="relative" />
@@ -423,7 +427,7 @@
 			{/if}
 		{/key}
 
-		<div class="w-full! mt-3 flex flex-col items-center justify-center gap-6 md:gap-2">
+		<div class="mt-3 flex w-full! flex-col items-center justify-center gap-6 md:gap-2 {!$device.desktop ? 'pb-24' : ''}">
 			<Button
 				text="Make Another Transaction"
 				iconSize={12}
@@ -434,7 +438,9 @@
 				className="btn-w2 {!$device.desktop ? 'w-full!' : 'w-auto'}"
 				onClick={() => gotoAdvanced('/payments', { type: $PaymentsStore.ui.wizardType === eWizardType.Transfer ? 'transfer' : $PaymentsStore.ui.wizardType === eWizardType.Pay ? 'pay' : 'invoice' })}
 			/>
-			<Button text="Close" iconSize={12} iconAlign="left" iconClass="me-4" kind="default round" size="sm" className="btn-w2" onClick={() => goto('/')} />
+			{#if $device.desktop}
+				<Button text="Close" iconSize={12} iconAlign="left" iconClass="me-4" kind="default round" size="sm" className="btn-w2" onClick={() => goto('/')} />
+			{/if}
 		</div>
 	</div>
 {/if}

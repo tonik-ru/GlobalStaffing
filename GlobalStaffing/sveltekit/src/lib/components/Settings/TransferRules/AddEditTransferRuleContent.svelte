@@ -11,8 +11,9 @@
 	import { NewProfile } from '$lib/components/Payments3/services';
 	// import EditDestination from '$lib/components/Payments3/Components/EditDestination.svelte';
 	import { RecurringModals } from '$lib/components/modals/recurringModals';
-	import { eFrequency } from '$lib/services/misc/types';
+	import { eFrequency, eExchangeProviderType } from '$lib/services/misc/types';
 	import ActivityLoader from '$lib/components/loaders/ActivityLoader.svelte';
+	import ContentLoader from '$lib/components/loaders/ContentLoader.svelte';
 
 	let isMounted = false;
 	let addressBook = new AddressBook();
@@ -105,6 +106,7 @@
 					itemsConstructor="text:displayNameShort,value:GroupID,value2:id"
 					bind:selectedValue={$TransferRulesInterface.ui.sourceGroupID}
 					bind:selectedValue2={$TransferRulesInterface.ui.sourceID}
+					on:select={() => TransferRulesClass.fetchAvailableExchangeProvidersForRule()}
 				/>
 			</div>
 			<div class="col-12">
@@ -126,6 +128,7 @@
 										switchDestinationTypes(distribution._destinationType);
 										distribution.appGroupID = undefined;
 										distribution.profileID = undefined;
+										TransferRulesClass.fetchAvailableExchangeProvidersForRule();
 									}}
 								/>
 								{#if distribution._destinationType === 1}
@@ -139,6 +142,7 @@
 										className={$TransferRulesInterface.ui.Distributions.length > 1 ? 'w55 minW55 maxW55' : ''}
 										itemsConstructor="text:displayNameShort,value:GroupID"
 										bind:selectedValue={distribution.appGroupID}
+										on:select={() => TransferRulesClass.fetchAvailableExchangeProvidersForRule()}
 									/>
 								{:else}
 									<Dropdown
@@ -216,9 +220,43 @@
 						itemsConstructor="text:displayNameShort,value:GroupID,value2:id"
 						bind:selectedValue={$TransferRulesInterface.ui.destinationGroupID}
 						bind:selectedValue2={$TransferRulesInterface.ui.destinationID}
+						on:select={() => TransferRulesClass.fetchAvailableExchangeProvidersForRule()}
 					/>
 				{/if}
 			</div>
+
+			{#if $TransferRulesInterface.ui.mode !== eTransferRulesMode.DistributeByPercentage || $TransferRulesInterface.ui.Distributions[0]?._destinationType === 1}
+				{#if $TransferRulesInterface.ui.availableExchangeProvidersLoading}
+					<div class="col-12 mb-4">
+						<ContentLoader height={35} />
+					</div>
+				{:else if $TransferRulesInterface.ui.availableExchangeTypes?.length}
+					<div class="col-12">
+						<Dropdown
+							required
+							label="Exchange Type *"
+							className="mb-4"
+							items={$TransferRulesInterface.ui.availableExchangeTypes}
+							itemsConstructor="text:Value,value:ID"
+							bind:selectedValue={$TransferRulesInterface.ui.exchangeProviderType}
+							placeholder="Select Exchange Type"
+						/>
+					</div>
+					{#if $TransferRulesInterface.ui.exchangeProviderType === eExchangeProviderType.UserExchange && $TransferRulesInterface.ui.availableExchangeProviders?.length}
+						<div class="col-12">
+							<Dropdown
+								required
+								label="Exchange App *"
+								className="mb-4"
+								items={$TransferRulesInterface.ui.availableExchangeProviders}
+								itemsConstructor="text:Value,value:ID"
+								bind:selectedValue={$TransferRulesInterface.ui.exchangeProviderAppID}
+								placeholder="Select Exchange App"
+							/>
+						</div>
+					{/if}
+				{/if}
+			{/if}
 
 			{#if $TransferRulesInterface.ui.mode === eTransferRulesMode.MaintainBalance}
 				<div class="col-12">

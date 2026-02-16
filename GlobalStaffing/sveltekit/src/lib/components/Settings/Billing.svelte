@@ -95,7 +95,7 @@
 		if (!e) return;
 		const fullTR = e.fullTR;
 		const transactionID = fullTR.querySelector('#transactionID').textContent;
-		
+
 		if ($SettingsInterface.data.transactionID === transactionID) {
 			coreSettings.clearTransactionID();
 		} else {
@@ -157,7 +157,7 @@
 						<div class="z2 relative flex w-full! flex-col items-start" style="z-index: 2;">
 							<div class="flex flex-col items-start gap-1">
 								<span class="h5 t-6 t-5 lh-1 mb-0">
-									<span>{FormatString.Currency($escrow)}</span>
+									<span>{FormatString.Currency(number($escrow))}</span>
 								</span>
 								<span class="fs75 t-5 lh-1 flex flex-row items-center gap-2">Fee Wallet Balance </span>
 							</div>
@@ -196,7 +196,7 @@
 						<div class="z2 relative flex w-full! flex-row items-center justify-between gap-2" style="z-index: 2;">
 							<div class="flex flex-col items-start gap-1">
 								<span class="h5 t-6 t-5 lh-1 mb-0">
-									<span>{FormatString.Currency($escrow)}</span>
+									<span>{FormatString.Currency(number($escrow))}</span>
 								</span>
 								<span class="fs75 t-5 lh-1 flex flex-row items-center gap-2">Fee Wallet Balance </span>
 							</div>
@@ -231,7 +231,7 @@
 						<div class="z2 relative flex w-full! flex-col items-start" style="z-index: 2;">
 							<div class="flex flex-col items-start gap-1">
 								<span class="h5 t-6 t-5 lh-1 mb-0">
-									<span>{FormatString.Currency($accountInformation.replenishGasWalletBalanceFiat)}</span>
+									<span>{FormatString.Currency(number($accountInformation.replenishGasWalletBalanceFiat))}</span>
 								</span>
 								<span class="fs75 t-5 lh-1 flex flex-row items-center gap-2">Gas Wallet Balance </span>
 							</div>
@@ -257,17 +257,17 @@
 	{#if $SettingsInterface.states.loadingTransactions}
 		<GridLoader columns={7} rows={8} cellHeight="40px" />
 	{:else if $device.desktop}
-		<div class="bg-white b-r overflow-hidden ss">
+		<div class="b-r ss overflow-hidden bg-white">
 			<table class="w-full!">
 				<thead class="bg-frame">
 					<tr>
-						<th class="p-3 text-left t-6 fs85" style="width: 30px;"></th>
-						<th class="p-3 text-left t-6 fs85">Fee Date</th>
-						<th class="p-3 text-left t-6 fs85">Transaction ID</th>
-						<th class="p-3 text-left t-6 fs85">Type</th>
-						<th class="p-3 text-left t-6 fs85">Recipient</th>
-						<th class="p-3 text-right t-6 fs85">Transaction Amount</th>
-						<th class="p-3 text-right t-6 fs85">Fee</th>
+						<th class="t-6 fs85 p-3 text-left" style="width: 30px;"></th>
+						<th class="t-6 fs85 p-3 text-left">Fee Date</th>
+						<th class="t-6 fs85 p-3 text-left">Transaction ID</th>
+						<th class="t-6 fs85 p-3 text-left">Type</th>
+						<th class="t-6 fs85 p-3 text-left">Recipient</th>
+						<th class="t-6 fs85 p-3 text-right">Transaction Amount</th>
+						<th class="t-6 fs85 p-3 text-right">Fee</th>
 					</tr>
 				</thead>
 				{#if $SettingsInterface.data.transactions && $SettingsInterface.data.transactions.length > 0}
@@ -277,40 +277,40 @@
 								<td class="p-3 text-center">
 									<SvgIcon icon={$SettingsInterface.data.transactionID == item.transactionID ? 'arrow-up' : 'arrow-down'} size={9} className="t-4" />
 								</td>
-								<td class="p-3 t-5 fs85">{FormatString.Date(item.createDate)}</td>
-								<td class="p-3 t-5 fs85" id="transactionID">{item.transactionID}</td>
-								<td class="p-3 t-5 fs85">{item.type}</td>
-								<td class="p-3 t-5 fs85">
+								<td class="t-5 fs85 p-3">{FormatString.Date(item.createDate)}</td>
+								<td class="t-5 fs85 p-3" id="transactionID">{item.transactionID}</td>
+								<td class="t-5 fs85 p-3">{item.type}</td>
+								<td class="t-5 fs85 p-3">
 									{#if item.description}
-										To <span class="bg-default b-r px-2 py-1 t-6 fs80">{item.description}</span>
+										To <span class="bg-default b-r t-6 fs80 px-2 py-1">{item.description}</span>
 									{:else}
 										{item.name}
 									{/if}
 								</td>
-								<td class="p-3 text-right t-5 fs85">{item.transAmount ? FormatString.Currency(item.transAmount) : '--'}</td>
-								<td class="p-3 text-right t-6 fs85">{formatFee(item.amount)}</td>
+								<td class="t-5 fs85 p-3 text-right">{item.transAmount ? FormatString.Currency(item.transAmount) : '--'}</td>
+								<td class="t-6 fs85 p-3 text-right">{formatFee(item.amount)}</td>
 							</tr>
 							{#if $SettingsInterface.data.transactionID == item.transactionID && $SettingsInterface.data.singleTransaction}
 								<tr class="bg-light">
 									<td colspan="7" class="p-4">
-										<div class="mb-2 t-6 font-semibold">Transaction Details</div>
-										<div class="bg-white b-r overflow-hidden">
+										<div class="t-6 mb-2 font-semibold">Transaction Details</div>
+										<div class="b-r overflow-hidden bg-white">
 											<table class="w-full!">
 												<thead class="bg-frame">
 													<tr>
-														<th class="p-2 text-left t-6 fs80">Type</th>
-														<th class="p-2 text-left t-6 fs80">Cost</th>
-														<th class="p-2 text-left t-6 fs80">From</th>
-														<th class="p-2 text-left t-6 fs80">To</th>
+														<th class="t-6 fs80 p-2 text-left">Type</th>
+														<th class="t-6 fs80 p-2 text-left">Cost</th>
+														<th class="t-6 fs80 p-2 text-left">From</th>
+														<th class="t-6 fs80 p-2 text-left">To</th>
 													</tr>
 												</thead>
 												<tbody>
 													{#each $SettingsInterface.data.singleTransaction.transactions as singleItem}
 														<tr class="bb-1 b-light">
-															<td class="p-2 t-5 fs80">{singleItem.Type}</td>
-															<td class="p-2 t-5 fs80">{singleItem.Cost}</td>
-															<td class="p-2 t-5 fs80">{singleItem.From || '--'}</td>
-															<td class="p-2 t-5 fs80">{singleItem.To || '--'}</td>
+															<td class="t-5 fs80 p-2">{singleItem.Type}</td>
+															<td class="t-5 fs80 p-2">{singleItem.Cost}</td>
+															<td class="t-5 fs80 p-2">{singleItem.From || '--'}</td>
+															<td class="t-5 fs80 p-2">{singleItem.To || '--'}</td>
 														</tr>
 													{/each}
 												</tbody>
@@ -324,7 +324,7 @@
 				{:else}
 					<tbody>
 						<tr>
-							<td colspan="7" class="p-4 text-center t-5">No transactions found</td>
+							<td colspan="7" class="t-5 p-4 text-center">No transactions found</td>
 						</tr>
 					</tbody>
 				{/if}
@@ -334,7 +334,7 @@
 		<div class="flex flex-col gap-2">
 			{#if $SettingsInterface.states.loadingTransactions}
 				{#each Array.from({ length: 5 }) as _, index}
-					<div class="bg-white b-r p-3 ss">
+					<div class="b-r ss bg-white p-3">
 						<ContentLoader width="100%" height="80">
 							<rect x="0" y="10" rx="3" ry="3" width="30%" height="10" />
 							<rect x="0" y="30" rx="3" ry="3" width="40%" height="12" />
@@ -346,7 +346,7 @@
 			{:else if $SettingsInterface.data.transactions && $SettingsInterface.data.transactions.length > 0}
 				{#each $SettingsInterface.data.transactions as item, i}
 					<div
-						class="bg-white b-r p-3 ss c-p"
+						class="b-r ss c-p bg-white p-3"
 						role="button"
 						tabindex="0"
 						on:click={(e) => handleClickWeb({ fullTR: { querySelector: () => ({ textContent: item.transactionID }) } })}
@@ -355,11 +355,11 @@
 						}}
 					>
 						<div class="mb-2 flex items-start justify-between gap-2">
-							<div class="flex flex-col gap-1 flex-1">
+							<div class="flex flex-1 flex-col gap-1">
 								<span class="fs80 t-5">{FormatString.Date(item.createDate)}</span>
 								<span class="fs90 t-6 font-semibold">{item.type}</span>
 							</div>
-							<div class="flex items-center gap-2 shrink-0">
+							<div class="flex shrink-0 items-center gap-2">
 								<span class="fs90 t-6 font-semibold">{formatFee(item.amount)}</span>
 								<SvgIcon icon={$SettingsInterface.data.transactionID == item.transactionID ? 'arrow-up' : 'arrow-down'} size={14} className="t-4" />
 							</div>
@@ -373,7 +373,7 @@
 								<span class="fs80 t-5">Recipient:</span>
 								<span class="fs80 t-5 text-right">
 									{#if item.description}
-										To <span class="bg-default b-r px-1 py-0.5 t-6">{item.description}</span>
+										To <span class="bg-default b-r t-6 px-1 py-0.5">{item.description}</span>
 									{:else}
 										{item.name}
 									{/if}
@@ -387,8 +387,8 @@
 							</div>
 						{/if}
 						{#if $SettingsInterface.data.transactionID == item.transactionID && $SettingsInterface.data.singleTransaction}
-							<div class="mt-3 pt-3 bt-1 b-light">
-								<div class="mb-2 t-6 font-semibold fs85">Transaction Details</div>
+							<div class="bt-1 b-light mt-3 pt-3">
+								<div class="t-6 fs85 mb-2 font-semibold">Transaction Details</div>
 								<div class="flex flex-col gap-2">
 									{#each $SettingsInterface.data.singleTransaction.transactions as singleItem}
 										<div class="bg-frame b-r p-2">
@@ -420,7 +420,7 @@
 					</div>
 				{/each}
 			{:else}
-				<div class="bg-white b-r p-4 text-center t-5 ss">No transactions found</div>
+				<div class="b-r t-5 ss bg-white p-4 text-center">No transactions found</div>
 			{/if}
 		</div>
 	{/if}
@@ -442,7 +442,7 @@
 		{#if $accountInformation.incomingGasWallet}
 			<div class="bg-default b-r relative mb-4 p-4">
 				<div class="mb-3 flex items-center gap-2">
-					<div class="bg-primary-soft b-r flex items-center justify-center p-2 shrink-0">
+					<div class="bg-primary-soft b-r flex shrink-0 items-center justify-center p-2">
 						<SvgIcon icon="outline/wallet" size={18} className="text-primary" />
 					</div>
 					<div class="flex flex-col">
@@ -452,7 +452,7 @@
 
 				<div class="bg-frame b-r mb-3 p-3">
 					<span class="fs80 t-5 db mb-2">Deposit Address</span>
-					<div class="flex items-center gap-1.5 min-w-0">
+					<div class="flex min-w-0 items-center gap-1.5">
 						<SvgIcon coinCode="USDC" size={18} className="text-primary shrink-0" showCoinCode={false} />
 						<div class="min-w-0 flex-1">
 							<WalletAddress address={$accountInformation.incomingGasWallet} coinCode="USDC" network="ETH" className="fs100 t-6" iconSize={14} />
@@ -553,10 +553,10 @@
 			{#if amount}
 				<span class="flex justify-between">
 					<p>
-						Current balance: <span class="font-bold">{FormatString.Currency($escrow)}</span>
+						Current balance: <span class="font-bold">{FormatString.Currency(number($escrow))}</span>
 					</p>
 					<p>
-						After replenishment: <span class="font-bold">{FormatString.Currency($escrow + number(amount))}</span>
+						After replenishment: <span class="font-bold">{FormatString.Currency(number($escrow) + number(amount))}</span>
 					</p>
 				</span>
 			{/if}
@@ -580,7 +580,7 @@
 	>
 		<div class="bg-default b-r relative mb-4 p-4">
 			<div class="mb-3 flex items-center gap-2">
-				<div class="bg-primary-soft b-r flex items-center justify-center p-2 shrink-0">
+				<div class="bg-primary-soft b-r flex shrink-0 items-center justify-center p-2">
 					<SvgIcon icon="outline/wallet" size={18} className="text-primary" />
 				</div>
 				<div class="flex flex-col">
@@ -591,7 +591,7 @@
 
 			<div class="bg-frame b-r mb-3 p-3">
 				<span class="fs80 t-5 db mb-2">Deposit Address</span>
-				<div class="flex items-center gap-1.5 min-w-0">
+				<div class="flex min-w-0 items-center gap-1.5">
 					<SvgIcon coinCode="ETH" size={18} className="text-primary shrink-0" showCoinCode={false} />
 					<div class="min-w-0 flex-1">
 						<WalletAddress address={$accountInformation.replenishGasWallet} coinCode="ETH" network="ETH" className="fs100 t-6" iconSize={14} />
@@ -687,7 +687,7 @@
 			{#if gasAmount}
 				<span class="flex justify-between">
 					<p>
-						Current balance: <span class="font-bold">{FormatString.Currency($accountInformation.replenishGasWalletBalanceFiat)}</span>
+						Current balance: <span class="font-bold">{FormatString.Currency(number($accountInformation.replenishGasWalletBalanceFiat))}</span>
 					</p>
 					<p>
 						After funding: <span class="font-bold">{FormatString.Currency(number($accountInformation.replenishGasWalletBalanceFiat) + number(gasAmount))}</span>

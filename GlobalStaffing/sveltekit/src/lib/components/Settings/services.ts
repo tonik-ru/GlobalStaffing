@@ -2,7 +2,7 @@ import { eApprovalRuleType } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
 import clone from 'just-clone';
 import fetch from '$lib/services/utilities/fetch';
-import { accountInformation, storeUpdate, UpdateStore, authenticate } from '$lib/services/utilities/stores';
+import { accountInformation, storeUpdate, UpdateStore, authenticate, authenticateReset } from '$lib/services/utilities/stores';
 import { switchUser } from '../Login/services';
 import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
@@ -251,12 +251,21 @@ export class Settings {
 		if (store_data) {
 			customer = _SettingsInterface.data.customer;
 		}
-		const response = await fetch.POSTJSON('saveCustomer', { customer: customer });
-		if (response.ok) {
-			// _SettingsInterface.states.saveSuccess = true && !history;
-			recurringModals.hellobar_success({ open: true, type: 'success', title: 'Customer Saved Successfully' });
-			await this.getSettingsData(true);
+		const _authenticate = get(authenticate);
+		const authentication = _authenticate.payload;
+		const response = await fetch.POSTJSON('saveCustomer', { customer, authentication });
+		if (!response.ok) return;
+		const res: { authentication?: iUserAuthenticationResult; errors?: tDataItems } = await response.json().catch(() => ({}));
+		if (res?.authentication && !res.authentication.success) {
+			_authenticate.open = true;
+			_authenticate.response = res.authentication;
+			_authenticate.OnSubmitRun = async () => await this.saveCustomer(true, undefined, history);
+			await storeUpdate(authenticate, _authenticate);
+			return;
 		}
+		await authenticateReset();
+		await recurringModals.hellobar_success({ open: true, type: 'success', message: 'Billing information saved successfully' });
+		await this.getSettingsData(true);
 	};
 
 	saveCustomerSilent = async () => {

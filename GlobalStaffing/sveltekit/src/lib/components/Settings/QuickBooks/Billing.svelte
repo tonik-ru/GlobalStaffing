@@ -1,6 +1,6 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
-	import { Input, Dropdown, Button, Phone, ModalHandler } from '$lib/services/elements';
+	import { Input, Dropdown, Button, Phone, ModalHandler, Checkbox } from '$lib/services/elements';
 	import { Settings, SettingsInterface } from '../services';
 	import { getCountries, getStates } from '$lib/services/misc/getCountriesStates';
 	import { Regex } from '$lib/services/utilities/regex';
@@ -9,7 +9,8 @@
 	const coreSettings = new Settings();
 
 	let countries: any = [],
-		states: any;
+		states: any,
+		disclaimerConfirmed = false;
 
 	let isMounted = false;
 	onMount(async () => {
@@ -79,7 +80,20 @@
 				<Input id="kyc_zip" required type="text" pattern={Regex.Zip()} label="Zip *" bind:value={$SettingsInterface.data.customer.zip} />
 			</div>
 
-			<Button validate="billing" text="Save" className="px-5 mt-3" on:submit={() => coreSettings.saveCustomer(true)} />
+			<div class="bg-frame text-neutral fs95 lh-md t-5 border-default mt-4 mb-4 rounded border p-4">
+				<p class="mb-2">
+					Enter your full legal name (or your registered entity legal name for businesses) and a valid office address. This information is used to populate exchange-required beneficiary/recipient
+					fields (e.g., Travel Rule/whitelisting) for swaps, withdrawals, and other transfers, and must match the name/address on your exchange and KYC records.
+				</p>
+				<p class="mb-2">
+					We also use these details for accounting and booking integrations (e.g., QuickBooks Online), invoicing, invoices and receipts, and to support KYC/KYB, audits, and compliance reporting.
+					Inaccurate or incomplete details may cause failed transactions, rejected withdrawals, delayed payouts, or reporting errors.
+				</p>
+				<p class="mb-4">By saving, you confirm this information is current and accurate and you will update it if anything changes.</p>
+				<Checkbox size="" text="I confirm that the information above is current and accurate and I will update it if anything changes." bind:checked={disclaimerConfirmed} />
+			</div>
+
+			<Button validate="billing" text="Save Billing Information" className="px-5 mt-3" disabled={!disclaimerConfirmed} on:submit={() => coreSettings.saveCustomer(true)} />
 		</div>
 	</div>
 {/if}

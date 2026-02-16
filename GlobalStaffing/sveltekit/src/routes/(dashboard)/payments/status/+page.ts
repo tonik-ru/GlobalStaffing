@@ -1,14 +1,13 @@
 import type { PageLoad } from './$types';
 import { PaymentsStore } from '$lib/components/Payments3/services';
 import { get } from 'svelte/store';
-import { redirect } from '@sveltejs/kit';
-import { isProduction } from '$services/utilities/general';
+import { goto } from '$app/navigation';
+
 export const load = (async () => {
 	const paymentsStore = get(PaymentsStore);
-	// if (!paymentsStore.transactionResults?.transactionID && isProduction) {
-	// 	return redirect(302, '/payments');
-	// }
 	return {
-		allowScroll: true
+		allowScroll: true,
+		allowScrollMobile: true,
+		actionMobile: [{ icon: 'close', callback: () => goto('/') }]
 	} satisfies Route.Data;
 }) satisfies PageLoad;

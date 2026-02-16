@@ -19,7 +19,8 @@ import {
 	MPCSystemInterface,
 	MPCSystemInterfaceReset,
 	MPCMultipleTransactionsApprovalState,
-	MPCInterface
+	MPCInterface,
+	MPCKeysImportMethodInterface
 } from '$lib/components/MPC/services';
 import { MPCTransactionSign } from '$lib/components/Accounts/services';
 import { cancelMPCSignature, cancelTransaction } from '$lib/components/Transactions//services';
@@ -660,6 +661,7 @@ export class Approvals {
 									_MPCSystemInterface.signature.signingInProgress = false;
 									_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
 									_MPCSystemInterface.signature.signingItem = item;
+									await storeUpdate(MPCKeysImportMethodInterface, { trustDevice: false }, { replace: false });
 									return await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 								}
 							} else if (mpcMultipleTransactionsSuccess) {

@@ -291,11 +291,14 @@ export class MPCKeysImport {
 					incorrectCustomer += 1;
 					continue;
 				}
-				givenKeyPairNames.push(keyPairName.replace(/partyKeys-\d+-/, ''));
+				const shortName = keyPairName.replace(/partyKeys-\d+-/, '');
+				givenKeyPairNames.push(shortName);
 
 				const keyExists = storage.get(keyPairName);
 				if (!keyExists) {
-					if (storeKey && givenKeyPairNames.includes(seekKey)) {
+					const seekKeyShort = seekKey.replace(/^partyKeys-\d+-/, '') || seekKey;
+					const isMatchingKey = shortName === seekKeyShort || givenKeyPairNames.includes(seekKey);
+					if (storeKey && seekKey && isMatchingKey) {
 						storage.set(keyPairName, keyPair[1]);
 						await storage.setLocalForage(keyPairName, keyPair[1]);
 						imported += 1;
@@ -647,6 +650,7 @@ export class MPCKeyValidation {
 									_MPCSystemInterface.signature.signingSuccess = true;
 									await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 
+									await getAccounts({ cache: true, forceRerender: true, loader: true, forceNewCache: true });
 									const dashboardGroups = new DashboardGroups();
 									await dashboardGroups.initGroups();
 								} else {
@@ -738,6 +742,7 @@ export class MPCKeyValidationService {
 				if (app) {
 					const savedApp = await saveApp({ ...app, status: eStatus.Updated, coldStorageApproveBy: _accountInformation.uid });
 					if (savedApp) {
+						await getAccounts({ cache: true, forceRerender: true, loader: true, forceNewCache: true });
 						const dashboardGroups = new DashboardGroups();
 						await dashboardGroups.initGroups();
 					}

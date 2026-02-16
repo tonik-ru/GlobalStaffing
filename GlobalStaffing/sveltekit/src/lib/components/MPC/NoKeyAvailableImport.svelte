@@ -1,7 +1,8 @@
-<script context="module">
+<script context="module" lang="ts">
 	import { MPCKeysImportMethodInterface as mpcinterface } from './services';
 	import { get } from 'svelte/store';
-	export const importKey = async () => {
+export const importKey = async (config: { seekKey?: string; customerID?: number } = {}) => {
+	const { seekKey = '', customerID = undefined } = config;
 		const _MPCKeysImportMethodInterface = get(mpcinterface);
 		const _MPCKeysImport = new MPCKeysImport();
 		const keys = _MPCKeysImportMethodInterface.droppedFileEvent ? (_MPCKeysImportMethodInterface.droppedFileEvent.acceptedFiles ?? []) : [_MPCKeysImportMethodInterface.mpcKeyByClip.trim()];
@@ -9,16 +10,16 @@
 		const imported = await _MPCKeysImport.importKeys({
 			keys,
 			announceResult: false,
-			seekKey: '',
+		seekKey,
 			importedByFile: _MPCKeysImportMethodInterface.droppedFileEvent ? true : false,
-			storeKey: _MPCKeysImportMethodInterface.trustDevice
+		storeKey: _MPCKeysImportMethodInterface.trustDevice,
+		customerID
 		});
 		return imported;
 	};
 </script>
 
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import CubeLoader from '$lib/components/loaders/CubeLoader.svelte';
 	import AnimatedDots from '$lib/components/elements/AnimatedDots.svelte';
 	import { device } from '$lib/services/utilities/general';
@@ -47,13 +48,6 @@
 		allowProceed = false;
 	}
 	$: signingInProgress = $MPCSystemInterface?.signature?.signingInProgress ?? false;
-
-	onMount(() => {
-		if ($MPCSystemInterface.signature.signingRequestedByUser) {
-			// not signingRequestedByUser means user is importing key on his own from accounts area
-			$MPCKeysImportMethodInterface.trustDevice = false;
-		}
-	});
 
 	const dropped = (e?) => {
 		const keys = e ? (e?.acceptedFiles ?? []) : [$MPCKeysImportMethodInterface.mpcKeyByClip.trim()];

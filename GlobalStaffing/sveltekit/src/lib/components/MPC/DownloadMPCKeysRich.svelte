@@ -80,13 +80,11 @@
 	};
 
 	const handleSign = async (accountID: number) => {
-		const key = await importKey();
-		if (!key) return await signFailedMessage();
-		// const _DownloadMPCKeyInterface = get(DownloadMPCKeyInterface);
-		// const account = _DownloadMPCKeyInterface.account?.account ?? undefined;
 		const accounts = await getAccounts();
 		const account = accounts.find((a) => a.id === accountID) ?? undefined;
 		if (!account) return await _recurringModals.hellobar_error({ open: true, type: 'error', title: 'Issue verifying signature, please try again' });
+		const key = await importKey({ seekKey: account.coldStorageID });
+		if (!key) return await signFailedMessage();
 		const mpcKeyValidation = new MPCKeyValidation();
 		const message = await mpcKeyValidation.mpcKeyValidationGetMessage(account.address ?? '');
 		const start = await mpcKeyValidation.mpcKeyValidationStartSigning(message, key);

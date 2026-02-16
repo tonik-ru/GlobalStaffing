@@ -291,9 +291,8 @@ export class PaymentsBase {
 		const stableToStable = isStableCoin(state.transaction?.fromCoin.coinCode ?? '') && isStableCoin(state.transaction?.toCoin.coinCode ?? '');
 		const isFromAutoReplenish = fromAccount?.autoReplenish && initial && state.ui.wizardType !== eWizardType.Invoices && state.transaction.exchangeProviderType === eExchangeProviderType.Defi;
 		if (isFromAutoReplenish) {
-			// DEFI optimized
 			state.transaction.speed = 10;
-		} else {
+		} else if (initial) {
 			state.transaction.speed = 3;
 		}
 		if (!userChangedSlippage) {
