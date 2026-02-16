@@ -27,6 +27,7 @@ Imports GlobalStaffingCrypto.Core.Cache
 Imports Nethereum.RPC.Eth.Blocks
 Imports GlobalStaffingCrypto.Services
 Imports Nett
+Imports Nethereum.Signer
 
 Public Class EthBase
 
@@ -421,6 +422,25 @@ Public Class EthBase
         Finally
             NodeAccessLimit.Release(1)
         End Try
+    End Function
+
+    Public Async Function SignMessage(privateKey As String, signingHash As Byte(), Optional mpcSigData As MpcSignatureData = Nothing) As Task(Of EthECDSASignature)
+        Dim msgHex = signingHash.ToHex(False)
+        Dim mpcSigner = New EthExternalServiceSigner(ApiClientFactory.GetSignerApiClient(), privateKey, CreateSigningTransferEvent(msgHex, mpcSigData))
+        Return Await mpcSigner.SignAsync(signingHash)
+    End Function
+
+    Private Shared Function CreateSigningTransferEvent(msgHex As String, mpcSigData As MpcSignatureData) As TransferEvent
+        Dim te As New TransferEvent With {
+            .MpcSignatureData = If(mpcSigData, New MpcSignatureData With {
+                .MessageToSign = msgHex,
+                .CreateDate = DateTime.Now,
+                .SessionUuid = Guid.NewGuid().ToString(),
+                .ClientStartedSigning = True
+            }),
+            .RawTx = msgHex
+        }
+        Return te
     End Function
 
     Public Async Function SignTransaction(coin As CryptoCoin, privateKey As String, te As TransferEvent) As Task(Of TransferEvent)
@@ -1816,7 +1836,6 @@ Public Class EthBase
             ret.Nonce = T.Nonce.Value
             ret.amount = T.Value.Value
             ret.From = T.From
-            ret.LogIndex = CInt(tr?.TransactionIndex.ToUlong())
             If ret.blockNum > 0 Then
                 Dim blocks As HexBigInteger
                 Await Log("GetTransactionDetailsAsync").ConfigureAwait(False)

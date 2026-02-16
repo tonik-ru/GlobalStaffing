@@ -362,6 +362,7 @@
     <Compile Include="NodeNotReadyException.vb" />
     <Compile Include="NotSignedYetException.vb" />
     <Compile Include="SendTxLogRecord.vb" />
+    <Compile Include="Services\CowSwapService.vb" />
     <Compile Include="Services\IWyreApiKeyService.vb" />
     <Compile Include="Services\IWyreWalletService.vb" />
     <Compile Include="Services\ServiceFactory.vb" />
