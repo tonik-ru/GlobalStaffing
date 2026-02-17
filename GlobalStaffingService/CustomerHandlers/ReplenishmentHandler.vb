@@ -439,7 +439,7 @@ Public Class ReplenishmentHandler
                     Dim detail = T.Details?.LastOrDefault(Function(x) x.transactionID = T.id AndAlso x.intermediateID = tiID AndAlso x.reserveID = trID AndAlso x.investID = iID AndAlso x.isGas)
                     Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, GlobalStaffing.eTransactionStatus.Complete, detail).ConfigureAwait(False)
 
-                    If detail IsNot Nothing AndAlso detail.GasFiat <> 0 AndAlso detail.fromWallet.ToLower = replenishment?.FromAddress.ToLower Then
+                    If detail IsNot Nothing AndAlso detail.GasFiat <> 0 AndAlso detail.fromWallet.ToLower = replenishment?.FromAddress?.ToLower Then
                         Try
                             Dim filed = -(detail.GasUsed * SessionBasket.GasReplenishSpendingUnitPrice(replCoin.CoinCode, replCoin.Network) + detail.GasFiat) - If(replenishmentConfig.ReplenishmentType <> eReplenishmentType.Reserve, amountFiat, 0)
                             Await PendingTransactionHandler.InsertTransactionFeeAsync(detail.customerID, T.id, 0, -detail.GasFiat - amountFiat, filed, GlobalStaffing.eTransactrionFeeType.Gas, result.TxID, 0, 0).ConfigureAwait(False)
