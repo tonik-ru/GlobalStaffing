@@ -19,6 +19,8 @@ Public Class appTransferRule
         lastRunDate = Common.ConvertDate(r("lastRunDate"))
         approveDate = Common.ConvertDate(r("approveDate"))
         exchangeProviderAppID = Common.ConvertInteger(r("exchangeProviderAppID"))
+        allowSystemExchange = GlobalStaffing.Common.ConvertBoolean(r("allowSystemExchange"))
+        exchangeProviderDefaultAppID = Common.ConvertInteger(r("exchangeProviderDefaultAppID"))
 
         If r.Table.Columns.Contains("lastCheckDate") Then 'called from service handler
             appGroupID = GlobalStaffing.Common.ConvertInteger(r("appGroupID"))
@@ -63,6 +65,8 @@ Public Class appTransferRule
     Public Property appID As Integer
     Public Property appGroupID As Integer
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property customerID As Integer
+    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property allowSystemExchange As Boolean
+    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property exchangeProviderDefaultAppID As Integer
     Public Property minBalanceFiat As Decimal
     Public Property maxBalanceFiat As Decimal
     Public Property transferAmountFiat As Decimal

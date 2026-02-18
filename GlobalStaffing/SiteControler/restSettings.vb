@@ -344,12 +344,12 @@ Public Class restSettings
         'Dim tempKeyID As String = ""
         'Dim refundKeyID As String = ""
 
-        If output.authentication Is Nothing Then
+        If output.authentication Is Nothing AndAlso req.authentication IsNot Nothing Then
             Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "SaveCustomer", 0, "Authentication Needed")
             output.authentication = auth
         End If
 
-        If output.authentication.success Then
+        If output.authentication Is Nothing OrElse output.authentication.success Then
             If superUser Then
                 'If customer.entryWalletPrivateKey <> "" Then
                 '    Dim vault As New DataManager(Nothing) With {

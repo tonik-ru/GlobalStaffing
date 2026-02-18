@@ -200,6 +200,13 @@ Public Class TransferRuleHandler
                                 If rule.exchangeProviderAppID > 0 Then
                                     params.Add(New SqlParameter("@exchangeProviderAppID", rule.exchangeProviderAppID))
                                     params.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.UserExchange))
+                                ElseIf rule.exchangeProviderDefaultAppID > 0 Then
+                                    params.Add(New SqlParameter("@exchangeProviderAppID", rule.exchangeProviderDefaultAppID))
+                                    params.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.UserExchange))
+                                ElseIf rule.allowSystemExchange Then
+                                    params.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
+                                Else
+                                    params.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.Defi))
                                 End If
                             End If
 

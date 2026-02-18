@@ -12457,10 +12457,13 @@ as
 		'billPay' = case when ids.billAccID > 0 then 1 else 0 end,
 		'versionStamp' = convert(bigint,r.versionStamp),
 		r.approveDate,
-		r.exchangeProviderAppID 
+		r.exchangeProviderAppID,
+		c.allowSystemExchange,
+		'exchangeProviderDefaultAppID' = c.exchangeProviderAppID 
 	from customerTransferRule r 
 			inner join @ids as ids on r.id = ids.id 
-	where deleteDate is null
+			inner join customer c on c.id = r.customerID 
+	where r.deleteDate is null
 
 	select t.*
 	from customerTransferRuleTarget t 

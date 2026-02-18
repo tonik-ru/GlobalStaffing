@@ -348,6 +348,9 @@ Public Class Customer
             ElseIf rr("bbWallet").ToString <> "" AndAlso Me.allowLevel2 = False AndAlso Common.ConvertInteger(rr("lockedType")) <> eAppLockType.NftStorage Then
                 'hide primary bbWallet if L2 not allowed
                 Continue For
+            ElseIf Me.allowHotWallet = False AndAlso rr("coldStorageID").ToString = "" Then
+                'hide hot wallets if its not allowed
+                Continue For
             End If
 
             Dim address As String

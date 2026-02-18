@@ -837,7 +837,7 @@ Public Class restTransactions
         Dim WalletFrom As Account = Nothing
         Dim WalletTo As Account = Nothing
         Dim appFromR As DataRow = Nothing
-        Dim appFrom As App
+        Dim appFrom As App = Nothing
         Dim Profile As DestinationProfile = Nothing
         Dim allReceivingFee As Boolean
         Dim type As GlobalStaffing.eTransactionType
@@ -847,11 +847,13 @@ Public Class restTransactions
         ElseIf ActiveCustomer.allowLevel2 Then
             WalletFrom = ActiveCustomer.EntryWallet
         End If
-        appFromR = SessionBasket.Apps.Select("id = " & WalletFrom.AppID)(0)
-        appFrom = New App(appFromR)
-        If WalletFrom.Type = eAccountType.Exchange Then
-            If appFrom.exchangeID = eExchangeType.SendWyre Then 'wyre withdraw fees are always included into amount
-                allReceivingFee = True
+        If req.fromInvestPos Is Nothing Then
+            appFromR = SessionBasket.Apps.Select("id = " & WalletFrom.AppID)(0)
+            appFrom = New App(appFromR)
+            If WalletFrom.Type = eAccountType.Exchange Then
+                If appFrom.exchangeID = eExchangeType.SendWyre Then 'wyre withdraw fees are always included into amount
+                    allReceivingFee = True
+                End If
             End If
         End If
 
