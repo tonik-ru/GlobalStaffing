@@ -715,9 +715,15 @@ Public Class restNFT
                     For Each miningCoin In miningCoins
                         Dim R = SessionBasket.Apps(req.owners(0).customerID).Select($"bankID='{miningCoin.depositAddress}'")
                         If R IsNot Nothing Then
+                            params.Clear()
+                            params.Add(New SqlParameter("@nftid", output.nftID))
+                            params.Add(New SqlParameter("@appid", Common.ConvertInteger(R("id"))))
+                            DT = DB.ExecuteDT(CN, "spSaveCustomerAppNftDeposit", params.ToArray)
+
                             miningCoin.depositAppId = Common.ConvertInteger(R("id"))
                         End If
                     Next
+                    SessionBasket.Apps(req.owners(0).customerID) = Nothing
                 End If
 
                 'attach images to assets
