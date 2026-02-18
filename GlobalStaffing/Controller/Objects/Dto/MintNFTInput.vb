@@ -12,6 +12,8 @@
     Public Property locRemoteCost As Decimal
     Public Property locOnsiteCost As Decimal
     Public Property locAdminCost As Decimal
+
+    Public Property coins As List(Of MiningCoin)
 End Class
 
 Public Class AddNFTAssetsInput

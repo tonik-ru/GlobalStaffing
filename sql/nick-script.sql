@@ -11356,7 +11356,7 @@ ALTER proc [dbo].[spSaveInvoiceLine]
 @groupName nvarchar(100) = null,
 @startDate datetime = null, 
 @endDate datetime = null, 
-@indexValue decimal(9,2) = null,
+@indexValue decimal(12,2) = null,
 @indexValue2 decimal(20,4) = null,
 @indexValue3 decimal(20,4) = null,
 @indexValue4 decimal(20,4) = null

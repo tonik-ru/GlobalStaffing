@@ -461,32 +461,52 @@ Public Class restNFT
             Dim dtOwners As DataTable
             Dim output As New MintNFTResult With {.owners = New List(Of NFTOwner2)}
             Dim miningCoins As New List(Of MiningCoin)
+            Dim predefinedDepositAddresses As Boolean = False
 
-            If req.assets.FirstOrDefault(Function(x) x.Name.ToUpper = "L7") IsNot Nothing _
+            If req.coins?.Count > 0 Then
+                If req.coins.FirstOrDefault(Function(x) x.depositAddress = "") IsNot Nothing Then
+                    Throw New gsException("deposit addresses required for predefined coins")
+                Else
+                    predefinedDepositAddresses = True
+                End If
+
+                miningCoins.AddRange(req.coins)
+                If miningCoins.FirstOrDefault(Function(x) x.coinCode = "LTC") IsNot Nothing Then
+                    req.name = "LTC-DOGE"
+                ElseIf miningCoins.FirstOrDefault(Function(x) x.coinCode = "KAS") IsNot Nothing Then
+                    req.name = "KAS"
+                ElseIf miningCoins.FirstOrDefault(Function(x) x.coinCode = "KDA") IsNot Nothing Then
+                    req.name = "KDA"
+                Else
+                    req.name = "BTC"
+                End If
+            Else
+                If req.assets.FirstOrDefault(Function(x) x.Name.ToUpper = "L7") IsNot Nothing _
                     OrElse req.assets.FirstOrDefault(Function(x) x.Name.ToUpper = "L9") IsNot Nothing _
                     OrElse req.assets.FirstOrDefault(Function(x) x.Name.ToUpper = "DG1") IsNot Nothing Then
 
-                miningCoins.Add(New MiningCoin With {.coinCode = "LTC", .network = "LTC"})
-                miningCoins.Add(New MiningCoin With {.coinCode = "DOGE", .network = "DOGE"})
+                    miningCoins.Add(New MiningCoin With {.coinCode = "LTC", .network = "LTC"})
+                    miningCoins.Add(New MiningCoin With {.coinCode = "DOGE", .network = "DOGE"})
 
-                miningCoins.Add(New MiningCoin With {.coinCode = "LKY", .network = "LKY"})
-                miningCoins.Add(New MiningCoin With {.coinCode = "JKC", .network = "JKC"})
-                miningCoins.Add(New MiningCoin With {.coinCode = "PEP", .network = "PEP"})
+                    miningCoins.Add(New MiningCoin With {.coinCode = "LKY", .network = "LKY"})
+                    miningCoins.Add(New MiningCoin With {.coinCode = "JKC", .network = "JKC"})
+                    miningCoins.Add(New MiningCoin With {.coinCode = "PEP", .network = "PEP"})
 
-                req.name = "LTC-DOGE"
-            ElseIf req.nftType = Models.eNftContractType.eZil Then
-                miningCoins.Add(New MiningCoin With {.coinCode = "ETC", .network = "ETC"})
-                miningCoins.Add(New MiningCoin With {.coinCode = "ZIL", .network = "ZIL"})
-                req.name = "ETC-ZIL"
-            ElseIf req.assets.FirstOrDefault(Function(x) x.Name.ToUpper = "KA3") IsNot Nothing Then
-                miningCoins.Add(New MiningCoin With {.coinCode = "KDA", .network = "KDA"})
-                req.name = "KDA"
-            ElseIf req.assets.FirstOrDefault(Function(x) x.Name.ToUpper = "KS5") IsNot Nothing Then
-                miningCoins.Add(New MiningCoin With {.coinCode = "KAS", .network = "KAS"})
-                req.name = "KAS"
-            Else
-                miningCoins.Add(New MiningCoin With {.coinCode = "BTC", .network = "BTC"})
-                req.name = "BTC"
+                    req.name = "LTC-DOGE"
+                ElseIf req.nftType = Models.eNftContractType.eZil Then
+                    miningCoins.Add(New MiningCoin With {.coinCode = "ETC", .network = "ETC"})
+                    miningCoins.Add(New MiningCoin With {.coinCode = "ZIL", .network = "ZIL"})
+                    req.name = "ETC-ZIL"
+                ElseIf req.assets.FirstOrDefault(Function(x) x.Name.ToUpper = "KA3") IsNot Nothing Then
+                    miningCoins.Add(New MiningCoin With {.coinCode = "KDA", .network = "KDA"})
+                    req.name = "KDA"
+                ElseIf req.assets.FirstOrDefault(Function(x) x.Name.ToUpper = "KS5") IsNot Nothing Then
+                    miningCoins.Add(New MiningCoin With {.coinCode = "KAS", .network = "KAS"})
+                    req.name = "KAS"
+                Else
+                    miningCoins.Add(New MiningCoin With {.coinCode = "BTC", .network = "BTC"})
+                    req.name = "BTC"
+                End If
             End If
 
 
@@ -683,13 +703,22 @@ Public Class restNFT
 
                 output.depositAddresses = New List(Of DataItem)
 
-                For Each miningCoin In miningCoins
-                    Dim coin = New CryptoCoin() With {.CoinCode = miningCoin.coinCode, .Network = miningCoin.network}
+                If predefinedDepositAddresses = False Then
+                    For Each miningCoin In miningCoins
+                        Dim coin = New CryptoCoin() With {.CoinCode = miningCoin.coinCode, .Network = miningCoin.network}
 
-                    Dim da = AddCoinToNFTnonBB(req.owners(0).customerID, output.nftID, CN, ids, names, miningCoin)
-                    output.depositAddresses.Add(da)
-                Next
-                SessionBasket.Apps(req.owners(0).customerID) = Nothing
+                        Dim da = AddCoinToNFTnonBB(req.owners(0).customerID, output.nftID, CN, ids, names, miningCoin)
+                        output.depositAddresses.Add(da)
+                    Next
+                    SessionBasket.Apps(req.owners(0).customerID) = Nothing
+                Else
+                    For Each miningCoin In miningCoins
+                        Dim R = SessionBasket.Apps(req.owners(0).customerID).Select($"bankID='{miningCoin.depositAddress}'")
+                        If R IsNot Nothing Then
+                            miningCoin.depositAppId = Common.ConvertInteger(R("id"))
+                        End If
+                    Next
+                End If
 
                 'attach images to assets
                 'For Each R As DataRow In dsNFT.Tables("details").Rows

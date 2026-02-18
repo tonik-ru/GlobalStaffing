@@ -920,17 +920,10 @@ Public Class restTransactions
         End If
 
 
-        Dim CoinFrom = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode & "-" & WalletFrom.Network OrElse (x.Key = "USDC-ETH" AndAlso WalletFrom.Type = eAccountType.Exchange)).Value 'wyre account (Exchange) need to extract USDC
+        Dim CoinFrom As CryptoCoin = Nothing
         Dim CoinTo As GlobalStaffingCrypto.CryptoCoin = Nothing
-        Dim CoinCurrency As GlobalStaffingCrypto.CryptoCoin
+        Dim CoinCurrency As GlobalStaffingCrypto.CryptoCoin = Nothing
 
-        If req.coinCurrency Is Nothing Then
-            CoinCurrency = CoinFrom
-        ElseIf req.coinCurrency.coinCode = "USD" Then
-            CoinCurrency = ActiveCustomer.Coin("USDC", "ETH")
-        Else
-            CoinCurrency = ActiveCustomer.Coin(req.coinCurrency.coinCode, req.coinCurrency.network, True)
-        End If
 
         If WalletTo IsNot Nothing Then
             CoinTo = ActiveCustomer.Coin(If(WalletTo.CoinCode = "USD" OrElse WalletTo.CoinCode = "", "USDC", WalletTo.CoinCode), WalletTo.Network)
@@ -1010,6 +1003,16 @@ Public Class restTransactions
                     End If
                 End If
             End If
+        End If
+
+        CoinFrom = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode & "-" & WalletFrom.Network OrElse (x.Key = "USDC-ETH" AndAlso WalletFrom.Type = eAccountType.Exchange)).Value 'wyre account (Exchange) need to extract USDC
+
+        If req.coinCurrency Is Nothing Then
+            CoinCurrency = CoinFrom
+        ElseIf req.coinCurrency.coinCode = "USD" Then
+            CoinCurrency = ActiveCustomer.Coin("USDC", "ETH")
+        Else
+            CoinCurrency = ActiveCustomer.Coin(req.coinCurrency.coinCode, req.coinCurrency.network, True)
         End If
 
         Dim usdcAmount As Decimal
