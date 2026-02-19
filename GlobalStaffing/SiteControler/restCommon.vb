@@ -289,7 +289,11 @@ Public Class restCommon
             Case "GBP-"
                 output.currencyFormat = "£x"
         End Select
-        output.locale = Web.HttpContext.Current.Request.UserLanguages.First
+        Try
+            output.locale = Web.HttpContext.Current.Request.UserLanguages.First
+        Catch ex As Exception
+            output.locale = ""
+        End Try
         output.decimals = New Globalization.CultureInfo(output.locale).NumberFormat.CurrencyDecimalSeparator
         output.thousands = New Globalization.CultureInfo(output.locale).NumberFormat.CurrencyGroupSeparator
         output.theme = SessionBasket.CurrentTheme("").ID
