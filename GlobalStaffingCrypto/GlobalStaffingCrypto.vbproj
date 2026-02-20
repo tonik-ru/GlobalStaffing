@@ -341,6 +341,10 @@
     <Compile Include="BlockchainAccess\IBlockchainAccess.vb" />
     <Compile Include="FeeSuggestion1559.vb" />
     <Compile Include="LostTransactionException.vb" />
+    <Compile Include="Models\CowDTO\CowMesageDto.vb" />
+    <Compile Include="Models\CowDTO\CowMsgDto.vb" />
+    <Compile Include="Models\CowDTO\CowRawTxDto.vb" />
+    <Compile Include="Models\CowDTO\QuoteResponseDto.vb" />
     <Compile Include="Models\ExtData.vb" />
     <Compile Include="Models\MintNftRequestData.vb" />
     <Compile Include="Models\ObjectMapper.vb" />

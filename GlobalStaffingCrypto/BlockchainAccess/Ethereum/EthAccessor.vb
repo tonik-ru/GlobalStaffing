@@ -62,7 +62,11 @@ Namespace BlockchainAccess.Ethereum
                 End If
                 Dim te As TransferEvent
                 If Not String.IsNullOrEmpty(signerKey) Then
-                    te = Await _ethMultiSig.SendMultisigAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, Nonce:=If(Nonce Is Nothing, Nothing, New HexBigInteger(Nonce.Value)), gasLimit:=If(gasLimit Is Nothing, Nothing, New HexBigInteger(gasLimit.Value))).ConfigureAwait(False)
+                    If signerKey.ToLower = "cowswap" Then
+                        te = Await _eth.PrepareCowSwapAsync(fromAddress, privateKey, coin, amount, Nonce)
+                    Else
+                        te = Await _ethMultiSig.SendMultisigAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, Nonce:=If(Nonce Is Nothing, Nothing, New HexBigInteger(Nonce.Value)), gasLimit:=If(gasLimit Is Nothing, Nothing, New HexBigInteger(gasLimit.Value))).ConfigureAwait(False)
+                    End If
                 Else
                     te = Await _eth.PrepareSendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed, Nonce:=If(Nonce Is Nothing, Nothing, New HexBigInteger(Nonce.Value)), gasLimit:=If(gasLimit Is Nothing, Nothing, New HexBigInteger(gasLimit.Value))).ConfigureAwait(False)
                 End If

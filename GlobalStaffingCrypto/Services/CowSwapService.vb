@@ -16,10 +16,11 @@ Imports Nethereum.Util
 Imports Nethereum.Web3
 Imports Newtonsoft.Json
 Imports Newtonsoft.Json.Serialization
+Imports stellar_dotnet_sdk
 
 Namespace CowSwapService
     Public Class CowSwapService
-        Private ReadOnly _eth As ExtEthPubic
+        Private ReadOnly _web3 As Web3
         Private ReadOnly _slippageBips As BigInteger
         Private ReadOnly API_BASE_URL As String = "https://api.cow.fi/mainnet/api/v1"
 
@@ -27,73 +28,45 @@ Namespace CowSwapService
         Const USDC_ADDRESS As String = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
         Const ETH_ADDRESS As String = "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE"
 
-        Private Const CHAIN_ID As Integer = 11155111
+        Private Const CHAIN_ID As Integer = 1
 
         ' Spender for Permit
         Const COW_VAULT_RELAYER As String = "0xC92E8bdf79f0507f65a392B0ab4667716BFE0110"
         ' VerifyingContract for Order
         Const COW_SETTLEMENT As String = "0x9008D19f58AAbD9eD0D60971565AA8510560ab41"
 
-        Sub New()
-            _eth = New ExtEthPubic()
-            _slippageBips = 50 ' 0.5%
+        Private ReadOnly _httpClient As HttpClient
+        Private ReadOnly _validForSeconds As Integer = 1800 ' 30 min
+
+
+        Sub New(web3 As Web3, Optional slippageBips As Integer = 50)
+            _slippageBips = New BigInteger(slippageBips) ' 0.5%
+            _httpClient = New HttpClient()
+            _web3 = web3
         End Sub
 
-        Public Async Function SwapUsdcToEth(walletAddress As String, sellAmount As BigInteger, privateKey As String, Optional mpcSigData As MpcSignatureData = Nothing) As Task(Of String)
-            Dim httpClient As New HttpClient()
-            Dim validForSeconds As Integer = 1800 ' 30 min
+        Public Async Function GetEstimateUsdcToEthRate(usdcAmount As BigInteger) As Task(Of QuoteResponseDto)
+            Dim innerRes = Await GetQuote(usdcAmount)
+            Return New QuoteResponseDto With {
+                    .BuyAmount = innerRes.BuyAmount,
+                    .BuyToken = innerRes.BuyToken
+            }
+            '.SellAmount = innerRes.SellAmount,
+            '.SellToken = innerRes.SellToken
+            '}
+        End Function
 
-            Dim allowanceHandler = _eth.GetWeb3.Eth.GetContractQueryHandler(Of AllowanceFunction)()
-            Dim currentAllowance = Await allowanceHandler.QueryAsync(Of BigInteger)(USDC_ADDRESS,
-                New AllowanceFunction With {.Owner = walletAddress, .Spender = COW_VAULT_RELAYER})
+        Public Async Function GetCowTxStatus(uId As String) As Task(Of String)
+            Dim statusResponse = Await _httpClient.GetAsync($"{API_BASE_URL}/orders/{uId}/status")
+            Dim statusRespString = Await statusResponse.Content.ReadAsStringAsync()
+            Dim statusRespObj = Newtonsoft.Json.JsonConvert.DeserializeObject(Of StatusResponse)(statusRespString)
+            Return statusRespObj.type
+        End Function
 
-            Dim needPermit As Boolean = currentAllowance < sellAmount
-            Dim permitCallData As String = Nothing
-
-            Dim signature As SignatureResult
-
-            If needPermit Then
-                ' ---------------------------------------------------------
-                ' STEP 1: PERMIT
-                ' ---------------------------------------------------------
-                Dim nonceHandler = _eth.GetWeb3.Eth.GetContractQueryHandler(Of NoncesFunction)()
-                Dim nonce = Await nonceHandler.QueryAsync(Of BigInteger)(USDC_ADDRESS, New NoncesFunction With {.Owner = walletAddress})
-
-                Dim permitDeadline As BigInteger = DateTimeOffset.UtcNow.ToUnixTimeSeconds() + validForSeconds
-                Dim maxInt As BigInteger = BigInteger.Parse("115792089237316195423570985008687907853269984665640564039457584007913129639935") ' max value
-
-                Dim permitMsg As New UsdcPermitMessage With {
-                    .Owner = walletAddress,
-                    .Spender = COW_VAULT_RELAYER,
-                    .Value = maxInt,
-                    .Nonce = nonce,
-                    .Deadline = permitDeadline
-                }
-
-                ' 2. Calculate Hash (EIP-712)
-                Dim permitHash = GetEip712Hash(permitMsg, USDC_ADDRESS, "USD Coin", "2")
-
-                ' 3. Sign Hash via MPC (Polling loop)
-                signature = Await SignHashWithMpcLoopAsync(permitHash, privateKey, mpcSigData)
-
-                ' 4. Create CallData
-                permitCallData = New PermitFunction With {
-                    .Owner = walletAddress,
-                    .Spender = COW_VAULT_RELAYER,
-                    .Value = maxInt,
-                    .Deadline = permitDeadline,
-                    .V = signature.V,
-                    .R = signature.R,
-                    .S = signature.S
-                }.GetCallData().ToHex(True)
-            End If
-
-            ' ---------------------------------------------------------
-            ' STEP 2: APPDATA
-            ' ---------------------------------------------------------
+        Protected Async Function GetQuote(usdcAmount As BigInteger, Optional walletAddress As String = "0xD711bD26Bf5B153001a7C0ACcb289782b6f775e9", Optional permitCallData As String = Nothing) As Task(Of QuoteResponseInnerDto) ' walletAddress has random defaul address
             Dim metaData As Object
 
-            If needPermit AndAlso Not String.IsNullOrEmpty(permitCallData) Then
+            If Not String.IsNullOrEmpty(permitCallData) Then
                 metaData = New With {
                     .hooks = New With {
                         .pre = {
@@ -126,10 +99,6 @@ Namespace CowSwapService
             Dim appDataHashBytes = New Sha3Keccack().CalculateHash(Encoding.UTF8.GetBytes(appDataJsonString))
             Dim appDataHashHex = appDataHashBytes.ToHex(True)
 
-            ' ---------------------------------------------------------
-            ' STEP 3: QUOTE
-            ' ---------------------------------------------------------
-
             Dim quoteReq = New With {
                 .sellToken = USDC_ADDRESS,
                 .buyToken = ETH_ADDRESS,
@@ -137,15 +106,15 @@ Namespace CowSwapService
                 .receiver = walletAddress,
                 .appData = appDataJsonString,
                 .appDataHash = appDataHashHex,
-                .sellAmountBeforeFee = sellAmount.ToString(),
+                .sellAmountBeforeFee = usdcAmount.ToString(),
                 .kind = "sell",
-                .validFor = validForSeconds,
+                .validFor = _validForSeconds,
                 .priceQuality = "optimal",
                 .signingScheme = "eip712"
             }
 
             Dim quoteContent = New StringContent(JsonConvert.SerializeObject(quoteReq), Encoding.UTF8, "application/json")
-            Dim quoteResponse = Await httpClient.PostAsync($"{API_BASE_URL}/quote", quoteContent)
+            Dim quoteResponse = Await _httpClient.PostAsync($"{API_BASE_URL}/quote", quoteContent)
             Dim quoteRespString = Await quoteResponse.Content.ReadAsStringAsync()
 
             If Not quoteResponse.IsSuccessStatusCode Then
@@ -156,60 +125,57 @@ Namespace CowSwapService
             Dim q = quoteObj.quote
 
             Dim buyAmount As BigInteger = BigInteger.Parse(q.buyAmount)
-            Dim bpsLimit As BigInteger = 10000
-            Dim buyAmountWithSlippage = (buyAmount * (bpsLimit - _slippageBips)) / bpsLimit
+            Dim sellAmount As BigInteger = BigInteger.Parse(q.sellAmount)
 
-            ' ---------------------------------------------------------
-            ' STEP 4: SIGN ORDER (MPC)
-            ' ---------------------------------------------------------
-            Dim orderMsg As New CowSwapOrder With {
-                .SellToken = USDC_ADDRESS,
-                .BuyToken = ETH_ADDRESS,
-                .Receiver = walletAddress,
-                .SellAmount = sellAmount,
-                .BuyAmount = buyAmountWithSlippage,
-                .ValidTo = q.validTo,
-                .AppData = appDataHashBytes,
-                .FeeAmount = 0,
-                .Kind = "sell",
-                .PartiallyFillable = False,
-                .SellTokenBalance = "erc20",
-                .BuyTokenBalance = "erc20"
-            }
+            Return New QuoteResponseInnerDto With {
+                    .BuyAmount = buyAmount,
+                    .SellAmount = sellAmount,
+                    .QuoteId = quoteObj.id,
+                    .AppDataHashBytes = appDataHashBytes,
+                    .AppDataJsonString = appDataJsonString,
+                    .AppDataHashHex = appDataHashHex,
+                    .BuyToken = q.buyToken,
+                    .SellToken = q.sellToken,
+                    .ValidTo = q.validTo
+                }
+        End Function
 
-            Dim orderHash = GetEip712Hash(orderMsg, COW_SETTLEMENT, "Gnosis Protocol", "v2")
-            signature = Await SignHashWithMpcLoopAsync(orderHash, privateKey, mpcSigData)
+        Private Async Function GetNonce(walletAddress As String) As Task(Of BigInteger)
+            Dim nonceHandler = _web3.Eth.GetContractQueryHandler(Of NoncesFunction)()
+            Return Await nonceHandler.QueryAsync(Of BigInteger)(USDC_ADDRESS, New NoncesFunction With {.Owner = walletAddress})
+        End Function
+
+        Public Async Function ProcessSwapUsdcToEth(te As TransferEvent) As Task(Of String)
+            Dim cowDto = Newtonsoft.Json.JsonConvert.DeserializeObject(Of CowRawTxDto)(te.RawTx)
+
+            Dim signature = cowDto.OrderSignature
             Dim signatureHex As String = ConcatenateSignature(signature)
 
-            ' ---------------------------------------------------------
-            ' STEP 5: SEND ORDER
-            ' ---------------------------------------------------------
-
             Dim finalOrderPayload = New With {
-                .sellToken = orderMsg.SellToken,
-                .buyToken = orderMsg.BuyToken,
-                .sellAmount = sellAmount.ToString(),
-                .buyAmount = orderMsg.BuyAmount.ToString(),
-                .validTo = orderMsg.ValidTo,
+                .sellToken = cowDto.OrderData.SellToken,
+                .buyToken = cowDto.OrderData.BuyToken,
+                .sellAmount = te.Amount.ToString(),
+                .buyAmount = cowDto.OrderData.BuyAmount,
+                .validTo = cowDto.OrderData.ValidTo,
                 .kind = "sell",
                 .partiallyFillable = False,
-                .appData = appDataJsonString,
-                .receiver = orderMsg.Receiver,
-                .feeAmount = orderMsg.FeeAmount.ToString(),
+                .appData = cowDto.OrderData.AppDataJsonString,
+                .receiver = cowDto.OrderData.Receiver,
+                .feeAmount = cowDto.OrderData.FeeAmount,
                 .sellTokenBalance = "erc20",
                 .buyTokenBalance = "erc20",
-                .from = walletAddress,
+                .from = te.From,
                 .signature = signatureHex,
                 .signingScheme = "eip712",
-                .quoteId = quoteObj.id,
-                .appDataHash = appDataHashHex
+                .quoteId = cowDto.OrderData.QuoteId,
+                .appDataHash = cowDto.OrderData.AppDataHashHex
             }
 
             Dim settings = New JsonSerializerSettings With {.ContractResolver = New CamelCasePropertyNamesContractResolver()}
             Dim orderJson = JsonConvert.SerializeObject(finalOrderPayload, settings)
 
             Dim orderContent = New StringContent(orderJson, Encoding.UTF8, "application/json")
-            Dim orderResponse = Await httpClient.PostAsync($"{API_BASE_URL}/orders", orderContent)
+            Dim orderResponse = Await _httpClient.PostAsync($"{API_BASE_URL}/orders", orderContent)
             Dim orderRespString = Await orderResponse.Content.ReadAsStringAsync()
             Return orderRespString
         End Function
@@ -233,45 +199,19 @@ Namespace CowSwapService
             'Return Sha3Keccack.Current.CalculateHash(encodedData)
         End Function
 
-        Private Async Function SignHashWithMpcLoopAsync(signingHash As Byte(), privateKey As String, Optional mpcSigData As MpcSignatureData = Nothing) As Task(Of SignatureResult)
-            Dim retryCount As Integer = 0
-            Do
-                If retryCount > 0 Then
-                    Await Task.Delay(3000)
-                End If
-                retryCount += 1
-                Try
-                    Dim ecSignature = Await _eth.SignMessage(privateKey, signingHash, mpcSigData)
+        Public Function ParseEcdsaSignature(ecSignature As EthECDSASignature) As SignatureResult
+            Dim vValue As Integer = 0
+            If ecSignature.V IsNot Nothing AndAlso ecSignature.V.Length > 0 Then
+                vValue = CInt(New BigInteger(ecSignature.V))
+            End If
+            Dim result As New SignatureResult With {
+                .R = ecSignature.R,
+                .S = ecSignature.S,
+                .V = vValue
+            }
+            If result.V < 27 Then result.V += 27
 
-
-                    Dim vValue As Integer = 0
-                    If ecSignature.V IsNot Nothing AndAlso ecSignature.V.Length > 0 Then
-                        vValue = CInt(New BigInteger(ecSignature.V))
-                    End If
-                    Dim result As New SignatureResult With {
-                        .R = ecSignature.R,
-                        .S = ecSignature.S,
-                        .V = vValue
-                    }
-                    If result.V < 27 Then result.V += 27
-
-                    Return result
-                Catch nsyex As NotSignedYetException
-                    mpcSigData = If(mpcSigData, nsyex.MpcSignatureData)
-                    Continue Do
-                Catch ex As Exception
-                    If ex.GetType().Name.Contains("NotSignedYet") OrElse ex.Message.Contains("NotSignedYet") Then
-
-                        Continue Do
-                    End If
-
-                    If ex.GetType().Name.Contains("SigningAborted") Then
-                        Throw New Exception("MPC Signing Aborted")
-                    End If
-
-                    Throw
-                End Try
-            Loop
+            Return result
         End Function
 
         Private Function ConcatenateSignature(sig As SignatureResult) As String
@@ -282,60 +222,112 @@ Namespace CowSwapService
             Return result.ToHex(True)
         End Function
 
-        ''''''''''''''''''''''
-        'Public Shared Function SignTypedData(Of T)(message As T, key As EthECKey, verifyingContract As String, domainName As String, domainVersion As String) As SignatureResult
-        '    Dim signer = New Eip712TypedDataSigner()
+        Public Async Function PrepareSendAsync(walletAddress As String, privateKey As String, coin As CryptoCoin, sellAmount As BigInteger, nonce As BigInteger?) As Task(Of TransferEvent)
+            Dim allowanceHandler = _web3.Eth.GetContractQueryHandler(Of AllowanceFunction)()
+            Dim currentAllowance = Await allowanceHandler.QueryAsync(Of BigInteger)(USDC_ADDRESS,
+                New AllowanceFunction With {.Owner = walletAddress, .Spender = COW_VAULT_RELAYER})
 
-        '    Dim typedData = New TypedData(Of Eip712Domain) With {
-        '        .Domain = New Eip712Domain With {
-        '            .Name = domainName,
-        '            .Version = domainVersion,
-        '            .ChainId = CHAIN_ID,
-        '            .VerifyingContract = verifyingContract
-        '        },
-        '        .Types = MemberDescriptionFactory.GetTypesMemberDescription(GetType(Eip712Domain), GetType(T)),
-        '        .PrimaryType = If(GetType(T).GetCustomAttributes(GetType(StructAttribute), True).Length > 0,
-        '                          CType(GetType(T).GetCustomAttributes(GetType(StructAttribute), True)(0), StructAttribute).Name,
-        '                          GetType(T).Name)
-        '    }
+            Dim permitIsGranted As Boolean = currentAllowance >= sellAmount
 
-        '    Return ParseSignature(signer.SignTypedDataV4(message, typedData, key))
-        'End Function
+            If nonce Is Nothing Then
+                nonce = Await GetNonce(walletAddress)
+            End If
 
-        'Private Shared Function ParseSignature(signatureHex As String) As SignatureResult
-        '    If signatureHex.StartsWith("0x") Then
-        '        signatureHex = signatureHex.Substring(2)
-        '    End If
+            Dim cowRawTxDto As New CowRawTxDto With {.ItIsCowSwap = True, .PermitPrepearedOrGranted = permitIsGranted}
 
-        '    Dim signatureBytes = signatureHex.HexToByteArray()
-        '    Dim r(31) As Byte
-        '    Dim s(31) As Byte
+            Dim res As New TransferEvent(coin, "") With {
+                    .RawTx = Newtonsoft.Json.JsonConvert.SerializeObject(cowRawTxDto),
+                    .Nonce = nonce,
+                    .From = walletAddress,
+                    .[To] = walletAddress,
+                    .Amount = sellAmount,
+                    .SignStatus = eSignTransactionStatus.NotSigned,
+                    .IsColdStorage = True
+                    }
 
-        '    Array.Copy(signatureBytes, 0, r, 0, 32)
-        '    Array.Copy(signatureBytes, 32, s, 0, 32)
+            Return res
+        End Function
 
-        '    Dim v As Integer = signatureBytes(64)
-        '    If v < 27 Then v += 27
+        Public Async Function GetPermissionMessage(te As TransferEvent) As Task(Of CowMesageDto)
+            Dim nonce = If(te.Nonce = 0, Await GetNonce(te.From), te.Nonce)
+            Dim permitDeadline As BigInteger = DateTimeOffset.UtcNow.ToUnixTimeSeconds() + _validForSeconds
+            'Dim maxInt As BigInteger = BigInteger.Parse("115792089237316195423570985008687907853269984665640564039457584007913129639935") ' max value
 
-        '    Return New SignatureResult With {
-        '        .R = r,
-        '        .S = s,
-        '        .V = v
-        '    }
-        'End Function
+            Dim permitMsg As New UsdcPermitMessage With {
+                .Owner = te.From,
+                .Spender = COW_VAULT_RELAYER,
+                .Value = New BigInteger(te.Amount),
+                .Nonce = nonce,
+                .Deadline = permitDeadline
+            }
+
+            ' 2. Calculate Hash (EIP-712)
+            Dim permitHash = GetEip712Hash(permitMsg, USDC_ADDRESS, "USD Coin", "2")
+            Return New CowMesageDto With {.MessageHash = permitHash, .MessageDeadLine = permitDeadline}
+        End Function
+
+        Public Async Function GetOrderMessage(te As TransferEvent) As Task(Of CowMesageDto)
+            Dim cowDto = Newtonsoft.Json.JsonConvert.DeserializeObject(Of CowRawTxDto)(te.RawTx)
+            Dim permitCallData As String = Nothing
+
+            If cowDto.PermitSignature IsNot Nothing Then
+                permitCallData = New PermitFunction With {
+                    .Owner = te.From,
+                    .Spender = COW_VAULT_RELAYER,
+                    .Value = te.Amount,
+                    .Deadline = cowDto.PermitDeadLine,
+                    .V = cowDto.PermitSignature.V,
+                    .R = cowDto.PermitSignature.R,
+                    .S = cowDto.PermitSignature.S
+                }.GetCallData().ToHex(True)
+            End If
+
+            Dim sellAmount = New BigInteger(te.Amount)
+            Dim quoteRes = Await GetQuote(sellAmount, te.From, permitCallData)
+
+            Dim bpsLimit As BigInteger = 10000
+            Dim buyAmountWithSlippage = (quoteRes.BuyAmount * (bpsLimit - _slippageBips)) / bpsLimit
+
+            Dim orderMsg As New CowSwapOrder With {
+                .SellToken = USDC_ADDRESS,
+                .BuyToken = ETH_ADDRESS,
+                .Receiver = te.From,
+                .SellAmount = sellAmount,
+                .BuyAmount = buyAmountWithSlippage,
+                .ValidTo = quoteRes.ValidTo,
+                .AppData = quoteRes.AppDataHashBytes,
+                .FeeAmount = 0,
+                .Kind = "sell",
+                .PartiallyFillable = False,
+                .SellTokenBalance = "erc20",
+                .BuyTokenBalance = "erc20"
+            }
+
+            Dim orderHash = GetEip712Hash(orderMsg, COW_SETTLEMENT, "Gnosis Protocol", "v2")
+            Return New CowMesageDto With {.MessageHash = orderHash, .MessageDeadLine = quoteRes.ValidTo, .OrderMsg = New CowMsgDto With {
+                .SellToken = orderMsg.SellToken,
+                .BuyToken = orderMsg.BuyToken,
+                .BuyAmount = orderMsg.BuyAmount.ToString(),
+                .ValidTo = orderMsg.ValidTo,
+                .Receiver = orderMsg.Receiver,
+                .FeeAmount = orderMsg.FeeAmount.ToString(),
+                .AppDataJsonString = quoteRes.AppDataJsonString,
+                .QuoteId = quoteRes.QuoteId,
+                .AppDataHashHex = quoteRes.AppDataHashHex
+            }}
+        End Function
     End Class
 
-    Class ExtEthPubic
-        Inherits EthBase
-        'Sub New()
-        '    Url = "https://ethereum-sepolia-rpc.publicnode.com"
-        '    web3 = New Web3(Url)
-        'End Sub
-        Public ReadOnly Property GetWeb3 As Web3
-            Get
-                Return web3
-            End Get
-        End Property
+    Public Class QuoteResponseInnerDto
+        Public Property QuoteId As Integer
+        Public Property SellAmount As BigInteger
+        Public Property BuyAmount As BigInteger
+        Public Property SellToken As String
+        Public Property BuyToken As String
+        Public Property AppDataJsonString As String
+        Public Property AppDataHashHex As String
+        Public Property AppDataHashBytes As Byte()
+        Public Property ValidTo As Integer
     End Class
 
     ' ==========================================
@@ -419,4 +411,21 @@ Namespace CowSwapService
         Public Property S As Byte()
         Public Property V As Integer
     End Class
+
+
+    Public Class StatusResponse
+        Public Property type As String
+        Public Property value() As Value
+    End Class
+
+    Public Class Value
+        Public Property solver As String
+        Public Property executedAmounts As Executedamounts
+    End Class
+
+    Public Class Executedamounts
+        Public Property sell As String
+        Public Property buy As String
+    End Class
+
 End Namespace
