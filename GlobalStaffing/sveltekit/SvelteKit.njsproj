@@ -211,6 +211,8 @@
     <TypeScriptCompile Include="vite.config.ts" />
   </ItemGroup>
   <ItemGroup>
+    <Folder Include=".docs\" />
+    <Folder Include=".docs\ai\" />
     <Folder Include=".github\" />
     <Folder Include=".github\workflows\" />
     <Folder Include=".svelte-kit\" />
@@ -438,6 +440,15 @@
     <Folder Include="tests\" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include=".docs\ai\AGENTS.md" />
+    <Content Include=".docs\ai\base-shell-containers-scrolling.md" />
+    <Content Include=".docs\ai\button-component.md" />
+    <Content Include=".docs\ai\input-component.md" />
+    <Content Include=".docs\ai\mobile-slider-wizard.md" />
+    <Content Include=".docs\ai\project-overview.md" />
+    <Content Include=".docs\ai\services-ts.md" />
+    <Content Include=".docs\ai\styling.md" />
+    <Content Include=".docs\ai\svelte-files.md" />
     <Content Include=".env" />
     <Content Include=".env.sentry-build-plugin" />
     <Content Include=".eslintignore" />
