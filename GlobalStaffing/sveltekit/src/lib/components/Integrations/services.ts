@@ -11,6 +11,7 @@ const recurringModals = new RecurringModals();
 export class IntegrationsState {
 	apps: AddressBook.app[] = [];
 	selectedApp: Partial<AddressBook.app> = {};
+	passphrase = '';
 	defaultExchangeAppID: number = 0;
 	setAsDefault: boolean = false;
 	bankAccounts: tLookupItems = [];
@@ -75,7 +76,7 @@ export class IntegrationsServices {
 			status: eStatus.NewAdded
 		};
 		this.resetBankAccountsLookup();
-		storeUpdate(IntegrationsStore, { selectedApp: newApp, setAsDefault: hasNoApps, bankAccounts: [], bankAccountsLoading: false });
+		storeUpdate(IntegrationsStore, { selectedApp: newApp, passphrase: '', setAsDefault: hasNoApps, bankAccounts: [], bankAccountsLoading: false });
 		storeUpdate(IntegrationsUIStore, { modalOpen: true, isNew: true });
 	}
 
@@ -88,7 +89,7 @@ export class IntegrationsServices {
 			status: eStatus.Updated
 		};
 		this.resetBankAccountsLookup();
-		storeUpdate(IntegrationsStore, { selectedApp: editApp, setAsDefault: isCurrentDefault, bankAccounts: [], bankAccountsLoading: false });
+		storeUpdate(IntegrationsStore, { selectedApp: editApp, passphrase: '', setAsDefault: isCurrentDefault, bankAccounts: [], bankAccountsLoading: false });
 		storeUpdate(IntegrationsUIStore, { modalOpen: true, isNew: false });
 		if (app.exchangeID === eExchangeTypes.Kraken) {
 			void this.loadBankAccountsByAppId(app.id);
@@ -109,8 +110,11 @@ export class IntegrationsServices {
 			if (isNew) {
 				const exchangeID = app.exchangeID;
 				const apiKey = app.apiKey?.trim() ?? '';
-				const secretKey = app.secretKey?.trim() ?? '';
-
+				let secretKey = app.secretKey?.trim() ?? '';
+				const passphrase = state.passphrase?.trim() ?? '';
+				if (exchangeID === eExchangeTypes.OKX && passphrase) {
+					secretKey = secretKey ? `${secretKey}|${passphrase}` : passphrase;
+				}
 				if (!exchangeID || !apiKey || !secretKey) return;
 
 				const lookupKey = `${exchangeID}|${apiKey}|${secretKey}`;
@@ -175,6 +179,13 @@ export class IntegrationsServices {
 		if (!app.name || !app.apiKey) {
 			return;
 		}
+		if (app.exchangeID === eExchangeTypes.OKX && app.secretKey?.trim() && !state.passphrase?.trim()) {
+			return;
+		}
+		if (app.exchangeID === eExchangeTypes.OKX && app.secretKey?.trim()) {
+			const passphrase = state.passphrase?.trim() ?? '';
+			app.secretKey = `${app.secretKey.trim()}|${passphrase}`;
+		}
 
 		await storeUpdate(IntegrationsUIStore, { loading: true });
 
@@ -182,7 +193,8 @@ export class IntegrationsServices {
 			app.bankName = state.bankAccounts.find((bank) => bank.ID === state.selectedApp.bankID)?.Value ?? '';
 		}
 
-		const response = await fetch.POSTJSON('saveApp', { data: app }, { errorHandler: { customErrorHandler: true } });
+		const { passphrase: _omit, ...data } = app as AddressBook.app & { passphrase?: string };
+		const response = await fetch.POSTJSON('saveApp', { data }, { errorHandler: { customErrorHandler: true } });
 		if (response.ok) {
 			const result = await response.json();
 			if (result.errors && result.errors.length) {
@@ -251,7 +263,7 @@ export class IntegrationsServices {
 	async closeModal() {
 		await storeUpdate(IntegrationsUIStore, new IntegrationsUIState(), { replace: true });
 		this.resetBankAccountsLookup();
-		await storeUpdate(IntegrationsStore, { selectedApp: {}, setAsDefault: false, bankAccounts: [], bankAccountsLoading: false });
+		await storeUpdate(IntegrationsStore, { selectedApp: {}, passphrase: '', setAsDefault: false, bankAccounts: [], bankAccountsLoading: false });
 	}
 
 	delete(app: AddressBook.app) {

@@ -6,7 +6,6 @@ import dns from 'dns';
 import fs from 'fs';
 import path from 'path';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
-// import { ViteWebfontDownload } from 'vite-plugin-webfont-dl';
 import { themeBuildProcess } from './src/lib/services/misc/themes';
 import domains from './domains.json';
 import util from 'util';
@@ -323,7 +322,6 @@ export default defineConfig({
 		excludeFilesInBuild(),
 		sveltekit(),
 		tailwindcss(),
-		// ViteWebfontDownload(['https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,100..900;1,100..900&display=swap'], { injectAsStyleTag: true, async: true }),
 		viteCommonjs(),
 		viteStaticCopy({ targets: viteStaticCopyTargets }),
 		production

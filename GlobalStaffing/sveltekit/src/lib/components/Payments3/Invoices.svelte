@@ -9,6 +9,7 @@
 	import Link from '$components/elements/Link.svelte';
 	import InvoiceStatus from '$components/Invoices/InvoiceStatus.svelte';
 	import Label from '$elements/Label.svelte';
+	import SvgIcon from '$elements/SvgIcon.svelte';
 	import Button from '$elements/Button.svelte';
 	import { goto } from '$app/navigation';
 	import { removeURLQuery } from '$lib/services/utilities/urls';
@@ -86,22 +87,36 @@
 									<span class="t-5">
 										{item.toCustomer.company}
 									</span>
-									<span class="fs80 text-neutral t-4">
+									<span class="fs80 text-neutral t-4 flex flex-row items-center gap-1">
 										ID: {item.id}
 										{#if item.memo}
 											| Note: {item.memo}
 										{/if}
+										{#if item.toCoinCode || item.toNetwork}
+											|
+											<span class=" text-neutral lh-1 flex items-center gap-1">
+												Requested Currency:
+												{#if item.toCoinCode}
+													<SvgIcon coinCode={item.toCoinCode ?? ''} showCoinCode={true} size={14} />
+												{/if}
+												{#if item.toNetwork}
+													<span class="fs90 lh-1 text-neutral pt-[1px]">({item.toNetwork})</span>
+												{/if}
+											</span>
+										{/if}
 									</span>
 								</div>
 
-								<div class="text-default ms-auto flex flex-shrink-0 flex-col items-end justify-center" style="min-width:25%;">
-									<span class="fs90 t-6">
-										{#if item.invoiceStatus === 4}
-											Due: {FormatString.Currency(item.totalValue - item.totalPaid)}
-										{:else}
-											{FormatString.Currency(item.totalValue)}
-										{/if}
-									</span>
+								<div class="text-default ms-auto flex flex-shrink-0 flex-col items-end justify-center gap-0.5" style="min-width:25%;">
+									<div class="flex flex-wrap items-center justify-end gap-1.5">
+										<span class="fs90 t-6">
+											{#if item.invoiceStatus === 4}
+												Due: {FormatString.Currency(item.totalValue - item.totalPaid)}
+											{:else}
+												{FormatString.Currency(item.totalValue)}
+											{/if}
+										</span>
+									</div>
 									<InvoiceStatus className="fs90 db" status={item.invoiceStatus} size={12} />
 								</div>
 							</div>

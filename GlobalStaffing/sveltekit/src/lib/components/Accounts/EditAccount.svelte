@@ -115,7 +115,7 @@
 						</div>
 					{/if}
 
-					{#if $permissions.settingsData.customer.allowReserve && !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet}
+					{#if !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet}
 						<div class="col-12">
 							<div class="flex gap-1">
 								<ToggleSwitch bind:checked={$AccountsManagePageInterface.accountEditInterface.data.autoReplenish} />

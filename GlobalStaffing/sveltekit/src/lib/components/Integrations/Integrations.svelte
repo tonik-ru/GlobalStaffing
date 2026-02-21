@@ -36,6 +36,7 @@
 	const usBasedExchanges = [eExchangeTypes.Coinbase, eExchangeTypes.Kraken] as number[];
 	$: isUSExchange = usBasedExchanges.includes($IntegrationsStore.selectedApp.exchangeID as number);
 	$: isSupportBankWithdrawal = ($IntegrationsStore.selectedApp.exchangeID as number) === eExchangeTypes.Kraken;
+	$: isOKX = ($IntegrationsStore.selectedApp.exchangeID as number) === eExchangeTypes.OKX;
 	$: whitelistIP = isUSExchange ? '66.216.39.154' : '45.91.171.52';
 	$: whitelistLabel = isUSExchange ? 'USA Server' : 'Non-USA Proxy';
 </script>
@@ -91,6 +92,15 @@
 			<Input label="Name" required bind:value={$IntegrationsStore.selectedApp.name} />
 			<Input label="API Key" required disabled={!$IntegrationsUIStore.isNew} bind:value={$IntegrationsStore.selectedApp.apiKey} onInput={() => core.handleBankAccountLookup()} />
 			<Input label="Secret Key" required disabled={!$IntegrationsUIStore.isNew} bind:value={$IntegrationsStore.selectedApp.secretKey} onInput={() => core.handleBankAccountLookup()} />
+			{#if isOKX}
+				<Input
+					label="Passphrase"
+					required={$IntegrationsUIStore.isNew}
+					disabled={!$IntegrationsUIStore.isNew}
+					bind:value={$IntegrationsStore.passphrase}
+					onInput={() => core.handleBankAccountLookup()}
+				/>
+			{/if}
 			{#if isSupportBankWithdrawal}
 				<Dropdown
 					label="Withdrawal Bank Account"
