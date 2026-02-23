@@ -713,7 +713,7 @@ Public Class restNFT
                     SessionBasket.Apps(req.owners(0).customerID) = Nothing
                 Else
                     For Each miningCoin In miningCoins
-                        Dim R = SessionBasket.Apps(req.owners(0).customerID).Select($"bankID='{miningCoin.depositAddress}'")
+                        Dim R = SessionBasket.Apps(req.owners(0).customerID).Select($"bankID='{miningCoin.depositAddress}'")?.FirstOrDefault()
                         If R IsNot Nothing Then
                             params.Clear()
                             params.Add(New SqlParameter("@nftid", output.nftID))
@@ -721,6 +721,7 @@ Public Class restNFT
                             DT = DB.ExecuteDT(CN, "spSaveCustomerAppNftDeposit", params.ToArray)
 
                             miningCoin.depositAppId = Common.ConvertInteger(R("id"))
+                            output.depositAddresses.Add(New DataItem With {.ID = R("bankName"), .Value = R("bankID")})
                         End If
                     Next
                     SessionBasket.Apps(req.owners(0).customerID) = Nothing
