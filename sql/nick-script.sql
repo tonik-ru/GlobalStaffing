@@ -4802,7 +4802,7 @@ begin
 		declare @extraID int 
 		select @extraID = id 
 		from transactions
-		where txID = @txID 
+		where isnull(txID,txIDBB) = @txID 
 		and type = 1
 		and customerID = @customerID
 
