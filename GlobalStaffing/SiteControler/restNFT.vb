@@ -658,11 +658,11 @@ Public Class restNFT
                         End Using
                     End Using
                 End If
-                Dim appIds = Join(miningCoins.Select(Function(x) x.depositAppId.ToString).ToArray, ",")
+                Dim appIds = Join(miningCoins.Where(Function(x) x.depositAppId > 0).Select(Function(x) x.depositAppId.ToString).ToArray, ",")
                 'Dim bbwallets = Join(miningCoins.Select(Function(x) $"{x.bbWallet.Address}^{x.coinCode}").ToArray, ",")
                 params.Clear()
                 params.Add(New SqlParameter("@id", -1))
-                params.Add(New SqlParameter("@depostAppIDs", appIds))
+                If appIds <> "" Then params.Add(New SqlParameter("@depostAppIDs", appIds))
                 params.Add(New SqlParameter("@type", req.nftType))
                 params.Add(New SqlParameter("@name", req.name))
                 params.Add(New SqlParameter("@details", xmlDetails))

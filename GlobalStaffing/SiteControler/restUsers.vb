@@ -146,7 +146,7 @@ Public Class restUsers
 
                     Theme.SendEmail(req.emailAddress, subject, body, "")
 
-                    validationError = New DataItem() With {.ID = "info", .Value = "Password Required"}
+                    validationError = New DataItem() With {.ID = "info", .Value = "Reset password email was sent"}
                 Else
                     validationError = New DataItem() With {.ID = "info", .Value = "Password Required"}
                     IO.File.AppendAllText("c:\log\forgotPassword.txt", $"{Now} - {SessionBasket.CurrentVisitor.IPAddress} - {req.emailAddress}{vbCrLf}{vbCrLf}")

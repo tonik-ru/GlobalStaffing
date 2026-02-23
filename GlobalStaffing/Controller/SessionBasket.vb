@@ -886,7 +886,7 @@ Public Class SessionBasket
                 End Try
             End If
 
-            If DS.Tables("customer").Rows.Count > 0 Then
+            If DS IsNot Nothing AndAlso DS.Tables("customer").Rows.Count > 0 Then
                 Dim rowC = DS.Tables("customer").Rows(0)
                 Dim whereC = ""
                 If ID > 0 Then
