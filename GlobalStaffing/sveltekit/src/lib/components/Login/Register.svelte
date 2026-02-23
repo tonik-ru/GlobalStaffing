@@ -141,7 +141,7 @@
 					{#if $RegisterInterface.states.regCompleted}
 						<div class="relative mb-2 flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl">
 							<CanvasBlobBackground blur={1.2} speed={0.3} opacity={1} width={150} height={150} className="absolute inset-0" color1="#22c55e" color2="#16a34a" color3="#86efac" />
-							<SvgIcon icon="check-circle-green" size={28} className="relative z-10 text-white" />
+							<SvgIcon icon="check-white" size={24} className="relative z-10 text-white" />
 						</div>
 						<h4 class="m0 text-center text-2xl font-bold tracking-tight">Registration Complete</h4>
 						<p class="t-5 m0 text-center text-sm">Your account has been created successfully</p>

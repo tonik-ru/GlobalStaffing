@@ -1,0 +1,176 @@
+QA CHECKLIST – Security update regression testing
+Test the app in the browser (desktop and mobile if possible). Use the build or URL that dev provides.
+
+================================================================================
+1. LOGIN & REGISTRATION
+================================================================================
+
+Screen: Login page
+
+• Open the app and go to the login screen.
+• Enter valid credentials and sign in.
+  → You should be taken to the dashboard (or first post-login screen).
+• While logged in, refresh the page.
+  → You should stay logged in.
+• Sign out.
+  → You should be taken back to login or a public page.
+
+Screen: Register page (if your app has it)
+
+• Complete the registration flow.
+  → You should be able to finish and end up logged in or on a confirmation screen.
+
+================================================================================
+2. DASHBOARD & MAIN NAVIGATION
+================================================================================
+
+Screen: Dashboard (main/home after login)
+
+• Open the Dashboard.
+  → Page loads, no blank screen or errors.
+• If there are horizontal sliders/carousels (e.g. balance cards), swipe or use arrows/dots to move between slides.
+  → Slides change correctly; nothing is cut off or broken.
+• Click through 2–3 main menu items (e.g. Payments, Mining, Settings, Activity).
+  → Each screen loads; no white screen or “failed to load”.
+
+================================================================================
+3. PAYMENTS
+================================================================================
+
+Screens: Payments list, payment status, any “new payment” or payment detail screen
+
+• Open Payments (or equivalent).
+  → List or main view loads.
+• Open a single payment or status screen if available.
+  → Amounts and status look correct.
+• If you have a “create payment” or similar flow, do one full run.
+  → You can complete the flow without errors.
+
+================================================================================
+4. MINING
+================================================================================
+
+Screens: Mining dashboard, Mining assets, Mining pool (public pool page if used), Mining invoice
+
+• Open Mining dashboard.
+  → Data and links load.
+• Open Mining assets.
+  → Page loads; any filters or links work.
+• If you use the public Mining pool page, open it (sometimes in a new incognito or different URL).
+  → Page loads; content and links work.
+• Open Mining invoice (if applicable).
+  → Data displays correctly.
+
+================================================================================
+5. SETTINGS & PROFILE
+================================================================================
+
+Screens: Settings (main), Settings – Personal/User, Settings – Security, Settings – Billing, Settings – Notifications, etc.
+
+• Open main Settings.
+  → Page loads; submenu or tabs work.
+• Open at least: one “personal” or “user” screen, one “security” screen, one “billing” or “notifications” screen (if you have them).
+  → Each screen loads; you can change and save (or cancel) without errors.
+• If you have theme or appearance options, switch theme once.
+  → Colours/styles update; no missing images or broken layout.
+
+================================================================================
+6. MPC FLOWS (all flows that use MPC keys – must test all)
+================================================================================
+
+• Key generation (e.g. when creating a new account/wallet that uses MPC).
+  → Generation completes; you get a success state or next step; no errors.
+• Key download / save keys (where the app lets you download or save MPC keys).
+  → Download or save completes; file/content is correct if you can verify.
+• Key import (when the app asks you to paste or upload your MPC key, e.g. for signing).
+  → You can paste or upload the key; the form accepts it and continues without errors.
+• Signing a single transaction (when a transaction needs your MPC key and the app shows the “provide key” / sign UI).
+  → You can enter or provide your key and complete the signature; success message or next step appears.
+• Bulk / multiple transaction signing (when the app lets you sign multiple items with MPC in one go).
+  → Flow completes for all items (or clearly shows progress); no errors or stuck state.
+• Verify private key (where the app lets you verify your MPC key against an account).
+  → Verification runs and shows pass/fail or equivalent; no errors.
+• Key export (where you can export MPC keys for backup or transfer).
+  → Export completes; exported data is present and usable if you re-import.
+• MPC recovery (self-service or admin recovery flow, if you have it).
+  → Recovery steps complete; you can recover or restore access as designed.
+• Approvals / announcements that show MPC signatures (header approvals, announcement list).
+  → MPC-related approvals or signatures appear and can be opened/acted on; no broken UI or errors.
+• Any other screen or flow that explicitly uses “MPC”, “key”, “sign with key”, or “cold storage” in the UI.
+  → Each such flow runs to completion without errors.
+
+================================================================================
+7. BACKOFFICE (if you have access)
+================================================================================
+
+Screens: Backoffice home, Accounts, Users, Transactions, Reports, New customer
+
+• Open Backoffice and 2–3 sub-screens (e.g. Accounts, Users, Transactions).
+  → All load without errors.
+
+================================================================================
+8. OTHER IMPORTANT SCREENS
+================================================================================
+
+• Activity (and Activity – Scheduled, Activity – QuickBooks if present).
+• Approvals (and Approvals – Others if present).
+• Earn (and Earn – New, Earn – Status if present).
+• Invoices (and Invoices – New, Invoices – Edit if present).
+• Address book (and Address book – Customers if present).
+
+For each: open the screen and do one main action (e.g. view list, open one item, or save a form).
+  → Page loads and the action works; no unexpected errors or blank content.
+
+================================================================================
+9. MODALS & POPUPS
+================================================================================
+
+• From any screen that has “Add”, “Edit”, “Confirm” or similar, open a modal or side panel.
+  → Modal/panel opens; content is visible; you can close it (X or Cancel) without errors.
+• If you have a flow that shows a confirmation dialog (e.g. before submit), trigger it once.
+  → Dialog appears and Confirm/Cancel work.
+
+================================================================================
+10. URL & BROWSER
+================================================================================
+
+• Use the browser back and forward buttons after moving through 3–4 screens.
+  → Back/forward work; no blank page or wrong screen.
+• If any screen uses filters or tabs that change the URL (e.g. ?tab=… or ?status=…), change the filter/tab and then refresh.
+  → Page reloads with the same filter/tab; content matches.
+
+================================================================================
+11. MOBILE (or narrow window)
+================================================================================
+
+• Resize the browser to mobile width (or use a real device) and open the app.
+• Go to Login and log in.
+  → Login works; you land on the right screen.
+• Open the main menu (hamburger or bottom nav).
+  → Menu opens; you can go to Dashboard, Payments, Settings (or your main sections).
+• Open one screen that has a horizontal slider/carousel (e.g. Dashboard balance cards).
+  → You can swipe or tap to move slides; layout is not broken.
+• Open one form (e.g. Settings or a simple “new” form).
+  → You can type and submit/cancel; keyboard and buttons work.
+
+================================================================================
+PASS/FAIL TABLE
+================================================================================
+
+Section                          | Pass | Fail | Notes
+----------------------------------|------|------|------------------------
+1. Login & registration           |      |      |
+2. Dashboard & main navigation    |      |      |
+3. Payments                       |      |      |
+4. Mining                         |      |      |
+5. Settings & profile             |      |      |
+6. MPC flows (all)                |      |      |
+7. Backoffice                     |      |      |
+8. Other important screens        |      |      |
+9. Modals & popups                |      |      |
+10. URL & browser back/forward     |      |      |
+11. Mobile (or narrow window)     |      |      |
+
+Tester name: _______________________   Date: _______________
+Build / version tested: ____________________________________
+Browser & device: __________________________________________
