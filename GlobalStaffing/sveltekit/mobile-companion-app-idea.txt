@@ -1,0 +1,10 @@
+Plan out a companion mini web/app for this project.
+1. Companion app servers a purpose of signing MPC transactions from a mobile phone with ease and security
+2. Implement our MPC signing features into the app
+3. Store keys securly on the mobile device for the mpc sign process to pick up. Currently on webapp we use cookies, localstorage and indexeddb to store the MPC (BBK) encrpyted keys.
+    3a. Check if it's possible to on top of web-based storage to tap into device storage and save the key there as well so it can't get removed by purging browser cache, encrpyted
+4. Users should get a notification to their phone that the approval/signature is pending for them. they click the link or the notification and it takes them into the miniapp, takes them through fast login and to the pending signature where they provide the key
+    4a. fast login with Passkeys which we already support
+    4b. are notifications to pwa app possible and how does it work? how will our .net server know which phone to send the notification to?
+5. Because MPC signature engine is VERY complex, we can't afford to build native ios/android app/miniapp. we should keep that portion as web. Suggest best approach to this.
+6. UX goal of miniapp is: get notification of approval/signature -> tap it -> fast login -> see approval details -> tap approve/sign -> done

@@ -236,24 +236,21 @@
 	{#if appStarted}
 		{#if isProduction}
 			<link rel="apple-touch-icon" sizes="180x180" href="/ContentTheme/{$themeID}/favicon/apple-touch-icon.png?v={process.env.__AppVersion__}" />
-			<link rel="icon" type="image/png" sizes="32x32" href="/ContentTheme/{$themeID}/favicon/favicon-32x32.png?v={process.env.__AppVersion__}" />
-			<link rel="icon" type="image/png" sizes="16x16" href="/ContentTheme/{$themeID}/favicon/favicon-16x16.png?v={process.env.__AppVersion__}" />
-			<link rel="mask-icon" href="/ContentTheme/{$themeID}/favicon/safari-pinned-tab.svg?v={process.env.__AppVersion__}" color={themeSettings.maskIconColor} />
-			<link rel="shortcut icon" href="/ContentTheme/{$themeID}/favicon/favicon.ico?v={process.env.__AppVersion__}" />
-			<link rel="manifest" crossorigin="use-credentials" href="/ContentTheme/{$themeID}/favicon/manifest.json?v={process.env.__AppVersion__}" />
+			<link rel="icon" type="image/svg+xml" href="/ContentTheme/{$themeID}/favicon/favicon.svg?v={process.env.__AppVersion__}" />
+			<link rel="icon" type="image/png" sizes="96x96" href="/ContentTheme/{$themeID}/favicon/favicon-96x96.png?v={process.env.__AppVersion__}" />
+			<link rel="icon" href="/ContentTheme/{$themeID}/favicon/favicon.ico?v={process.env.__AppVersion__}" />
+			<link rel="manifest" crossorigin="use-credentials" href="/ContentTheme/{$themeID}/favicon/site.webmanifest?v={process.env.__AppVersion__}" />
 		{:else}
 			<!-- <link rel="preload" as="style" onload="this.rel='stylesheet'" href="{assets}/ContentTheme/{$themeID}/webapp-theme.css" /> -->
 			<link rel="apple-touch-icon" sizes="180x180" href="{assets}/ContentTheme/{$themeID}/favicon/apple-touch-icon.png" />
-			<link rel="icon" type="image/png" sizes="32x32" href="{assets}/ContentTheme/{$themeID}/favicon/favicon-dev.png" />
-			<link rel="mask-icon" href="{assets}/ContentTheme/{$themeID}/favicon/safari-pinned-tab.svg" color={themeSettings.maskIconColor} />
-			<link rel="shortcut icon" href="{assets}/ContentTheme/{$themeID}/favicon/favicon-dev.ico" />
-			<link rel="manifest" crossorigin="use-credentials" href="{assets}/ContentTheme/{$themeID}/favicon/manifest.json" />
+			<link rel="icon" type="image/svg+xml" href="{assets}/ContentTheme/{$themeID}/favicon/favicon.svg" />
+			<link rel="icon" type="image/png" sizes="96x96" href="{assets}/ContentTheme/{$themeID}/favicon/favicon-96x96.png" />
+			<link rel="icon" href="{assets}/ContentTheme/{$themeID}/favicon/favicon.ico" />
+			<link rel="manifest" crossorigin="use-credentials" href="{assets}/ContentTheme/{$themeID}/favicon/site.webmanifest" />
 		{/if}
 
 		<!-- PWA COLORS AND ICONS -->
-		<meta name="msapplication-TileColor" content={themeSettings.tileColor} />
 		<meta name="theme-color" content={$themeData.statusBarColor} />
-		<meta name="msapplication-navbutton-color" content={$themeData.statusBarColor} />
 		<meta name="color-scheme" content={$themeData.darkMode ? 'dark' : 'light'} />
 	{/if}
 	<!-- <link rel="preconnect" href="https://fonts.googleapis.com" />

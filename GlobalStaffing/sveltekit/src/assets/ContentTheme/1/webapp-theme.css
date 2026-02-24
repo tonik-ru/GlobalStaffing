@@ -43,13 +43,13 @@
 }
 
 svg.text-danger {
-	fill: var(--color-danger) !important;
+	fill: #dc3545 !important;
 }
 svg.text-success {
-	fill: var(--color-success) !important;
+	fill: #28a745 !important;
 }
 svg.text-warning {
-	fill: var(--color-warning) !important;
+	fill: #ffc107 !important;
 }
 
 td > span.muted.smaller {
@@ -64,7 +64,6 @@ input.form-control.match_context_dd {
 }
 
 /* HEADER */
-
 .hamTgl > span {
 	background: white;
 }
@@ -179,16 +178,16 @@ table.modv2 > thead > tr > th {
 		color: white;
 	}
 	body.desktop .nav_item:hover > a {
-		background: #153872;
+		background: #151149;
 		color: white;
 	}
 	.main_nav .nav_itemMega .dropdown-item:hover,
 	.main_nav .nav_itemMega .dropdown-item:focus {
-		color: #214ee2;
+		color: #151149;
 	}
 	.main_nav .nav_itemMega .dropdown-item:focus {
 		color: white;
-		background: #214ee2;
+		background: #151149;
 	}
 
 	body.desktop .nav_item:hover .hamTgl > span {
@@ -256,10 +255,10 @@ table.modv2 > thead > tr > th {
 	}
 
 	a.hamTgl {
-		background: #1a3d78;
+		background: #222155;
 	}
 	a.hamTgl:hover {
-		background: #20356a;
+		background: #214ee2;
 	}
 }
 
@@ -272,7 +271,7 @@ table.modv2 > thead > tr > th {
 	}
 	header .hdr_logo img {
 		width: 100%;
-		max-width: 120px;
+		max-width: 152px;
 	}
 	/* login */
 	.gs-logo-login img {

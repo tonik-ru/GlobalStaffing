@@ -8,7 +8,6 @@
 	import { scale } from 'svelte/transition';
 	import { circOut } from 'svelte/easing';
 	import SpinLoader from '$lib/components/loaders/SpinLoader.svelte';
-	import { goto } from '$app/navigation';
 
 	export let core: Login;
 
@@ -111,10 +110,7 @@
 			size="sm"
 			kind="default"
 			className="btn-w1 AlignCenter"
-			onClick={async () => {
-				await forceuserLogoff();
-				window.location.reload();
-			}}
+			onClick={() => forceuserLogoff()}
 		/>
 	</div>
 {/if}

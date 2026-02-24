@@ -98,8 +98,12 @@ export const updateAccountInformation = async () => {
 	return r ? r : undefined;
 };
 
-export const clearAccountInformation = async () => {
-	await storeUpdate(sessionSettings, new SessionSettingsInitial());
+export const clearAccountInformation = async (preserveThemeID?: number) => {
+	const resetSettings = new SessionSettingsInitial();
+	if (preserveThemeID !== undefined) {
+		resetSettings.theme = preserveThemeID;
+	}
+	await storeUpdate(sessionSettings, resetSettings);
 };
 
 class SessionStore {

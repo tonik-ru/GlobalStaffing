@@ -13,13 +13,10 @@ export const resolveDomain = async () => {
 		_domains = typeof process.env.DOMAINS === 'object' ? process.env.DOMAINS : ([] as Session.domains);
 		domains.set(_domains);
 	}
-
-	const tID = get(themeID);
-	const themeSettings: Theme = new Theme(tID);
-
-	const _themeID = get(themeID);
 	const locationOrigin = typeof window === 'undefined' ? '' : window.location.origin;
 	const matchedDomain = _domains.find((i) => i.domain === locationOrigin) ?? { id: 2, name: '', domain: '', api: '', meta_content: '' };
+	const resolvedThemeID = Number(matchedDomain.id || get(themeID) || 2);
+	const themeSettings: Theme = new Theme(resolvedThemeID);
 	const _themeName = matchedDomain.name ?? '';
 	const _themeDomain = matchedDomain.domain ?? '';
 	const _themeAPI = matchedDomain.api ?? '';
@@ -30,7 +27,7 @@ export const resolveDomain = async () => {
 		value.defaults.statusBarColor = themeSettings.statusBarColor;
 		value.domain.domain = _themeDomain;
 		value.domain.name = _themeName;
-		value.domain.id = _themeID;
+		value.domain.id = resolvedThemeID;
 		value.domain.api = _themeAPI;
 		value.domain.meta.content = metaContent;
 		return value;
@@ -198,10 +195,14 @@ export const getAllParams = (spread = true, urlSearch?) => {
 };
 
 export const deleteParam = (key: string, spread = false) => {
-	const _route = get(route);
 	const url = window.location;
 	const params = new URLSearchParams(url.search);
 	params.delete(key);
+	const currentParams = url.search.startsWith('?') ? url.search.substring(1) : url.search;
+	const newParams = params.toString();
+	if (currentParams === newParams) {
+		return getEntries(params, spread);
+	}
 
 	// Update route store
 	route.update((r) => {
@@ -210,10 +211,9 @@ export const deleteParam = (key: string, spread = false) => {
 	});
 
 	// Update the actual URL
-	const newParams = params.toString();
 	const newPath = `${window.location.pathname}${newParams ? '?' + newParams : ''}`;
-	if (_route.navigation?.to?.url.pathname === newPath) {
-		goto(newPath, { replaceState: true, noScroll: true });
+	if (window.history) {
+		window.history.replaceState({ ...window.history.state }, '', newPath);
 	}
 	return getEntries(params, spread);
 };

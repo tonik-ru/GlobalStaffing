@@ -44,6 +44,7 @@ export const loginStateSwitch = async (state: eLoginStates) => {
 };
 
 export const clearSession = async (auto: boolean | string = false) => {
+	const currentThemeID = get(themeID);
 	if (auto == false) {
 		storage.deleteCookie('lauc');
 	}
@@ -65,16 +66,16 @@ export const clearSession = async (auto: boolean | string = false) => {
 	userInactivePromptStore.set(false);
 
 	await clearPermissions();
-	await clearStores();
+	await clearStores(currentThemeID);
 };
 
-const clearStores = async () => {
+const clearStores = async (preserveThemeID?: number) => {
 	captchaKey.set('');
-	await clearAccountInformation();
+	await clearAccountInformation(preserveThemeID);
 };
 
 export const forceuserLogoff = async () => {
-	userLogoff({ auto: false, refresh: true, force: true }, 'forceuserLogoff');
+	await userLogoff({ auto: false, refresh: true, force: true }, 'forceuserLogoff');
 };
 
 export type LoginURLObject = {
@@ -91,7 +92,12 @@ type userLogoffConfig = {
 
 export const userLogoff = async (config: userLogoffConfig = { auto: false, refresh: true, force: false, allowPublic: true }, cause?: string) => {
 	let _accountInformation = get(accountInformation);
-	if (!_accountInformation.isLoggedIn && _accountInformation.loginStatus !== eLoginStatus.chooseCustomer) {
+	const _LoginInterface = get(LoginInterface);
+	const hasActiveLoginFlow =
+		_accountInformation.loginStatus !== eLoginStatus.None ||
+		_LoginInterface.state !== eLoginStates.None ||
+		_LoginInterface.objects?.loginObj?.status !== undefined;
+	if (!_accountInformation.isLoggedIn && !hasActiveLoginFlow) {
 		return;
 	}
 	console.log('userLogoff 94', JSON.stringify(_accountInformation), JSON.stringify(config), cause);
@@ -131,7 +137,7 @@ export const userLogoff = async (config: userLogoffConfig = { auto: false, refre
 	if (config.allowPublic && _allowSessionless) {
 		// fullPageLoader(false);
 		await bbaLoaderComponent({ open: false, identifier: 'logoff' });
-		if (_route.isPublicRoute) return; // PREVENT LOGOUT ON PUBLIC PAGE INVOICE VIEW (CAUSES REDIRECT ISSUES)
+		if (_route.isPublicRoute && !config.force && !config.refresh) return; // PREVENT LOGOUT ON PUBLIC PAGE INVOICE VIEW (CAUSES REDIRECT ISSUES)
 	}
 
 	if (_accountInformation && _accountInformation.loginStatus !== eLoginStatus.Success && !config.force && !config.refresh) return;
