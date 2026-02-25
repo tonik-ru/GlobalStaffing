@@ -313,7 +313,7 @@
     <Compile Include="CustomerHandlers\CustomerHandler.vb" />
     <Compile Include="CustomerHandlers\CustomerHandlerData.vb" />
     <Compile Include="CustomerHandlers\InterestWalletHandler.vb" />
-    <Compile Include="CustomerHandlers\InvestTransactionHandler.vb" />
+    <Compile Include="CustomerHandlers\TransactionProcessor\InvestTransactionHandler.vb" />
     <Compile Include="CustomerHandlers\RegularCustomerHandlerDataProvider.vb" />
     <Compile Include="CustomerHandlers\ReplenishmentHandler.vb" />
     <Compile Include="CustomerHandlers\BalanceTrackingHandler.vb" />
@@ -341,7 +341,7 @@
       <DependentUpon>Application.myapp</DependentUpon>
       <DesignTime>True</DesignTime>
     </Compile>
-    <Compile Include="CustomerHandlers\PendingTransactionHandler.vb" />
+    <Compile Include="CustomerHandlers\TransactionProcessor\PendingTransactionHandler.vb" />
     <Compile Include="ProjectInstaller.Designer.vb">
       <DependentUpon>ProjectInstaller.vb</DependentUpon>
     </Compile>

@@ -6656,5 +6656,3 @@ End Class
 '        Return DirectCast(Me.MemberwiseClone(), EthReplenishment)
 '    End Function
 'End Class
-
-

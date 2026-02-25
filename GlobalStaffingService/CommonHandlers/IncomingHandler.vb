@@ -557,6 +557,10 @@ Public Class IncomingHandler
         'its should be better to iterate over each chain variant here, but this is too much for KDA only, so use default KDA accessor to get all variants
         For Each wai In walletAppInfos
             Dim coin = allCoins.FindCoin(wai.coinCode, wai.network)
+            If coin Is Nothing Then
+                wai.ToString()
+                Continue For
+            End If
             Dim addressVariants = GlobalStaffingCrypto.Crypto.GetAddressVariants(coin, wai.address)
             addressVariants.Where(Function(x) Not String.IsNullOrEmpty(x)).ToList().ForEach(Sub(x) tmpAllAddresses(x.ToLower()) = wai.customerID)
         Next
