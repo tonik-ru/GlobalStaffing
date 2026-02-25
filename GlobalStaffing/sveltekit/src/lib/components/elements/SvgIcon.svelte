@@ -8,6 +8,7 @@
 	import { isProduction, src, assets } from '$lib/services/utilities/general';
 	import { FormatString, number } from '$services/utilities/format';
 	import { themeData } from '$lib/services/utilities/stores';
+	import lucideIcons from 'virtual:lucide-icons';
 	export let icon: string = '', // icon name from icons folder only.
 		size: string | number = 'xs',
 		sizeH: any = undefined,
@@ -24,6 +25,8 @@
 		fiatHide: boolean | undefined = undefined; // hide element instance completely if fiat
 
 	$: _icon = icon;
+	$: _lucideName = _icon?.startsWith('lucide/') ? _icon.substring(7) : '';
+	$: lucideIconData = _lucideName ? lucideIcons[_lucideName] ?? null : null;
 
 	let isFiat = false;
 	if ((fiatAmountHide && coinAmount != undefined) || fiatHide) {
@@ -70,19 +73,28 @@
 			style="{typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined} "
 		/>
 	</object>
-
-	<!-- <img
-		class="flex-shrink-0 {iconAlign} {typeof size == 'string' ? size : ''} {className}"
-		alt={_icon}
-		src={`https://api.zephyrmining.com/v1/ui/assets/icons/128/${coinCode.toLowerCase()}.png`}
-		{...$$restProps}
-		style="{typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined} {$$restProps.style ?? ''}"
-	/> -->
 {:else if (_icon || coinCode) && (!fiatHide || (fiatHide && !isFiat))}
 	{#if showCoinCode || text != '' || coinAmount != undefined}
 		<span class="nowrap flex items-center {wrapperClass}" style={wrapperStyle || undefined}>
 			<!-- {#key icon} -->
-			{#if !_icon.includes('nopack')}
+			{#if lucideIconData}
+				<svg
+					xmlns="http://www.w3.org/2000/svg"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke={fill ? fill : 'currentColor'}
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					class="flex-shrink-0 {iconAlign} {typeof size == 'string' ? size : ''} {className}"
+					{...$$restProps}
+					style="{typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined} {$$restProps.style ?? ''}"
+				>
+					{#each lucideIconData as [tag, attrs]}
+						<svelte:element this={tag} {...attrs} />
+					{/each}
+				</svg>
+			{:else if !_icon.includes('nopack')}
 				<svg
 					data-cache={'86400'}
 					data-unique-ids="disabled"
@@ -123,7 +135,24 @@
 		</span>
 	{:else}
 		<!-- {#key icon} -->
-		{#if !_icon.includes('nopack')}
+		{#if lucideIconData}
+			<svg
+				xmlns="http://www.w3.org/2000/svg"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke={fill ? fill : 'currentColor'}
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				class="flex-shrink-0 {iconAlign} {typeof size == 'string' ? size : ''} {className}"
+				{...$$restProps}
+				style="{typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined} {$$restProps.style ?? ''}"
+			>
+				{#each lucideIconData as [tag, attrs]}
+					<svelte:element this={tag} {...attrs} />
+				{/each}
+			</svg>
+		{:else if !_icon.includes('nopack')}
 			<svg
 				data-cache={'86400'}
 				data-unique-ids="disabled"

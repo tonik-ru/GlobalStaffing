@@ -263,6 +263,7 @@
 	<HelloBar />
 	<BBALoader />
 	<ErrorModal />
+
 	<AppShell allowScroll={$page.data.allowScroll ?? true} allowHeader={$page.data.allowHeader ?? true} allowScrollMobile={$page.data.allowScrollMobile ?? true}>
 		<slot data-sveltekit-noscroll />
 	</AppShell>

@@ -122,6 +122,7 @@
     <TypeScriptCompile Include="src\lib\services\utilities\data.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\dates.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\encryptor.ts" />
+    <TypeScriptCompile Include="src\lib\services\utilities\exchange.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\execute.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\fetch.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\fetchMini.ts" />
@@ -213,6 +214,7 @@
   <ItemGroup>
     <Folder Include=".docs\" />
     <Folder Include=".docs\ai\" />
+    <Folder Include=".docs\security\" />
     <Folder Include=".github\" />
     <Folder Include=".github\workflows\" />
     <Folder Include=".svelte-kit\" />
@@ -449,6 +451,9 @@
     <Content Include=".docs\ai\services-ts.md" />
     <Content Include=".docs\ai\styling.md" />
     <Content Include=".docs\ai\svelte-files.md" />
+    <Content Include=".docs\QA-security-remediation-checklist.txt" />
+    <Content Include=".docs\security\elliptic-dependency-statement.md" />
+    <Content Include=".docs\security\remaining-audit-findings-statement.md" />
     <Content Include=".env" />
     <Content Include=".env.sentry-build-plugin" />
     <Content Include=".eslintignore" />

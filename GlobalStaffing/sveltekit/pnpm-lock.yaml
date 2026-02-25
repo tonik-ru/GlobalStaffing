@@ -89,6 +89,9 @@ importers:
       litepicker:
         specifier: 2.0.12
         version: 2.0.12
+      lucide:
+        specifier: ^0.575.0
+        version: 0.575.0
       mobile-pull-to-refresh:
         specifier: 0.2.2
         version: 0.2.2
@@ -2421,6 +2424,9 @@ packages:
 
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
+
+  lucide@0.575.0:
+    resolution: {integrity: sha512-+xwqZpvrqPioU8bSH49zH2xARfnKyZgIjdnfbex0CrURB3q4wNFhinYN1Z9Q3lE16Q/6N9iEXnStvyS3c70RKw==}
 
   lzma-web@https://codeload.github.com/bghub1/lzma-web/tar.gz/e684e3faa94cea5073d5db48a44708331dfd603c:
     resolution: {tarball: https://codeload.github.com/bghub1/lzma-web/tar.gz/e684e3faa94cea5073d5db48a44708331dfd603c}
@@ -5133,6 +5139,8 @@ snapshots:
   lru-cache@5.1.1:
     dependencies:
       yallist: 3.1.1
+
+  lucide@0.575.0: {}
 
   lzma-web@https://codeload.github.com/bghub1/lzma-web/tar.gz/e684e3faa94cea5073d5db48a44708331dfd603c: {}
 

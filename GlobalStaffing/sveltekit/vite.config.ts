@@ -292,6 +292,98 @@ async function IconSpritePlugin() {
 	}
 }
 
+function LucideAutoImportPlugin(): Plugin {
+	const VIRTUAL_ID = 'virtual:lucide-icons';
+	const RESOLVED_ID = '\0' + VIRTUAL_ID;
+	const lucideNames = new Set<string>();
+	let server: any;
+
+	function scanForLucideIcons(code: string) {
+		const regex = /["'`]lucide\/([\w-]+)["'`]/g;
+		let match;
+		const found = new Set<string>();
+		while ((match = regex.exec(code)) !== null) {
+			found.add(match[1]);
+		}
+		return found;
+	}
+
+	function generateModule() {
+		if (lucideNames.size === 0) return 'export default {};';
+		const lines: string[] = [];
+		const entries: string[] = [];
+		for (const name of [...lucideNames].sort()) {
+			const varName = 'icon_' + name.replace(/-/g, '_');
+			lines.push(`import ${varName} from 'lucide/dist/esm/icons/${name}';`);
+			entries.push(`  '${name}': ${varName}`);
+		}
+		lines.push(`export default {\n${entries.join(',\n')}\n};`);
+		return lines.join('\n');
+	}
+
+	return {
+		name: 'vite-plugin-lucide-auto',
+		enforce: 'pre',
+
+		configureServer(s: any) {
+			server = s;
+		},
+
+		async buildStart() {
+			const srcDir = path.join(process.cwd(), 'src');
+			async function scanDir(dir: string) {
+				const entries = await fs.promises.readdir(dir, { withFileTypes: true });
+				for (const entry of entries) {
+					const fullPath = path.join(dir, entry.name);
+					if (entry.isDirectory()) {
+						await scanDir(fullPath);
+					} else if (entry.isFile() && entry.name.endsWith('.svelte')) {
+						const content = await fs.promises.readFile(fullPath, 'utf-8');
+						for (const name of scanForLucideIcons(content)) {
+							lucideNames.add(name);
+						}
+					}
+				}
+			}
+			await scanDir(srcDir);
+			if (lucideNames.size > 0) {
+				console.log(`[lucide] Auto-detected ${lucideNames.size} icon(s): ${[...lucideNames].sort().join(', ')}`);
+			}
+		},
+
+		resolveId(id: string) {
+			if (id === VIRTUAL_ID) return RESOLVED_ID;
+		},
+
+		load(id: string) {
+			if (id === RESOLVED_ID) return generateModule();
+		},
+
+		handleHotUpdate({ file, read }: any) {
+			if (file.endsWith('.svelte')) {
+				return read().then((code: string) => {
+					const newNames = scanForLucideIcons(code);
+					let changed = false;
+					for (const name of newNames) {
+						if (!lucideNames.has(name)) {
+							lucideNames.add(name);
+							changed = true;
+							console.log(`[lucide] Auto-added icon: ${name}`);
+						}
+					}
+					if (changed && server) {
+						const mod = server.moduleGraph.getModuleById(RESOLVED_ID);
+						if (mod) {
+							server.moduleGraph.invalidateModule(mod);
+							return [mod];
+						}
+					}
+				});
+			}
+		}
+	};
+}
+
 export default defineConfig({
 	clearScreen: false,
 	server: {
@@ -318,6 +410,7 @@ export default defineConfig({
 		target: 'es2020'
 	},
 	plugins: [
+		LucideAutoImportPlugin(),
 		deleteViteConfigBackups(),
 		excludeFilesInBuild(),
 		sveltekit(),
