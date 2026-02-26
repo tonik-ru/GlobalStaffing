@@ -348,6 +348,8 @@
     <Compile Include="Models\ExtData.vb" />
     <Compile Include="Models\MintNftRequestData.vb" />
     <Compile Include="Models\ObjectMapper.vb" />
+    <Compile Include="Models\SignatureResult.vb" />
+    <Compile Include="Models\SigningMessageDto.vb" />
     <Compile Include="My Project\AssemblyInfo.vb" />
     <Compile Include="My Project\Application.Designer.vb">
       <AutoGen>True</AutoGen>

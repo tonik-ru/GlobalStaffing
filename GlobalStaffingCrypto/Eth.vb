@@ -4,30 +4,30 @@ Imports System.Numerics
 Imports System.Threading
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.BlockchainAccess.Ethereum
+Imports GlobalStaffingCrypto.BlockchainAccess.Ethereum.Etherscan.DTO
 Imports GlobalStaffingCrypto.BlockchainAccess.Signer
 Imports GlobalStaffingCrypto.Core
+Imports GlobalStaffingCrypto.Core.Cache
 Imports GlobalStaffingCrypto.EthDTO
+Imports GlobalStaffingCrypto.Services
 Imports Nethereum.ABI.FunctionEncoding.Attributes
 Imports Nethereum.Contracts
 Imports Nethereum.Contracts.MessageEncodingServices
 Imports Nethereum.Hex.HexConvertors.Extensions
 Imports Nethereum.Hex.HexTypes
 Imports Nethereum.JsonRpc.Client
+Imports Nethereum.RPC.Eth.Blocks
 Imports Nethereum.RPC.Eth.DTOs
 Imports Nethereum.RPC.TransactionManagers
 Imports Nethereum.RPC.TransactionTypes
+Imports Nethereum.Signer
 Imports Nethereum.StandardTokenEIP20
 Imports Nethereum.StandardTokenEIP20.ContractDefinition
 Imports Nethereum.Util
 Imports Nethereum.Web3
 Imports Nethereum.Web3.Accounts
-Imports Newtonsoft.Json.Linq
-Imports GlobalStaffingCrypto.BlockchainAccess.Ethereum.Etherscan.DTO
-Imports GlobalStaffingCrypto.Core.Cache
-Imports Nethereum.RPC.Eth.Blocks
-Imports GlobalStaffingCrypto.Services
 Imports Nett
-Imports Nethereum.Signer
+Imports Newtonsoft.Json.Linq
 
 Public Class EthBase
 
@@ -69,8 +69,6 @@ Public Class EthBase
     Protected _etherscanApiSecret As String
     Protected _etherscanBaseUrl As String
     Private _hc As HttpClient
-
-    Protected _cowSwapService As CowSwapService.CowSwapService
 
     Public ReadOnly Property RecommendedGasPrices As Dictionary(Of String, Decimal)
         Get
@@ -128,7 +126,6 @@ Public Class EthBase
         _hc.DefaultRequestHeaders.Add(HttpRequestHeader.ContentType.ToString(), "application/json")
         _etherscanBaseUrl = "https://api.etherscan.io/v2"
         _cache = ServiceFactory.GetMemoryCache()
-        _cowSwapService = New CowSwapService.CowSwapService(web3)
     End Sub
 
     Friend Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger)
@@ -427,19 +424,19 @@ Public Class EthBase
         End Try
     End Function
 
-    Public Async Function PrepareCowSwapAsync(walletAddress As String, privateKey As String, coin As CryptoCoin, sellAmount As Decimal, nonce As BigInteger?) As Task(Of TransferEvent)
-        Return Await _cowSwapService.PrepareSendAsync(walletAddress, privateKey, coin, New BigInteger(sellAmount), nonce)
-    End Function
-
     Public Async Function SignTransaction(coin As CryptoCoin, privateKey As String, te As TransferEvent) As Task(Of TransferEvent)
         Dim account As Nethereum.RPC.Accounts.IAccount
 
         If te.IsColdStorage Then
             Dim mpcSigner = New EthExternalServiceSigner(ApiClientFactory.GetSignerApiClient(), privateKey, te)
             Try
-                Dim cowDto = Newtonsoft.Json.JsonConvert.DeserializeObject(Of CowRawTxDto)(te.RawTx)
-                If cowDto.ItIsCowSwap Then
-                    Return Await SignCowSwapAsync(te, mpcSigner, cowDto)
+                Dim smd = Newtonsoft.Json.JsonConvert.DeserializeObject(Of SigningMessageDto)(te.RawTx)
+                If smd.NeedToSignMessage Then
+                    Dim msgSignnature = Await mpcSigner.SignAsync(smd.MessageHash)
+                    Dim signRes = ParseEcdsaSignature(msgSignnature)
+                    smd.MessageSign = signRes
+                    te.RawTx = Newtonsoft.Json.JsonConvert.SerializeObject(smd)
+                    Return te
                 End If
             Catch
             End Try
@@ -456,21 +453,19 @@ Public Class EthBase
         Return Await SignTransaction(web3, ti, coin).ConfigureAwait(False)
     End Function
 
-    Private Async Function SignCowSwapAsync(te As TransferEvent, mpcSigner As EthExternalServiceSigner, cowDto As CowRawTxDto) As Task(Of TransferEvent)
-        If Not cowDto.PermitPrepearedOrGranted AndAlso cowDto.PermitSignature Is Nothing Then
-            Dim permissionMesasge = Await _cowSwapService.GetPermissionMessage(te)
-            Dim permitSignnature = Await mpcSigner.SignAsync(permissionMesasge.MessageHash)
-            cowDto.PermitSignature = _cowSwapService.ParseEcdsaSignature(permitSignnature)
-            cowDto.PermitDeadLine = permissionMesasge.MessageDeadLine
-            cowDto.PermitPrepearedOrGranted = True
-            te.RawTx = Newtonsoft.Json.JsonConvert.SerializeObject(cowDto)
+    Public Function ParseEcdsaSignature(ecSignature As EthECDSASignature) As SignatureResult
+        Dim vValue As Integer = 0
+        If ecSignature.V IsNot Nothing AndAlso ecSignature.V.Length > 0 Then
+            vValue = CInt(New BigInteger(ecSignature.V))
         End If
-        Dim orderMessage = Await _cowSwapService.GetOrderMessage(te)
-        Dim orderSignnature = Await mpcSigner.SignAsync(orderMessage.MessageHash)
-        cowDto.OrderSignature = _cowSwapService.ParseEcdsaSignature(orderSignnature)
-        cowDto.OrderData = orderMessage.OrderMsg
-        te.RawTx = Newtonsoft.Json.JsonConvert.SerializeObject(cowDto)
-        Return te
+        Dim result As New SignatureResult With {
+                .R = ecSignature.R,
+                .S = ecSignature.S,
+                .V = vValue
+            }
+        If result.V < 27 Then result.V += 27
+
+        Return result
     End Function
 
     Protected Async Function SignTransaction(Web3 As Web3, ti As TransactionInput, Coin As CryptoCoin) As Task(Of TransferEvent)
@@ -1849,6 +1844,7 @@ Public Class EthBase
             ret.Nonce = T.Nonce.Value
             ret.amount = T.Value.Value
             ret.From = T.From
+            ret.LogIndex = CInt(tr?.TransactionIndex.ToUlong())
             If ret.blockNum > 0 Then
                 Dim blocks As HexBigInteger
                 Await Log("GetTransactionDetailsAsync").ConfigureAwait(False)
