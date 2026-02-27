@@ -428,18 +428,10 @@ Public Class EthBase
         Dim account As Nethereum.RPC.Accounts.IAccount
 
         If te.IsColdStorage Then
+            If IsMessageSignature(te) Then
+                Return Await SignMessage(coin, privateKey, te)
+            End If
             Dim mpcSigner = New EthExternalServiceSigner(ApiClientFactory.GetSignerApiClient(), privateKey, te)
-            Try
-                Dim smd = Newtonsoft.Json.JsonConvert.DeserializeObject(Of SigningMessageDto)(te.RawTx)
-                If smd.NeedToSignMessage Then
-                    Dim msgSignnature = Await mpcSigner.SignAsync(smd.MessageHash)
-                    Dim signRes = ParseEcdsaSignature(msgSignnature)
-                    smd.MessageSign = signRes
-                    te.RawTx = Newtonsoft.Json.JsonConvert.SerializeObject(smd)
-                    Return te
-                End If
-            Catch
-            End Try
             Dim extAcc = New ExternalAccount(mpcSigner)
             Await extAcc.InitialiseAsync()
             extAcc.InitialiseDefaultTransactionManager(New RpcClient(New Uri(Url)))
@@ -453,19 +445,46 @@ Public Class EthBase
         Return Await SignTransaction(web3, ti, coin).ConfigureAwait(False)
     End Function
 
-    Public Function ParseEcdsaSignature(ecSignature As EthECDSASignature) As SignatureResult
+    Private Async Function SignMessage(coin As CryptoCoin, privateKey As String, te As TransferEvent) As Task(Of TransferEvent)
+        Dim mpcSigner = New EthExternalServiceSigner(ApiClientFactory.GetSignerApiClient(), privateKey, te)
+        Dim smd = Newtonsoft.Json.JsonConvert.DeserializeObject(Of SignatureDto)(te.RawTx)
+        If smd.SignatureType = "message" Then
+            Dim msgSignnature = Await mpcSigner.SignAsync(HexByteConvertorExtensions.HexToByteArray(smd.Message))
+            smd.Signature = EcdsaSignatureToHex(msgSignnature)
+            te.RawTx = Newtonsoft.Json.JsonConvert.SerializeObject(smd)
+            Return te
+        Else
+            Throw New ApplicationException("Unknown signature request type")
+        End If
+    End Function
+
+    Private Function IsMessageSignature(te As TransferEvent) As Boolean
+        If Not String.IsNullOrEmpty(te.RawTx) AndAlso te.RawTx.Contains("message") Then
+            Return True
+        End If
+        Return False
+    End Function
+
+    Public Function EcdsaSignatureToHex(ecSignature As EthECDSASignature) As String
         Dim vValue As Integer = 0
         If ecSignature.V IsNot Nothing AndAlso ecSignature.V.Length > 0 Then
             vValue = CInt(New BigInteger(ecSignature.V))
         End If
-        Dim result As New SignatureResult With {
-                .R = ecSignature.R,
-                .S = ecSignature.S,
-                .V = vValue
-            }
-        If result.V < 27 Then result.V += 27
+        If vValue < 27 Then vValue += 27
 
-        Return result
+        Dim r(31) As Byte
+        Dim s(31) As Byte
+        Dim rSrc = ecSignature.R
+        Dim sSrc = ecSignature.S
+        Array.Copy(rSrc, Math.Max(0, rSrc.Length - 32), r, Math.Max(0, 32 - rSrc.Length), Math.Min(32, rSrc.Length))
+        Array.Copy(sSrc, Math.Max(0, sSrc.Length - 32), s, Math.Max(0, 32 - sSrc.Length), Math.Min(32, sSrc.Length))
+
+        Dim combined(64) As Byte
+        Array.Copy(r, 0, combined, 0, 32)
+        Array.Copy(s, 0, combined, 32, 32)
+        combined(64) = CByte(vValue)
+
+        Return combined.ToHex(True)
     End Function
 
     Protected Async Function SignTransaction(Web3 As Web3, ti As TransactionInput, Coin As CryptoCoin) As Task(Of TransferEvent)

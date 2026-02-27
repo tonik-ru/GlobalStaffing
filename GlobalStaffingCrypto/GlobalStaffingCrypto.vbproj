@@ -341,15 +341,10 @@
     <Compile Include="BlockchainAccess\IBlockchainAccess.vb" />
     <Compile Include="FeeSuggestion1559.vb" />
     <Compile Include="LostTransactionException.vb" />
-    <Compile Include="Models\CowDTO\CowMesageDto.vb" />
-    <Compile Include="Models\CowDTO\CowMsgDto.vb" />
-    <Compile Include="Models\CowDTO\CowRawTxDto.vb" />
-    <Compile Include="Models\CowDTO\QuoteResponseDto.vb" />
     <Compile Include="Models\ExtData.vb" />
     <Compile Include="Models\MintNftRequestData.vb" />
     <Compile Include="Models\ObjectMapper.vb" />
-    <Compile Include="Models\SignatureResult.vb" />
-    <Compile Include="Models\SigningMessageDto.vb" />
+    <Compile Include="Models\SignatureDto.vb" />
     <Compile Include="My Project\AssemblyInfo.vb" />
     <Compile Include="My Project\Application.Designer.vb">
       <AutoGen>True</AutoGen>
@@ -368,7 +363,6 @@
     <Compile Include="NodeNotReadyException.vb" />
     <Compile Include="NotSignedYetException.vb" />
     <Compile Include="SendTxLogRecord.vb" />
-    <Compile Include="Services\CowSwapService.vb" />
     <Compile Include="Services\IWyreApiKeyService.vb" />
     <Compile Include="Services\IWyreWalletService.vb" />
     <Compile Include="Services\ServiceFactory.vb" />
