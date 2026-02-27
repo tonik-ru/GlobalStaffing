@@ -396,6 +396,12 @@ Public Class EthBase
     End Function
 
     Public Async Function SendTransaction(privateKey As String, TE As TransferEvent) As Task(Of TransferEvent)
+        'this will happen, if we just sign message and dont need to send it onchain (for CowSwap for ex)
+        'maybe we should make it mote generic, but for test it ok
+        If TE.RawTx.Contains("message") Then
+            Return TE
+        End If
+
         Dim web3 = New Web3(Url, Nothing, AuthenticationHeader)
         Await Log("SendTransaction").ConfigureAwait(False)
         Dim lastException As Exception = Nothing
