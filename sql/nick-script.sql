@@ -18704,3 +18704,39 @@ as
 		exchangeState = 202
 	where confirmStatus = -1 and dateadd(day,7,createDate) < getdate() 
 GO
+
+create or alter proc spGetAllUserWallets
+@nonZeroBalance bit = 1,
+@onlyBB bit = 0,
+@onlyMpc bit = 0,
+@onlyReadOnly bit = 0
+as
+select 'account' = c.name, app.bankName, app.bankID 
+	,'coinBalance' = case when secretKeyID is null then ab.amountCoin else b.balance end
+	,'fiatBalance' = case when secretKeyID is null then ab.amountCoin else b.balance end * isnull(r.rate,1)
+	,c.tag
+	, 'isBB' = case when app.bbWallet is not null then 1 else 0 end, isMPC
+	, 'readonly' = case when secretKeyID is null then 1 else 0 end
+	, 'balanceChanged' = case when secretKeyID is null then ab.createDate else b.updateDate end
+	, 'last login' = v.max 
+	, 'cid' = c.id
+	, 'appID' = app.id 
+	, reserveID 
+from (select * ,'isMPC' = case when coldStorageID is not null then 1 else 0 end from customerapp) app 
+	inner join customer c on c.id = app.customerID 
+	left join customerAppBalance b on b.appId = app.id
+	left join customerAccount a on app.groupID = a.appGroupID and a.deleteDate is null
+	left join customerAccountBankBalance ab on a.id = ab.accountID  
+	left join (select customerid, max(dt) 'max' from userCustomerVisit group by customerid) as v on c.id = v.customerID 
+	left join coinRate r on  r.baseAsset = app.bankName and r.quoteAsset = 'USDC'
+where c.name not in ('bcdpay','bcdpay-2')
+	and app.exchangeID is null and app.plaidID is null and app.cardExternalID is null
+	and app.deleteDate is null
+	and isnull(app.investTypeID,0) != 2 --wyre reward
+	and c.deleteDate is null
+	and (@nonZeroBalance = 0 or isnull(b.balance,0) != 0 or isnull(ab.amountCoin,0) !=0 )
+	and (@onlyBB = 0 or app.bbWallet is not null)
+	and (@onlyMpc = 0 or isMPC = 1)
+	and (@onlyReadOnly = 0 or secretKeyID is null)
+order by 5 desc
+GO

@@ -370,8 +370,19 @@ Public Class restReports
             output.Add(R)
         End If
 
+
         If superUser OrElse P.AllowTransfer Then
             Dim R = New Report With {.id = 20, .name = "Stake Offer TVL"}
+            R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
+            output.Add(R)
+        End If
+
+        If superUser Then
+            Dim R = New Report With {.id = 21, .name = "User Walles"}
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Non-Zero Balance", .dataType = ReportCriteria.eCriteriaDataType.Checkbox, .value = 1})
+            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "Only BB", .dataType = ReportCriteria.eCriteriaDataType.Checkbox, .value = 0})
+            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Only MPC", .dataType = ReportCriteria.eCriteriaDataType.Checkbox, .value = 0})
+            R.creterias.Add(New ReportCriteria With {.id = 4, .name = "Only Readonly", .dataType = ReportCriteria.eCriteriaDataType.Checkbox, .value = 0})
             R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
             output.Add(R)
         End If
@@ -822,6 +833,14 @@ Public Class restReports
                 breakdownList.Add(dt.Select())
             Case 20 'Stake Offer TVL
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportInvestOfferTVL", params.ToArray)
+                breakdownList.Add(dt.Select())
+            Case 21 'User Wallets
+                params.Add(New SqlParameter("@nonZeroBalance", req.Report.creterias.FirstOrDefault(Function(x) x.id = 1)?.value))
+                params.Add(New SqlParameter("@onlyBB", req.Report.creterias.FirstOrDefault(Function(x) x.id = 2)?.value))
+                params.Add(New SqlParameter("@onlyMpc", req.Report.creterias.FirstOrDefault(Function(x) x.id = 3)?.value))
+                params.Add(New SqlParameter("@onlyReadOnly", req.Report.creterias.FirstOrDefault(Function(x) x.id = 4)?.value))
+
+                Dim dt As DataTable = DB.ExecuteDT(CN, "spGetAllUserWallets", params.ToArray)
                 breakdownList.Add(dt.Select())
         End Select
 

@@ -55,9 +55,9 @@ Public Class NftFeeHandler
                 For Each rNFT As DataRow In rC.GetChildRows("nfts")
                     Dim assets = rNFT.GetChildRows("assets").Select(Function(x) New asset() With {.MinerName = x("minerName").ToString.ToLower, .MinerPower = x("minerPower"), .SerialNumber = x("SerialNumber"), .OutputTH = Val(x("OutputTH").ToString)}).ToList
 
-                    'If rNFT("id") <> 192 Then
-                    '    Continue For
-                    'End If
+                    If rNFT("id") <> 192 Then
+                        Continue For
+                    End If
                     Select Case rNFT("id")
                         Case 206, 217
                             Await CreateInvoices(Coins, rNFT).ConfigureAwait(False)
