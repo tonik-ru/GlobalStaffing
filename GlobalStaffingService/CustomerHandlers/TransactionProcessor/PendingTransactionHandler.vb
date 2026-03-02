@@ -4735,7 +4735,7 @@ ContinueWhile:
 
                             Dim te = Await SendAsync(CN, T, D.intermediateID, D.reserveID, D.investID, D.fromWallet, PK, SK, D.privateKeyID, D.signerKeyID, D.toWallet, coin, D.fromAmount, Nothing, Nothing, D.isGas, False, D.groupID, Nothing, False, dontSend:=False).ConfigureAwait(False)
                             Await GlobalStaffingCrypto.Crypto.SetExchangeTaskDetails(T.exchangeTicketID, D.groupID, te?.TxID, te?.RawTx, te?.LastError?.Message).ConfigureAwait(False)
-                            If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
+                            If te?.LastError IsNot Nothing OrElse (te.RawTx.Contains("message") = False AndAlso String.IsNullOrEmpty(te?.TxID)) Then
                                 Dim bal = CDec(Await GetBalanceAsync(Wfrom, coinl).ConfigureAwait(False))
                                 If bal < D.fromAmount OrElse (te?.LastError IsNot Nothing AndAlso te.LastError.ToString().IndexOf("Not enough funds") >= 0) Then
                                     T.LastError = $"Not enough balance to complete transaction. Required: {D.fromAmount / CDec(Math.Pow(10, coinl.Decimals))}, Awailable: {CDec(bal) / CDec(Math.Pow(10, coinl.Decimals))}"
