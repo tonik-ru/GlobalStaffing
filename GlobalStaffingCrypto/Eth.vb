@@ -458,6 +458,7 @@ Public Class EthBase
             Dim msgSignnature = Await mpcSigner.SignAsync(HexByteConvertorExtensions.HexToByteArray(smd.Message))
             smd.Signature = EcdsaSignatureToHex(msgSignnature)
             te.RawTx = Newtonsoft.Json.JsonConvert.SerializeObject(smd)
+            te.SignStatus = eSignTransactionStatus.FullSigned
             Return te
         Else
             Throw New ApplicationException("Unknown signature request type")
