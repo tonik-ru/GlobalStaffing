@@ -1792,12 +1792,14 @@ Public Class SessionBasket
                         Web.HttpContext.Current.Items($"ExchangeBankAccounts{apiKey}") = accounts
                     End If
                 Catch ex As Exception
-                    Throw New gsException("Error retriving Banks: " & ex.Message)
+                    Throw New gsException(ex.Message & " while retriving Banks")
                 Finally
                     cache.Remove("lock-" & key)
                 End Try
             Catch ex As Soss.Client.ObjectExistsException
                 accounts = CType(PollForCachedObj(key), ExchangeService.BankAccount())
+            Catch ex As gsException
+                Throw ex
             Catch ex As Exception
                 If ex.ToString.Contains("Unauthorized") Then
                     Throw New Exception("Error getting ExchangeBankAccounts - Unauthorized", ex)
