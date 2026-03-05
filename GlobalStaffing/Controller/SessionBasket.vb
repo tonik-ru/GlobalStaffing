@@ -3034,7 +3034,7 @@ Public Class SessionBasket
         Dim reserveWallet As ReserveAmount = Nothing
         Dim reservePoolExists As Boolean = False
         Dim fromAppO = New CustomerApp(fromApp, Nothing)
-
+        Dim toAppO As CustomerApp = Nothing
 
         If ToAccount IsNot Nothing Then
             If Profile Is Nothing Then
@@ -3043,6 +3043,12 @@ Public Class SessionBasket
                 Else
                     Profile = SessionBasket.ProfilesForCustomerAsync(Customer.ID).GetAwaiter.GetResult.Tables(0).Select("incomingTransfer=1", "id").Select(Function(x) New DestinationProfile(x))(0)
                 End If
+            End If
+
+            If HttpContext.Current IsNot Nothing Then
+                toAppO = New CustomerApp(Apps.Select("id = " & ToAccount.AppID)(0), Nothing)
+            Else
+                toAppO = New CustomerApp(Apps(Customer.ID).Select("id = " & ToAccount.AppID)(0), Nothing)
             End If
         Else
             'If HttpContext.Current IsNot Nothing Then
@@ -3135,14 +3141,7 @@ Public Class SessionBasket
                         WithdrawToBank = False
                 End Select
 
-                Dim App As DataRow
-                If HttpContext.Current IsNot Nothing Then
-                    App = Apps.Select("id = " & ToAccount.AppID)(0)
-                Else
-                    App = Apps(Customer.ID).Select("id = " & ToAccount.AppID)(0)
-                End If
-
-                If Common.ConvertInteger(App("exchangeID")) = GlobalStaffingCrypto.ExchangeService.Exchange.Binance Then
+                If toAppO.exchangeID = GlobalStaffingCrypto.ExchangeService.Exchange.Binance Then
                     taskDestination = 4 'exchange1
                 End If
             End If
@@ -3246,7 +3245,12 @@ Public Class SessionBasket
 
                 If app.exchangeID > 0 AndAlso app.exchangeID <> Exchange.OKX Then 'okx doesn't allow to see whitelist addresses
                     Dim walletResult = GetExchangeWhitelistAddresses(app, OutputCoin.CoinCode)
-                    Dim address As String = IIf(toAddress <> "", toAddress, app.bankID)
+                    Dim address As String
+                    If toAppO IsNot Nothing Then
+                        address = toAppO.bankID
+                    Else
+                        address = IIf(toAddress <> "", toAddress, Profile.toAddress)
+                    End If
                     If walletResult.FirstOrDefault(Function(x) String.Compare(x.Value, address, True) = 0) Is Nothing Then
                         Throw New gsException($"Wallet [{address }] was not whitelisted on {app.exchangeID.ToString}")
                     End If
