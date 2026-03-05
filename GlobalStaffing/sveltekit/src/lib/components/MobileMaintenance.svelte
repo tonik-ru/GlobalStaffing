@@ -17,7 +17,7 @@
 		modal.modalKind = 'warning';
 		modal.modalOpen = true;
 		modal.modalTitle = 'Mobile Maintenance';
-		modal.modalHTML = `App might be unstable during maintenance.<br/><b>It is recommended that you use desktop version instead.</b>`;
+		modal.modalText = `App might be unstable during maintenance.\nIt is recommended that you use desktop version instead.`;
 		modal.modalActionText = 'OK';
 		modal.modalProps = { singleAction: true };
 		modal.modalOnClose = () => {

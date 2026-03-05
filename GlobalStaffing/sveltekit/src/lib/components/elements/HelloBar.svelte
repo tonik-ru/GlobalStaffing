@@ -5,6 +5,7 @@
 	import { device } from '$lib/services/utilities/general';
 	import { SvgIcon } from '$lib/services/elements';
 	import { helloBar, HelloBar } from './services';
+	import RichText from '$lib/components/elements/RichText.svelte';
 
 	let ref;
 	const _HelloBar = new HelloBar();
@@ -26,7 +27,7 @@
 	<div
 		bind:this={ref}
 		transition:fly={{ y: 55, duration: 200 }}
-		class="bb_hb w-full! fixed flex justify-center"
+		class="bb_hb fixed flex w-full! justify-center"
 		class:bg-success={$helloBar.config.type === 'success'}
 		class:bg-success-text={$helloBar.config.type === 'success'}
 		class:bg-warning={$helloBar.config.type === 'warning'}
@@ -41,7 +42,7 @@
 
 		<div
 			id="bbHBContent"
-			class="w-full! mfs85 fs90 t-5 flex items-center justify-center p-2 text-left {!$device.desktop ? 'flex-col gap-1 ps-3 pe-3' : 'gap-2 '}"
+			class="mfs85 fs90 t-5 flex w-full! items-center justify-center p-2 text-left {!$device.desktop ? 'flex-col gap-1 ps-3 pe-3' : 'gap-2 '}"
 			in:fly={{ y: -50, duration: 300 }}
 			style={$device.desktop ? '' : 'max-width:95%;'}
 		>
@@ -49,12 +50,12 @@
 				<span class="bb_hb_title nowrap lh-sm t-6">{$helloBar.config.title}</span>
 			{/if}
 			{#if $helloBar.config.message}
-				<span class="bb_hb_message lh-sm word-break text-left">
+				<div class="bb_hb_message lh-sm word-break text-left">
 					{#if $helloBar.config.title && $device.desktop}
 						–
 					{/if}
-					{@html $helloBar.config.message}
-				</span>
+					<RichText content={$helloBar.config.message} />
+				</div>
 			{/if}
 		</div>
 

@@ -10,7 +10,6 @@
 	export let size = '60';
 	export let title = '';
 	export let text = '';
-	export let html = '';
 
 	let open = false;
 	const dispatch = createEventDispatcher();
@@ -26,7 +25,7 @@
 </Link>
 
 {#if open}
-	<svelte:component this={Modal} bind:open {title} {text} {html} width={500} widget kind="noaction" on:close={() => dispatch('close')}>
+	<svelte:component this={Modal} bind:open {title} {text} width={500} widget kind="noaction" on:close={() => dispatch('close')}>
 		<span class="AlignCenter">
 			<QR value={address} size="300" padding={0} />
 			<!-- <svelte:component this={QrCode} {address} size="300" padding="0" /> -->

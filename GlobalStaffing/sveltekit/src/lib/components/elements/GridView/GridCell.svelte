@@ -1,4 +1,5 @@
 <script lang="ts">
+	import RichText from '$lib/components/elements/RichText.svelte';
 	/**
 	 * Name of the column in the DB
 	 */
@@ -34,6 +35,5 @@
 -->
 
 <td class={classNames(column, row)} style={styles(column, row)}>
-	<!-- eslint-disable-next-line @ota-meshi/svelte/no-at-html-tags -->
-	{@html transforms(column, row)}
+	<RichText content={transforms(column, row)} />
 </td>

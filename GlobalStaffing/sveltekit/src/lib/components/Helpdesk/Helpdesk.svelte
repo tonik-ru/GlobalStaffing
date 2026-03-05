@@ -11,6 +11,7 @@
 	import { isProduction, device } from '$lib/services/utilities/general';
 	import Ticket from '../elements/Ticket.svelte';
 	import { fade } from 'svelte/transition';
+	import RichText from '$lib/components/elements/RichText.svelte';
 
 	export let isModal = false;
 	export let taskID = 0;
@@ -122,7 +123,7 @@
 						<ActivityLoader />
 					{:else if $HelpdeskInterface.objects.tickets && $HelpdeskInterface.objects.tickets.length > 0}
 						<div class="tickets flex flex-col gap-6">
-							<div class="w-full! flex flex-row items-center justify-between">
+							<div class="flex w-full! flex-row items-center justify-between">
 								<h5 class="mb-3">My Tickets</h5>
 								<div class="flex">
 									<!-- <Dropdown
@@ -144,12 +145,12 @@
 							</div>
 							{#each $HelpdeskInterface.objects.tickets as ticket, i}
 								{#if filterTickets == 1 || (filterTickets == 2 && !ticket.isClosed) || (filterTickets == 3 && ticket.isClosed)}
-									<div class="ticket b-r ss h-shadow-ticket c-p w-full! flex flex-row items-center gap-6 bg-white p-4" data-ticket={ticket.id} on:click={() => core.viewTicket(i)}>
+									<div class="ticket b-r ss h-shadow-ticket c-p flex w-full! flex-row items-center gap-6 bg-white p-4" data-ticket={ticket.id} on:click={() => core.viewTicket(i)}>
 										<div class="flex flex-1 flex-col">
 											<div class="summary">
 												<span>{getSummary(ticket.summary)}</span>
 											</div>
-											<div class="w-full! fs90 mt-2 flex flex-row items-center gap-6">
+											<div class="fs90 mt-2 flex w-full! flex-row items-center gap-6">
 												<span class="category text-muted">
 													{#if ticket.platform == 3}
 														{$HelpdeskInterface.objects.boards[1].tasks.length ? getTaskValue(1, ticket) : 'Customer Support'}
@@ -179,7 +180,7 @@
 				{/if}
 				{#if $HelpdeskInterface.states.viewTicket && isModal}
 					<div id="viewTicket2">
-						<div class="nav-tabs w-full! mb-4 flex flex-row items-center justify-center pb-3">
+						<div class="nav-tabs mb-4 flex w-full! flex-row items-center justify-center pb-3">
 							<div class="flex flex-col gap-1">
 								<!-- <h5 class="mb-1">Ticket ID: {viewTicket.id}</h5> -->
 								<div class="flex flex-row gap-2">
@@ -212,8 +213,8 @@
 						</div>
 
 						<div class="flex flex-col gap-6">
-							<div class="ticket b-r ss w-full! flex flex-col items-start gap-2 bg-white p-4">
-								<div class="w-full! mb-3 flex flex-row items-center justify-between">
+							<div class="ticket b-r ss flex w-full! flex-col items-start gap-2 bg-white p-4">
+								<div class="mb-3 flex w-full! flex-row items-center justify-between">
 									<div class="flex flex-row items-center gap-2">
 										<ColorCircle text={$accountInformation.customerName} size={40} />
 										<span class="t-6 fs110">{$accountInformation.customerName}</span>
@@ -226,10 +227,10 @@
 									</div>
 								</div>
 								<div>
-									{@html $HelpdeskInterface.objects.ticket.summary}
+									<RichText content={$HelpdeskInterface.objects.ticket.summary} />
 								</div>
 								{#if $HelpdeskInterface.objects.ticket.attachments.length > 0}
-									<div class="w-full! mb-3 flex flex-row items-center justify-between pt-4">
+									<div class="mb-3 flex w-full! flex-row items-center justify-between pt-4">
 										<ol class="pl0 f001 mb-0">
 											{#each $HelpdeskInterface.objects.ticket.attachments as itemAttach}
 												{#if Math.abs(new Date($HelpdeskInterface.objects.ticket.createDate).getTime() - new Date(itemAttach['createDate']).getTime()) < 1500}
@@ -248,8 +249,8 @@
 
 							{#each $HelpdeskInterface.objects.ticket.notes as note}
 								{#if note.subject != 'Customer Information' && note.note !== ''}
-									<div class="ticket b-r ss w-full! flex flex-col items-start gap-2 bg-white p-4">
-										<div class="w-full! mb-3 flex flex-row items-center justify-between">
+									<div class="ticket b-r ss flex w-full! flex-col items-start gap-2 bg-white p-4">
+										<div class="mb-3 flex w-full! flex-row items-center justify-between">
 											<div class="flex flex-row items-center gap-2">
 												{#if note.createBy || note.subject}
 													<ColorCircle text={note.createBy ? customerName(note.createBy) : note.subject ? customerName(note.subject) : 'User'} size={40} />
@@ -261,9 +262,9 @@
 												{FormatString.Date(note.createDate)}
 											</div>
 										</div>
-										{@html note.note}
+										<RichText content={note.note} />
 										{#if $HelpdeskInterface.objects.ticket.attachments.length > 0}
-											<div class="w-full! mb-0 flex flex-row items-center justify-between pt-0">
+											<div class="mb-0 flex w-full! flex-row items-center justify-between pt-0">
 												<ol class="pl0 f001 mb-0">
 													{#each $HelpdeskInterface.objects.ticket.attachments as itemAttach}
 														{#if Math.abs(new Date(note.createDate).getTime() - new Date(itemAttach['createDate']).getTime()) < 1500}
@@ -323,7 +324,7 @@
 													</ol>
 												{/if}
 												<span class="flex-break" />
-												<div class="w-full! flex items-center justify-center">
+												<div class="flex w-full! items-center justify-center">
 													<Button
 														size="lg"
 														kind="primary round"
@@ -355,17 +356,17 @@
 						message={true}
 						on:close={() => handleClose('fromView')}
 					>
-						<div slot="subtitle" class="w-full! mt-4">
+						<div slot="subtitle" class="mt-4 w-full!">
 							{#if !$HelpdeskInterface.objects.ticket.isClosed}
-								<div class="w-full! flex flex-col flex-row gap-1 md:flex-row">
-									<div class="w-full! flex items-center justify-between gap-1">
-										<div class="jc-start w-full! md:p-0 flex flex-col items-center gap-6 p-4 md:flex-row">
+								<div class="flex w-full! flex-col flex-row gap-1 md:flex-row">
+									<div class="flex w-full! items-center justify-between gap-1">
+										<div class="jc-start flex w-full! flex-col items-center gap-6 p-4 md:flex-row md:p-0">
 											<div class="mw100 gap-1" class:text-center={!$device.desktop}>
 												<h5 class="mb-1">{'Ticket ID: ' + ($HelpdeskInterface.objects.ticket.id > 0 ? $HelpdeskInterface.objects.ticket.id : '')}</h5>
 											</div>
 										</div>
 									</div>
-									<div class="md:p-0 md:px-0 flex flex-col justify-center gap-2 px-4">
+									<div class="flex flex-col justify-center gap-2 px-4 md:p-0 md:px-0">
 										<Button
 											text="Mark Resolved"
 											size="md"
@@ -379,7 +380,7 @@
 						</div>
 						{#if $HelpdeskInterface.states.viewTicketUpdated}
 							<div id="viewTicket">
-								<div class="nav-tabs w-full! mb-4 flex flex-row items-center justify-center pb-3">
+								<div class="nav-tabs mb-4 flex w-full! flex-row items-center justify-center pb-3">
 									<div class="flex flex-col gap-1">
 										<!-- <h5 class="mb-1">Ticket ID: {viewTicket.id}</h5> -->
 										<div class="flex flex-row gap-2">
@@ -412,8 +413,8 @@
 								</div>
 
 								<div class="flex flex-col gap-6">
-									<div class="ticket b-r ss w-full! flex flex-col items-start gap-2 bg-white p-4">
-										<div class="w-full! mb-3 flex flex-row items-center justify-between">
+									<div class="ticket b-r ss flex w-full! flex-col items-start gap-2 bg-white p-4">
+										<div class="mb-3 flex w-full! flex-row items-center justify-between">
 											<div class="flex flex-row items-center gap-2">
 												<ColorCircle text={$accountInformation.customerName} size={40} />
 												<span class="t-6 fs110">{$accountInformation.customerName}</span>
@@ -426,10 +427,10 @@
 											</div>
 										</div>
 										<div>
-											{@html $HelpdeskInterface.objects.ticket.summary}
+											<RichText content={$HelpdeskInterface.objects.ticket.summary} />
 										</div>
 										{#if $HelpdeskInterface.objects.ticket.attachments.length > 0}
-											<div class="w-full! mb-0 flex flex-row items-center justify-between pt-0">
+											<div class="mb-0 flex w-full! flex-row items-center justify-between pt-0">
 												<ol class="pl0 f001 mb-0">
 													{#each $HelpdeskInterface.objects.ticket.attachments as itemAttach}
 														{#if Math.abs(new Date($HelpdeskInterface.objects.ticket.createDate).getTime() - new Date(itemAttach['createDate']).getTime()) < 1500}
@@ -448,8 +449,8 @@
 
 									{#each $HelpdeskInterface.objects.ticket.notes as note}
 										{#if note.subject != 'Customer Information' && note.note !== ''}
-											<div class="ticket b-r ss w-full! flex flex-col items-start gap-2 bg-white p-4">
-												<div class="w-full! mb-3 flex flex-row items-center justify-between">
+											<div class="ticket b-r ss flex w-full! flex-col items-start gap-2 bg-white p-4">
+												<div class="mb-3 flex w-full! flex-row items-center justify-between">
 													<div class="flex flex-row items-center gap-2">
 														{#if note.createBy || note.subject}
 															<ColorCircle text={note.createBy ? customerName(note.createBy) : note.subject ? customerName(note.subject) : 'User'} size={40} />
@@ -461,9 +462,9 @@
 														{FormatString.Date(note.createDate)}
 													</div>
 												</div>
-												{@html note.note}
+												<RichText content={note.note} />
 												{#if $HelpdeskInterface.objects.ticket.attachments.length > 0}
-													<div class="w-full! mb-0 flex flex-row items-center justify-between pt-0">
+													<div class="mb-0 flex w-full! flex-row items-center justify-between pt-0">
 														<ol class="pl0 f001 mb-0">
 															{#each $HelpdeskInterface.objects.ticket.attachments as itemAttach}
 																{#if Math.abs(new Date(note.createDate).getTime() - new Date(itemAttach['createDate']).getTime()) < 1500}
@@ -522,7 +523,7 @@
 														</ol>
 													{/if}
 													<span class="flex-break" />
-													<div class="w-full! flex items-center justify-center">
+													<div class="flex w-full! items-center justify-center">
 														<Button
 															size="lg"
 															kind="primary round"

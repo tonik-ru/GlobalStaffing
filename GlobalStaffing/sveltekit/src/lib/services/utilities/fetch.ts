@@ -19,6 +19,15 @@ const storage = new Storage();
 const modal = new ModalCreate();
 
 const WINDOW = typeof window !== 'undefined' ? window : undefined;
+let _cachedSid: string | null = null; // Module-scoped SID cache (persisted to cookie only, not localStorage or window)
+let _cachedSidDt: string | null = null; // Module-scoped SID expiry timestamp (persisted to localStorage)
+export const clearCachedSid = () => {
+	_cachedSid = null;
+	_cachedSidDt = null;
+	storage.deleteCookie('sid');
+	storage.remove('sidDt');
+};
+export const getCachedSidDt = () => _cachedSidDt;
 let _themeID = 0;
 
 interface FetchCacheObject {
@@ -88,10 +97,10 @@ export const getToken = async () => {
 			const token = await res.text();
 			await loader(false);
 			sid = token;
-			storage.set('sid', sid);
+			_cachedSid = sid;
+			_cachedSidDt = dateConvertToUTCString(dateNowUTC() + 60000 * 15); // time + 15 minutes
 			storage.setCookie('sid', sid, 60 * 60 * 24);
-			storage.set('sidDt', dateConvertToUTCString(dateNowUTC() + 60000 * 15)); // time + 15 minutes
-			WINDOW['sid'] = sid;
+			storage.set('sidDt', _cachedSidDt);
 
 			// Reset tokenPromise after 1 minute
 			setTimeout(() => {
@@ -111,7 +120,6 @@ export const getToken = async () => {
 
 declare global {
 	interface Window {
-		sid: string | null;
 		sessionSettings: {
 			isLoggedIn: boolean;
 		};
@@ -122,8 +130,8 @@ export class BaseFetch {
 	protected static _config(config: RequestInit = {}) {
 		let sid = '';
 		let lin = '0'; // user logged in
-		if (WINDOW && WINDOW['sid']) {
-			sid = WINDOW['sid'];
+		if (_cachedSid) {
+			sid = _cachedSid;
 		}
 
 		lin = WINDOW && WINDOW.sessionSettings?.isLoggedIn ? '1' : '0';
@@ -149,21 +157,22 @@ export class BaseFetch {
 	}
 
 	protected async handleSessionID() {
-		let sid;
 		let forceGetSid = false;
-		const sidDt = storage.get('sidDt');
-		const dateSid = sidDt && sidDt != 'undefined' ? dateConvertToUTC(sidDt) : dateConvertToUTC(new Date(Date.UTC(0, 0, 0, 0, 0, 0)));
+		// Restore from persistent storage on page reload (cookie for SID, localStorage for expiry)
+		if (!_cachedSidDt) {
+			const storedDt = storage.get('sidDt');
+			if (storedDt && storedDt != 'undefined') _cachedSidDt = storedDt;
+		}
+		if (!_cachedSid) {
+			const cookieSid = storage.getCookie('sid');
+			if (cookieSid) _cachedSid = cookieSid;
+		}
+		const dateSid = _cachedSidDt && _cachedSidDt != 'undefined' ? dateConvertToUTC(_cachedSidDt) : dateConvertToUTC(new Date(Date.UTC(0, 0, 0, 0, 0, 0)));
 		const dateNow = dateNowUTC();
 		const resultInMinutes = Math.round((dateSid - dateNow) / 60000);
 		if (resultInMinutes < 0) forceGetSid = true;
 
-		if (!forceGetSid && WINDOW && WINDOW.sid) {
-			return;
-		} else if (!forceGetSid && storage.get('sid')) {
-			sid = storage.get('sid');
-			if (WINDOW) {
-				WINDOW.sid = sid;
-			}
+		if (!forceGetSid && _cachedSid) {
 			return;
 		} else if (!allowSessionless()) {
 			return await getToken();
@@ -310,12 +319,7 @@ export class Fetch extends BaseFetch {
 export const refreshToken = async () => {
 	try {
 		const url = handleURL('refreshToken');
-		let currentSid;
-		if (WINDOW && WINDOW['sid']) {
-			currentSid = WINDOW['sid'];
-		} else if (storage.get('sid')) {
-			currentSid = storage.get('sid');
-		}
+		const currentSid = _cachedSid;
 		// get refreshed sid
 		const res = await fetch(url, { method: 'POST', headers: { sid: currentSid || '' } });
 		let token;
@@ -323,12 +327,10 @@ export const refreshToken = async () => {
 		if (res.ok) {
 			token = await res.text();
 			sid = token;
-			storage.set('sid', sid);
+			_cachedSid = sid;
+			_cachedSidDt = dateConvertToUTCString(dateNowUTC() + 60000 * 15); // time + 15 minutes
 			storage.setCookie('sid', sid, 60 * 60 * 24);
-			storage.set('sidDt', dateConvertToUTCString(dateNowUTC() + 60000 * 15)); // time + 15 minutes
-			if (WINDOW) {
-				window['sid'] = sid;
-			}
+			storage.set('sidDt', _cachedSidDt);
 			return sid;
 		} else {
 			return undefined;
@@ -404,8 +406,8 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 			if (timeSinceLastActivity >= 60 * 1000 * 19) {
 				// 19 minutes
 				userLogoff({ auto: true, refresh: true }, 'fetch.ts 442');
-			} else if (timeSinceLastActivity >= 60 * 1000 * 17) {
-				// 17 minutes
+			} else if (timeSinceLastActivity >= 60 * 1000 * 10) {
+				// 10 minutes
 				promptUserOfInactivity(true);
 			}
 		}
@@ -539,12 +541,6 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 						if (error && error.Message && error.Message.toLowerCase() == 'token expired') {
 							const rt = await refreshToken();
 							if (rt) {
-								storage.set('sid', rt);
-								storage.setCookie('sid', rt, 60 * 60 * 24);
-								storage.set('sidDt', dateConvertToUTCString(dateNowUTC() + 60000 * 15));
-								if (WINDOW) {
-									WINDOW['sid'] = rt;
-								}
 								if (config && config.headers) {
 									config.headers.sid = rt;
 								} else {

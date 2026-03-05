@@ -96,48 +96,58 @@ export class IntegrationsServices {
 		}
 	}
 
+	private async runBankAccountLookup(force = false) {
+		const state = get(IntegrationsStore);
+		const uiState = get(IntegrationsUIStore);
+		const app = state.selectedApp;
+		const isNew = uiState.isNew;
+
+		if (isNew) {
+			const exchangeID = app.exchangeID;
+			const apiKey = app.apiKey?.trim() ?? '';
+			let secretKey = app.secretKey?.trim() ?? '';
+			const passphrase = state.passphrase?.trim() ?? '';
+			if (exchangeID === eExchangeTypes.OKX && passphrase) {
+				secretKey = secretKey ? `${secretKey}|${passphrase}` : passphrase;
+			}
+			if (!exchangeID || !apiKey || !secretKey) return;
+
+			const lookupKey = `${exchangeID}|${apiKey}|${secretKey}`;
+			if (!force && lookupKey === this.lastBankAccountsLookupKey) return;
+			this.lastBankAccountsLookupKey = lookupKey;
+
+			await this.fetchBankAccounts({
+				exchangeID,
+				apiKey,
+				secretKey
+			});
+			return;
+		}
+
+		const appID = app.id;
+		if (app.exchangeID !== eExchangeTypes.Kraken) return;
+		if (!appID || appID < 0) return;
+
+		const lookupKey = `appID:${appID}`;
+		if (!force && lookupKey === this.lastBankAccountsLookupKey) return;
+		this.lastBankAccountsLookupKey = lookupKey;
+
+		await this.fetchBankAccounts({ appID });
+	}
+
 	handleBankAccountLookup() {
 		if (this.bankAccountsLookupTimer) {
 			clearTimeout(this.bankAccountsLookupTimer);
 		}
 
 		this.bankAccountsLookupTimer = setTimeout(async () => {
-			const state = get(IntegrationsStore);
-			const uiState = get(IntegrationsUIStore);
-			const app = state.selectedApp;
-			const isNew = uiState.isNew;
-
-			if (isNew) {
-				const exchangeID = app.exchangeID;
-				const apiKey = app.apiKey?.trim() ?? '';
-				let secretKey = app.secretKey?.trim() ?? '';
-				const passphrase = state.passphrase?.trim() ?? '';
-				if (exchangeID === eExchangeTypes.OKX && passphrase) {
-					secretKey = secretKey ? `${secretKey}|${passphrase}` : passphrase;
-				}
-				if (!exchangeID || !apiKey || !secretKey) return;
-
-				const lookupKey = `${exchangeID}|${apiKey}|${secretKey}`;
-				if (lookupKey === this.lastBankAccountsLookupKey) return;
-				this.lastBankAccountsLookupKey = lookupKey;
-
-				await this.fetchBankAccounts({
-					exchangeID,
-					apiKey,
-					secretKey
-				});
-			} else {
-				const appID = app.id;
-				if (app.exchangeID !== eExchangeTypes.Kraken) return;
-				if (!appID || appID < 0) return;
-
-				const lookupKey = `appID:${appID}`;
-				if (lookupKey === this.lastBankAccountsLookupKey) return;
-				this.lastBankAccountsLookupKey = lookupKey;
-
-				await this.fetchBankAccounts({ appID });
-			}
+			await this.runBankAccountLookup();
 		}, 500);
+	}
+
+	async refreshBankAccountLookup() {
+		this.resetBankAccountsLookup();
+		await this.runBankAccountLookup(true);
 	}
 
 	private resetBankAccountsLookup() {
@@ -189,8 +199,14 @@ export class IntegrationsServices {
 
 		await storeUpdate(IntegrationsUIStore, { loading: true });
 
-		if (state.selectedApp.bankID) {
+		if (state.selectedApp.bankID == null) {
+			app.bankID = '';
+			app.bankName = '';
+		} else if (state.selectedApp.bankID) {
 			app.bankName = state.bankAccounts.find((bank) => bank.ID === state.selectedApp.bankID)?.Value ?? '';
+		} else {
+			app.bankID = '';
+			app.bankName = '';
 		}
 
 		const { passphrase: _omit, ...data } = app as AddressBook.app & { passphrase?: string };

@@ -5,6 +5,8 @@
 	import { GasBalancesInterface } from '$components/Dashboard/services';
 	import ContentLoader from '$components/loaders/ContentLoader.svelte';
 	import { FormatString } from '$services/utilities/format';
+	import { accountInformation } from '$services/utilities/stores';
+	import { escrow } from '$services/utilities/stores';
 
 	export let style = '';
 	export let className = '';
@@ -58,6 +60,14 @@
 				<span class="text-muted t-4 lh-1 fs90" style="padding-left:3px;">
 					({FormatString.Currency($GasBalancesInterface[appID].coinBalance, { forceCrypto: true, currency: $GasBalancesInterface[appID].network })})
 				</span>
+			{/if}
+		</span>
+	{:else}
+		<span class="text-muted t-6 lh-1 fs90" style="padding-left:3px;">
+			{#if $escrow}
+				{FormatString.Currency($escrow)}
+			{:else}
+				{FormatString.Currency($accountInformation.replenishGasWalletBalanceFiat)}
 			{/if}
 		</span>
 	{/if}

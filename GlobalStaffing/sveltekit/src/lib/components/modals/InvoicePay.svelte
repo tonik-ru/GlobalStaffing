@@ -94,7 +94,7 @@
 
 {#if open}
 	<svelte:component this={Modal} bind:open {...$$restProps} {text} title="" width={600} kind="full" closeButtonText="Close" hidePrimaryButton on:close={() => dispatch('close')}>
-		<div slot="subtitle" class="w-full! mt-2 flex flex-col">
+		<div slot="subtitle" class="mt-2 flex w-full! flex-col">
 			<div class="flex items-center justify-between gap-1">
 				<div class="flex items-center justify-center gap-6">
 					<SvgIcon icon="/nopack/bill-animated" size="xl" />
@@ -206,9 +206,7 @@
 					coinCode={$InvoicesInterface.objects.depositInfo.coinCode}
 					network={$InvoicesInterface.objects.depositInfo.network}
 					title="Payment Address"
-					html="Asset: <b>{$InvoicesInterface.objects.depositInfo.coinCode}</b><br>Network: <b>{$InvoicesInterface.objects.depositInfo.network}</b></b><br>
-                            <div class='alert alert-warning p5 mb-2 mt-3 fs90'>Only send {$InvoicesInterface.objects.depositInfo.coinCode} ({$InvoicesInterface.objects.depositInfo
-						.network} network) to this wallet address!</div>"
+					text={`Asset: ${$InvoicesInterface.objects.depositInfo.coinCode}\nNetwork: ${$InvoicesInterface.objects.depositInfo.network}\n\nOnly send ${$InvoicesInterface.objects.depositInfo.coinCode} (${$InvoicesInterface.objects.depositInfo.network} network) to this wallet address!`}
 				/>
 				<div class="flex items-center gap-2">
 					<span class="walletAddress t-6 fs100 nowrap lh-1">{$InvoicesInterface.objects.depositInfo.depositAddress}</span>

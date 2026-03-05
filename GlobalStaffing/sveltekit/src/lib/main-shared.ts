@@ -6,7 +6,7 @@ import { getParam, resolveDomain, allowSessionless } from '$lib/services/utiliti
 import Storage from '$lib/services/utilities/storage';
 import _ from '$lib/services/utilities/languages';
 import { sessionSettings, escrow, storeUpdate, latestLoginStatus, pendingInvoices, updateAccountInformation, accountInformation } from '$lib/services/utilities/stores';
-import { refreshToken, startSessionExpireCountdown, getToken } from '$lib/services/utilities/fetch';
+import { refreshToken, startSessionExpireCountdown, getToken, clearCachedSid, getCachedSidDt } from '$lib/services/utilities/fetch';
 import { clearSession, userLogoff } from '$lib/components/Login/services';
 import { isProduction } from '$lib/services/utilities/general';
 import { updatePermissions } from '$lib/services/utilities/permissions';
@@ -35,7 +35,7 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 			if (set && set.tokenDt && !set.tokenDt.startsWith('000')) {
 				const dateNow = dateNowUTC();
 				let tokenDate = 0;
-				const sidDt = storage.get('sidDt');
+				const sidDt = getCachedSidDt() || storage.get('sidDt');
 				if (sidDt && sidDt != 'undefined') {
 					tokenDate = dateConvertToUTC(sidDt);
 				} else {
@@ -68,11 +68,10 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 					}
 				}
 			} else if (set && ((set.tokenDt && set.tokenDt.startsWith('000')) || !set.isLoggedIn)) {
-				const sid = storage.get('sid');
+				const sidDtCheck = getCachedSidDt() || storage.get('sidDt');
 
-				if (sid && sid != 'undefined') {
-					storage.remove('sid');
-					storage.deleteCookie('sid');
+				if (sidDtCheck) {
+					clearCachedSid();
 					clearInterval(refreshTmr);
 					startSessionUpdateStarted = false;
 					userLogoff({ auto: autoLogoff, allowPublic: true });

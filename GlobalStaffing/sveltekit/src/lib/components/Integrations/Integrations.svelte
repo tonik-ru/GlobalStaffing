@@ -9,6 +9,7 @@
 	import Button from '$lib/components/elements/Button.svelte';
 	import Context from '$lib/components/elements/Context.svelte';
 	import ToggleSwitch from '$lib/components/elements/ToggleSwitch.svelte';
+	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 	import ActivityLoader from '$lib/components/loaders/ActivityLoader.svelte';
 
 	const core = new IntegrationsServices();
@@ -37,8 +38,18 @@
 	$: isUSExchange = usBasedExchanges.includes($IntegrationsStore.selectedApp.exchangeID as number);
 	$: isSupportBankWithdrawal = ($IntegrationsStore.selectedApp.exchangeID as number) === eExchangeTypes.Kraken;
 	$: isOKX = ($IntegrationsStore.selectedApp.exchangeID as number) === eExchangeTypes.OKX;
-	$: whitelistIP = isUSExchange ? '66.216.39.154' : '45.91.171.52';
-	$: whitelistLabel = isUSExchange ? 'USA Server' : 'Non-USA Proxy';
+	$: requiresDestinationWalletWhitelist = isSupportBankWithdrawal || isOKX;
+	$: canRefreshBankAccountLookup = isSupportBankWithdrawal
+		? $IntegrationsUIStore.isNew
+			? Boolean($IntegrationsStore.selectedApp.apiKey?.trim() && $IntegrationsStore.selectedApp.secretKey?.trim())
+			: Boolean(($IntegrationsStore.selectedApp.id ?? 0) > 0)
+		: false;
+	$: bankAccountOptionalItem = $IntegrationsStore.bankAccounts.length ? [{ Data1: 'None', ID: null }] : [];
+	$: whitelistIP = isUSExchange ? '66.216.39.154,144.168.49.251' : '45.91.171.52';
+	$: whitelistIPs = whitelistIP
+		.split(',')
+		.map((ip) => ip.trim())
+		.filter(Boolean);
 </script>
 
 {#if isMounted}
@@ -91,7 +102,24 @@
 			<Dropdown label="Exchange" required items={data.exchangeOptions} bind:selectedValue={$IntegrationsStore.selectedApp.exchangeID} on:select={() => core.handleBankAccountLookup()} />
 			<Input label="Name" required bind:value={$IntegrationsStore.selectedApp.name} />
 			<Input label="API Key" required disabled={!$IntegrationsUIStore.isNew} bind:value={$IntegrationsStore.selectedApp.apiKey} onInput={() => core.handleBankAccountLookup()} />
-			<Input label="Secret Key" required disabled={!$IntegrationsUIStore.isNew} bind:value={$IntegrationsStore.selectedApp.secretKey} onInput={() => core.handleBankAccountLookup()} />
+			<div class="flex items-end gap-2">
+				<div class="flex-1">
+					<Input label="Secret Key" required disabled={!$IntegrationsUIStore.isNew} bind:value={$IntegrationsStore.selectedApp.secretKey} onInput={() => core.handleBankAccountLookup()} />
+				</div>
+				{#if isSupportBankWithdrawal}
+					<Button
+						text="Refresh"
+						icon="refresh"
+						kind="default"
+						iconSize={12}
+						size="md"
+						disabled={!canRefreshBankAccountLookup || $IntegrationsStore.bankAccountsLoading}
+						loading={$IntegrationsStore.bankAccountsLoading}
+						tip="Retry bank account lookup"
+						onClick={() => core.refreshBankAccountLookup()}
+					/>
+				{/if}
+			</div>
 			{#if isOKX}
 				<Input
 					label="Passphrase"
@@ -105,7 +133,7 @@
 				<Dropdown
 					label="Withdrawal Bank Account"
 					placeholder="Select Withdrawal Bank Account"
-					required
+					forceDefault={bankAccountOptionalItem}
 					items={$IntegrationsStore.bankAccounts}
 					itemsConstructor="text:Data1,value:ID"
 					isLoading={$IntegrationsStore.bankAccountsLoading}
@@ -113,21 +141,70 @@
 				/>
 			{/if}
 			<ToggleSwitch label="Set as default exchange" bind:checked={$IntegrationsStore.setAsDefault} />
-			<div class="bg-default b-r flex items-center justify-between gap-2 p-3">
-				<div class="flex flex-col gap-1">
-					<span class="fs80 t-6">IP Whitelist Required</span>
-					<span class="fs80 text-muted">Add this IP to your exchange API whitelist:</span>
-					<span class="fs90 t-6 font-mono">{whitelistIP}</span>
+			<div
+				class="relative mt-3 flex flex-col gap-4 overflow-hidden rounded-[18px] border border-[rgba(15,23,42,0.08)] bg-[radial-gradient(circle_at_top_right,rgba(148,163,184,0.16),transparent_34%),linear-gradient(180deg,#ffffff_0%,#f8fafc_100%)] p-4 shadow-[0_12px_30px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.85)] before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-[linear-gradient(90deg,#0f172a_0%,#475569_48%,#cbd5e1_100%)] before:content-[''] lg:flex-row lg:items-start lg:justify-between"
+			>
+				<div class="flex flex-1 flex-col gap-4">
+					<div class="flex items-start gap-3">
+						<div
+							class="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[14px] border border-[rgba(15,23,42,0.08)] bg-[rgba(255,255,255,0.92)] shadow-[0_8px_18px_rgba(15,23,42,0.08)]"
+						>
+							<SvgIcon icon="lock" size={16} className="text-default" />
+						</div>
+						<div class="flex flex-col gap-1">
+							<div class="flex flex-wrap items-center gap-2">
+								<span class="fs95 t-6 lh-1">Security Setup</span>
+								<span
+									class="inline-flex items-center rounded-full bg-[rgba(15,23,42,0.06)] px-[10px] py-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#0f172a]"
+								>
+									Required before use
+								</span>
+							</div>
+							<span class="fs80 text-muted lh-sm">Complete these whitelist steps before testing or sending withdrawals through this integration.</span>
+						</div>
+					</div>
+
+					<div class={requiresDestinationWalletWhitelist ? 'grid gap-3 md:grid-cols-2' : 'grid gap-3'}>
+						<div
+							class="flex flex-col gap-[6px] rounded-[14px] border border-[rgba(148,163,184,0.22)] bg-[rgba(255,255,255,0.86)] p-[14px] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]"
+						>
+							<span class="text-[12px] font-bold uppercase tracking-[0.06em] leading-none text-[#0f172a]">API IP whitelist</span>
+							<span class="fs80 text-muted lh-sm">Add these IPs to your exchange API whitelist.</span>
+							<div class="flex flex-wrap gap-2 pt-2">
+								{#each whitelistIPs as ip}
+									<span
+										class="inline-flex items-center rounded-[10px] border border-[rgba(148,163,184,0.28)] bg-[#f8fafc] px-[10px] py-[7px] font-mono text-[12px] font-semibold leading-[1.2] text-[#0f172a]"
+									>
+										{ip}
+									</span>
+								{/each}
+							</div>
+						</div>
+
+						{#if requiresDestinationWalletWhitelist}
+							<div
+								class="flex flex-col gap-[6px] rounded-[14px] border border-[rgba(148,163,184,0.22)] bg-[rgba(255,255,255,0.86)] p-[14px] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]"
+							>
+								<span class="text-[12px] font-bold uppercase tracking-[0.06em] leading-none text-[#0f172a]">Destination wallet whitelist</span>
+								<span class="fs80 text-muted lh-sm">
+									Whitelist your destination wallets in {isOKX ? 'OKX' : 'Kraken'} before they can be used for withdrawals.
+								</span>
+							</div>
+						{/if}
+					</div>
 				</div>
+
 				{#if !$IntegrationsUIStore.isNew}
-					<Button
-						text="Test Connection"
-						kind="white"
-						size="sm"
-						icon={$IntegrationsUIStore.connectionTestResult === 'success' ? 'check-black' : $IntegrationsUIStore.connectionTestResult === 'failed' ? 'close' : ''}
-						iconClass={$IntegrationsUIStore.connectionTestResult === 'success' ? 'text-success' : 'text-danger'}
-						onClick={() => core.testConnection()}
-					/>
+					<div class="flex justify-start lg:justify-end">
+						<Button
+							text="Test Connection"
+							kind="white"
+							size="sm"
+							icon={$IntegrationsUIStore.connectionTestResult === 'success' ? 'check-black' : $IntegrationsUIStore.connectionTestResult === 'failed' ? 'close' : ''}
+							iconClass={$IntegrationsUIStore.connectionTestResult === 'success' ? 'text-success' : 'text-danger'}
+							onClick={() => core.testConnection()}
+						/>
+					</div>
 				{/if}
 			</div>
 		</div>

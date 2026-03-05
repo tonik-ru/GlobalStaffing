@@ -16,6 +16,51 @@ import tailwindcss from '@tailwindcss/vite';
 
 dns.setDefaultResultOrder('verbatim');
 
+function cspConnectSrcFromDomains(domainsList: { domain?: string; api?: string; cf?: string }[]): string {
+	const connectSrcHosts = new Set<string>();
+	for (const entry of domainsList) {
+		if ((entry.cf ?? '').toLowerCase() === 'local') continue;
+		for (const urlStr of [entry.domain, entry.api]) {
+			if (!urlStr || !urlStr.startsWith('https://')) continue;
+			try {
+				const u = new URL(urlStr);
+				const host = u.hostname.toLowerCase();
+				if (host === 'localhost' || host.endsWith('.localhost')) continue;
+				connectSrcHosts.add(`https://${host}`);
+				const parts = host.split('.');
+				if (parts.length >= 2) {
+					const base = parts.slice(-2).join('.');
+					connectSrcHosts.add(`https://*.${base}`);
+				}
+			} catch {
+				// skip invalid URLs
+			}
+		}
+	}
+	return [...connectSrcHosts].sort().join(' ');
+}
+
+function generateHeadersPlugin(): Plugin {
+	return {
+		name: 'generate-headers-from-domains',
+		buildStart() {
+			const templatePath = path.join(process.cwd(), 'static', '_headers.template');
+			const outPath = path.join(process.cwd(), 'static', '_headers');
+			if (!fs.existsSync(templatePath)) return;
+			const template = fs.readFileSync(templatePath, 'utf8');
+			if (!template.includes('{{CSP_CONNECT_SRC}}')) {
+				throw new Error('static/_headers.template is missing {{CSP_CONNECT_SRC}} placeholder');
+			}
+			const cspDomains = cspConnectSrcFromDomains(domains);
+			const content = template.replaceAll('{{CSP_CONNECT_SRC}}', cspDomains);
+			if (content.includes('{{CSP_CONNECT_SRC}}')) {
+				throw new Error('Failed to replace {{CSP_CONNECT_SRC}} in static/_headers.template');
+			}
+			fs.writeFileSync(outPath, content, 'utf8');
+		}
+	};
+}
+
 async function calculateIconsHash(): Promise<string> {
 	const iconsDir = path.join(process.cwd(), 'src', 'assets', 'content', 'icons', 'icons');
 	const hash = crypto.createHash('md5');
@@ -410,6 +455,7 @@ export default defineConfig({
 		target: 'es2020'
 	},
 	plugins: [
+		generateHeadersPlugin(),
 		LucideAutoImportPlugin(),
 		deleteViteConfigBackups(),
 		excludeFilesInBuild(),

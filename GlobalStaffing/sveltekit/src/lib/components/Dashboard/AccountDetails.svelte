@@ -389,14 +389,14 @@
 									</tr>
 
 									{#if account.gasReplenishPossible}
-										{#if account.gasReplenishAppID !== 0}
-											<tr>
-												<td class="text-uppercase t-6 fs85 pt-3">Gas Balance:</td>
-												<td class="pt-3">
-													<GasBadge appID={account.appID} showAll />
-												</td>
-											</tr>
-										{/if}
+										<!-- {#if account.gasReplenishAppID !== 0} -->
+										<tr>
+											<td class="text-uppercase t-6 fs85 pt-3">Gas Balance:</td>
+											<td class="pt-3">
+												<GasBadge appID={account.appID} showAll />
+											</td>
+										</tr>
+										<!-- {/if} -->
 										<tr>
 											<td class="text-uppercase t-6 fs85">Replenish Source:</td>
 											<td>
@@ -405,7 +405,7 @@
 														{#if account.gasReplenishAppID !== 0}
 															{$accounts.find((i) => i.appID === account.gasReplenishAppID)?.displayNameShort ?? 'Unknown'}
 														{:else}
-															Automatic
+															Default
 														{/if}
 													</span>
 													<Button
@@ -608,7 +608,7 @@
 																{ text: 'Daily', value: eNftContractTypeResolution.Daily }
 															]}
 															bind:selectedValue={$MachinesData[nft.id].type}
-															on:select={() => coreAccounts.machineResolution(nft.id, $MachinesData[nft.id].type)}
+															on:select={() => coreAccounts.machineResolution(nft.id, $MachinesData[nft.id].type ?? eNftContractTypeResolution.Daily)}
 														/>
 
 														{#if $MachinesData[nft.id]._poolURLsContext?.length}
@@ -740,7 +740,7 @@
 													iconAlign="right"
 													icon={$NFTs[i].expand ? 'arrow-up' : 'arrow-down'}
 													text={$NFTs[i].expand ? 'Hide Machines' : 'Show Machines'}
-													onClick={() => coreAccounts.expandMachines(nft.id, $MachinesData[nft.id].type, i)}
+													onClick={() => coreAccounts.expandMachines(nft.id, $MachinesData[nft.id].type ?? eNftContractTypeResolution.Daily, i)}
 												/>
 											</div>
 										</div>
@@ -889,7 +889,7 @@
 				size="xl"
 				search
 				accounts={$GasReplenishWalletModifyInterface.availableWallets}
-				forceDefault={[{ displayNameShort: 'Automatic', appID: 0, GroupID: 0 }]}
+				forceDefault={[{ displayNameShort: 'Default', appID: 0, GroupID: 0 }]}
 				label="Gas Refill Wallet"
 				itemsConstructor="text:displayNameShort,value:appID,value2:GroupID"
 				bind:selectedValue={$GasReplenishWalletModifyInterface.gasReplenishAppID}
@@ -897,7 +897,7 @@
 				disabled={false}
 			/>
 			<span class="text-muted t-5 fs80">
-				* Automatic mode will try to replenish from your {$permissions.settingsData.customer.allowGasReplenish ? 'default gas or system wallets.' : 'default gas wallet.'}
+				* Default mode will try to replenish from your {$permissions.settingsData.customer.allowGasReplenish ? 'default gas or system wallets.' : 'default gas wallet.'}
 			</span>
 		</div>
 	</ModalHandler>

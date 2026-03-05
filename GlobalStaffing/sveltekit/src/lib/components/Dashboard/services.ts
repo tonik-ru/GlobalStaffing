@@ -1129,14 +1129,10 @@ export class Accounts {
 			modal.modalOpen = true;
 			if (!account.multiCoin) {
 				modal.modalTitle = 'Wallet Deletion';
-				modal.modalHTML = `Please confirm that you would like to delete wallet<br> <b><span class='text-muted'>Name:</span> ${
-					account.displayNameShort
-				}</b><br><b><span class='text-muted'>Balance:</span> ${FormatString.Currency(account.balanceFiat)}</b>`;
+				modal.modalText = `Please confirm that you would like to delete wallet\nName: ${account.displayNameShort}\nBalance: ${FormatString.Currency(account.balanceFiat)}`;
 			} else {
 				modal.modalTitle = 'Multi-coin Wallet Deletion';
-				modal.modalHTML = `Please confirm that you would like to delete a multi-coin wallet and all wallets that it contains.<br> <b><span class='text-muted'>Name:</span> ${
-					account.displayNameShort
-				}</b><br><b><span class='text-muted'>Balance:</span> ${FormatString.Currency(account.balanceFiat)}</b>`;
+				modal.modalText = `Please confirm that you would like to delete a multi-coin wallet and all wallets that it contains.\nName: ${account.displayNameShort}\nBalance: ${FormatString.Currency(account.balanceFiat)}`;
 			}
 			modal.modalOnSubmit = () => this.deleteApp(account, settings, true);
 			modal.modalCloseOnSubmit = true;

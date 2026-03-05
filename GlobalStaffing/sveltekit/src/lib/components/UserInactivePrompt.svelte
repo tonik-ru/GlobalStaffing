@@ -45,10 +45,10 @@
 	>
 		<div class="lh-sm z2 relative flex flex-col items-center justify-center gap-6">
 			<div class="flex flex-col items-center justify-center gap-1">
-				<span class="fs110 t-6 text-center">You have been inactive for 15+ minutes.</span>
+				<span class="fs110 t-6 text-center">You have been inactive for 10+ minutes.</span>
 				<span class="text-center">For security reasons we will log you out automatically if you don't respond to this prompt in the next 4 minutes.</span>
 			</div>
-			<div class="bg-blur-thin ss b-r w-full! relative mt-3 flex flex-col items-center justify-center overflow-hidden p-4">
+			<div class="bg-blur-thin ss b-r relative mt-3 flex w-full! flex-col items-center justify-center overflow-hidden p-4">
 				<Countdown className="relative z2" countdown={60} circle={false} timerClass="mb-0" on:done={() => handleLogOut(true)} />
 			</div>
 		</div>

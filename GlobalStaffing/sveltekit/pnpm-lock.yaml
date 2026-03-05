@@ -113,9 +113,6 @@ importers:
       recaptcha-v3:
         specifier: 1.10.0
         version: 1.10.0
-      sanitize-html:
-        specifier: 2.13.0
-        version: 2.13.0
       sirv-cli:
         specifier: 2.0.2
         version: 2.0.2
@@ -211,7 +208,7 @@ importers:
         specifier: 1.10.0
         version: 1.10.0
       lzma-web:
-        specifier: github:bghub1/lzma-web#build
+        specifier: github:bghub1/lzma-web#e684e3faa94cea5073d5db48a44708331dfd603c
         version: https://codeload.github.com/bghub1/lzma-web/tar.gz/e684e3faa94cea5073d5db48a44708331dfd603c
       paillier-bigint:
         specifier: 3.4.3
@@ -235,7 +232,7 @@ importers:
         specifier: 4.0.4
         version: 4.0.4(picomatch@4.0.3)(svelte@4.2.19)(typescript@5.4.5)
       svelte-tiny-virtual-list:
-        specifier: github:bghub1/svelte-tiny-virtual-list#master
+        specifier: github:bghub1/svelte-tiny-virtual-list#8e199730c5363b297a80d2e0961208a6fc1e6385
         version: https://codeload.github.com/bghub1/svelte-tiny-virtual-list/tar.gz/8e199730c5363b297a80d2e0961208a6fc1e6385
       svelte-virtual-scroll-list:
         specifier: 1.3.0

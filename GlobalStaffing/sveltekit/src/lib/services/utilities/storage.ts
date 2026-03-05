@@ -45,7 +45,8 @@ export default class Storage {
 		// Set it expire // default 1 day
 		date.setTime(date.getTime() + expireSECONDS * 1000);
 		if (this.platform === 'desktop') {
-			DOCUMENT.cookie = name + '=' + value + '; expires=' + date.toUTCString() + '; path=/';
+			const secure = WINDOW && WINDOW.location?.protocol === 'https:' ? '; Secure; SameSite=Strict' : '';
+			DOCUMENT.cookie = name + '=' + value + '; expires=' + date.toUTCString() + '; path=/' + secure;
 		} else {
 			localStorage.setItem('__cookie__' + name, JSON.stringify({ value, expire: date.getTime() }));
 		}

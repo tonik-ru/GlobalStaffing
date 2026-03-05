@@ -110,7 +110,7 @@ export class Credits {
 				modal.modalKind = 'success';
 				modal.modalOpen = true;
 				modal.modalTitle = 'Credit Issued';
-				modal.modalHTML = `Credit of <b>${_CreditsInterface.credit.amount} ${_CreditsInterface.credit.coinCodeDisplay}</b> was issued to <b>${customerName}</b>.`;
+				modal.modalText = `Credit of ${_CreditsInterface.credit.amount} ${_CreditsInterface.credit.coinCodeDisplay} was issued to ${customerName}.`;
 				modal.modalOnClose = () => {
 					multiUpdateStore.store = CreditsInterface;
 					multiUpdateStore.set = [{ object: 'ui.issueNewCredit', value: false }];

@@ -1,5 +1,5 @@
 import { writable, get } from 'svelte/store';
-import fetch, { fetchCache, lastActivityTimestamp, userInactivePromptStore } from '$lib/services/utilities/fetch';
+import fetch, { fetchCache, lastActivityTimestamp, userInactivePromptStore, clearCachedSid } from '$lib/services/utilities/fetch';
 import Storage from '$lib/services/utilities/storage';
 import { UpdateStore, themeID, storeUpdate, userAccounts, captchaKey, clearAccountInformation, customersList } from '$lib/services/utilities/stores';
 import { device, isProduction } from '$lib/services/utilities/general';
@@ -51,7 +51,6 @@ export const clearSession = async (auto: boolean | string = false) => {
 
 	await storeUpdate(userAccounts, undefined);
 	await storeUpdate(fetchCache, []);
-
 	storage.remove('sessionSettings');
 	storage.remove('getAccounts');
 	storage.remove('announcements');
@@ -93,11 +92,8 @@ type userLogoffConfig = {
 export const userLogoff = async (config: userLogoffConfig = { auto: false, refresh: true, force: false, allowPublic: true }, cause?: string) => {
 	let _accountInformation = get(accountInformation);
 	const _LoginInterface = get(LoginInterface);
-	const hasActiveLoginFlow =
-		_accountInformation.loginStatus !== eLoginStatus.None ||
-		_LoginInterface.state !== eLoginStates.None ||
-		_LoginInterface.objects?.loginObj?.status !== undefined;
-	if (!_accountInformation.isLoggedIn && !hasActiveLoginFlow) {
+	const hasActiveLoginFlow = _accountInformation.loginStatus !== eLoginStatus.None || _LoginInterface.state !== eLoginStates.None || _LoginInterface.objects?.loginObj?.status !== undefined;
+	if (!config.force && !_accountInformation.isLoggedIn && !hasActiveLoginFlow) {
 		return;
 	}
 	console.log('userLogoff 94', JSON.stringify(_accountInformation), JSON.stringify(config), cause);
@@ -131,7 +127,12 @@ export const userLogoff = async (config: userLogoffConfig = { auto: false, refre
 		}
 	}
 
-	await fetch.POSTJSON('usersLogoff', passObj);
+	try {
+		await fetch.POSTJSON('usersLogoff', passObj);
+	} catch (e) {
+		console.error('usersLogoff API call failed:', e);
+	}
+	clearCachedSid(); // Clear SID after logoff POST so backend can identify the session to terminate
 
 	const _allowSessionless = allowSessionless();
 	if (config.allowPublic && _allowSessionless) {
@@ -169,6 +170,7 @@ export const switchUser = async () => {
 	passObj['lld'] = storage.getCookie('lld');
 	passObj['switch'] = true;
 	const response = await fetch.POSTJSON('usersLogoff', passObj);
+	clearCachedSid(); // Clear SID after logoff POST
 	// await storeSessionSettings();
 	clearSession();
 	// fullPageLoader(false);
@@ -940,7 +942,7 @@ export class Login {
 					modal.modalProps = { message: true };
 					modal.modalOpen = true;
 					modal.modalTitle = 'Password Reset Code Sent';
-					modal.modalHTML = 'If you have entered a <b>valid email address</b>, check your inbox for a reset code link.';
+					modal.modalText = 'If you have entered a valid email address, check your inbox for a reset code link.';
 					modal.create();
 				}
 			}
@@ -1151,13 +1153,12 @@ export class Login {
 		this.passObj['a2'] = this.a2;
 		this.passObj['a3'] = this.a3;
 		await this.userLogin(this.passObj);
-		delete this.passObj['q1'], this.passObj['q2'], this.passObj['q3'], this.passObj['a1'], this.passObj['a2'], this.passObj['a3'];
+		(delete this.passObj['q1'], this.passObj['q2'], this.passObj['q3'], this.passObj['a1'], this.passObj['a2'], this.passObj['a3']);
 	};
 
 	requestPassResetCode = async () => {
 		this.passObj['emailAddress'] = this.resetPassEmail;
-		storage.remove('sid');
-		storage.deleteCookie('sid');
+		clearCachedSid();
 		const captcha = await runCaptcha();
 		this.passObj['captcha'] = captcha;
 		this.userLogin(this.passObj);

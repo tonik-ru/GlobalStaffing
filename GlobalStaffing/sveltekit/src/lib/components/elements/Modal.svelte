@@ -41,6 +41,7 @@
 	import Portal from 'svelte-portal';
 	import { preventBrowserHistorySwipeGestures, destroyBrowserHistorySwipeGestures } from '$lib/services/utilities/mobileUX';
 	import { reducedMotionStore } from '$lib/services/misc/reducedMotion';
+	import RichText from '$lib/components/elements/RichText.svelte';
 
 	export let id = '';
 	let randomN = Math.floor(Math.random() * 10000);
@@ -48,7 +49,7 @@
 
 	export let title: string = '',
 		text: string = '',
-		html: string = '', // BE CAREFUL HOW THIS IS USED, AVOID XSS
+		html: string = '',
 		kind: UI.ModalKind = 'crystal',
 		actionKind: any = 'primary',
 		look: any = 'default',
@@ -891,7 +892,7 @@
 												{/each}
 											{/if}
 											{#if html}
-												{@html html}
+												<RichText content={html} />
 											{/if}
 										</div>
 									{:else if kind === 'iframe'}

@@ -5,6 +5,7 @@
         <Link href="https://google.com" icon="close-white" iconAlign="right" text="Click here to visit" />
 -->
 <script lang="ts">
+	import RichText from '$lib/components/elements/RichText.svelte';
 	import { SvgIcon } from '$lib/services/elements';
 
 	export let icon: string = '';
@@ -65,6 +66,6 @@
 
 {#if modalOpen}
 	<svelte:component this={modalComponent} bind:open={modalOpen} title={modalTitle} text={modalText} data={modalData}>
-		{@html modalContent}
+		<RichText content={modalContent} />
 	</svelte:component>
 {/if}

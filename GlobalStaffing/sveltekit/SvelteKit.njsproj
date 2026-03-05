@@ -136,6 +136,7 @@
     <TypeScriptCompile Include="src\lib\services\utilities\notifications.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\permissions.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\regex.ts" />
+    <TypeScriptCompile Include="src\lib\services\utilities\richText.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\serialize.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\storage.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\stores.ts" />
@@ -466,6 +467,7 @@
     <Content Include=".prettierignore" />
     <Content Include=".prettierrc" />
     <Content Include=".svelte-kit\tsconfig.json" />
+    <Content Include="AGENTS.md" />
     <Content Include="domains.json" />
     <Content Include="iconsViewer\build\bundle.css" />
     <Content Include="iconsViewer\build\bundle.js" />

@@ -4,7 +4,6 @@
 	import Dropdown from '$lib/components/elements/Dropdown.svelte';
 	import Button from '$lib/components/elements/Button.svelte';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
-	import jsonViewer from '$lib/services/utilities/jsonViewer';
 
 	let APIType = 'POSTJSON';
 	let APIUrl = 'usersTransactionApprovalRules';
@@ -159,9 +158,9 @@
 				<span class="dt p5">
 					Pretty Print: <input type="checkbox" bind:checked={prettyPrint} />
 				</span>
-				<pre id="json" style="white-space:normal;">
+				<pre id="json" style="white-space: break-spaces;">
                 {#if prettyPrint}
-						{@html jsonViewer(data, true)}
+						{JSON.stringify(data, null, 2)}
 					{:else}
 						{JSON.stringify(data)}
 					{/if}
