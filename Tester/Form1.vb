@@ -8,10 +8,12 @@ Imports System.IO
 Imports System.Net
 Imports System.Net.Http
 Imports System.Numerics
+Imports System.Runtime.InteropServices.ComTypes
 Imports System.Security.Cryptography
 Imports System.Text
 Imports System.Threading
 Imports System.Threading.Tasks
+Imports System.Web.ApplicationServices
 Imports FxResources.System
 Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
@@ -23,6 +25,7 @@ Imports GlobalStaffingCrypto.BlockchainAccess.Kaspa
 Imports GlobalStaffingCrypto.Core
 Imports GlobalStaffingCrypto.ExchangeService
 Imports GlobalStaffingCrypto.Models
+Imports GlobalStaffingCrypto.Services
 Imports GlobalStaffingService
 Imports Kaspa
 Imports KaspaClient
@@ -33,12 +36,16 @@ Imports Nethereum.Hex.HexTypes
 Imports Newtonsoft.Json
 Imports Newtonsoft.Json.Linq
 Imports Org.BouncyCastle.Asn1
+Imports Soss.Client
 Imports VaultClient
+Imports VaultClient.Vault
+Imports ServiceFactory = GlobalStaffing.Biz.Services.ServiceFactory
 
 Public Class Form1
     Private mainThread As Thread
     Private service As GlobalStaffingService.Service1
     Private _allCoins As List(Of CryptoCoin)
+    Private Shared testing As Boolean = True
 
     Private Async Sub btnTest_Click(sender As Object, e As EventArgs) Handles btnTest.Click
         Try
@@ -96,14 +103,50 @@ Public Class Form1
 
         'Await ReloadKaspaTransactions().ConfigureAwait(False)
 
+        'Dim data = Await Common.SaveVaultStringAsync("This is the first string of the text saved into new client").ConfigureAwait(False)
+        'Dim retText = Await Common.GetVaultStringAsync(data.EncodedKey).ConfigureAwait(False)
+        ''IRt1aeQps0rCLGduYtsApa4nBreTLjxPBasTU5xSUrZSOxEFxzgRzxqkHfs2ffBTll1pfN8sKbsyHyF6FJPB2cBqFBVlObJAN9nE7e+afOSu5k8s5PwRSfkykEaabvfOtZlZNh5o/sMr56084xAJLQ==
+        'retText.ToString()
+
+        'Await MigrateFromBB().ConfigureAwait(False)
+        'Dim nf = GasMgr.NetworkFeeV2(usdcCoin, eTransferSpeed.Urgent)
+        'CustomerService.logData = New StringBuilder
+        'GlobalStaffing.Biz.Services.ServiceFactory.GetCustomerService().GetAll()
+        'Dim analyze = CustomerService.logData.ToString()
+        'GlobalStaffing.Biz.Services.ServiceFactory.GetCustomerService().ClearCache()
+        'CustomerService.logData = New StringBuilder
+        'Dim cl = CommonHandlerBase.CachedCustomers
+        'Dim analyze2 = CustomerService.logData.ToString()
+        'CustomerService.logData = Nothing
+        'analyze.ToString()
+        'analyze2.ToString()
+
+        'Try
+        '    Dim cfg1 = HandlerBase.GetReplenishmentConfig(eReplenishmentType.Regular, C:=Nothing)
+        '    Dim cfg2 = HandlerBase.GetReplenishmentConfig(eReplenishmentType.Intermediate, C:=Nothing)
+        '    Dim cs = Biz.Services.ServiceFactory.GetCustomerService()
+        '    'Dim cList = Await cs.GetAllAsync().ConfigureAwait(False)
+        '    'Dim C = cList.FirstOrDefault(Function(x) x.ID = 33)
+        '    'Dim cfg3 = HandlerBase.GetReplenishmentConfig(eReplenishmentType.Reserve, C, C.Apps.FirstOrDefault())
+        '    Dim ds = Await cs.GetAllDSAsync().ConfigureAwait(False)
+        '    Dim h = New PendingTransactionHandler()
+        '    h.Init(ds.Tables(0).Select("id=33").First)
+        '    Dim cfg3 = h.GetReplenishmentConfig(eReplenishmentType.Regular, h.CheckingWallet)
+        '    Await ReplenishmentHandler.ReplenishGasIfNeeded(h.Customer.themeURL, Nothing, 0, 0, 0, cfg3, h.IncomingAddress, h.FiatCode, 0, usdcCoin, h.IncomingAddress, False).ConfigureAwait(False)
+        'Catch ex As Exception
+        '    ex.ToString()
+        'End Try
+
+        'Await ReloadKaspaTransactions().ConfigureAwait(False)
+
         'Dim h = New IncomingHandler
         'Dim b = New IncomingHandler.BlockchainInfo() With {
-        '    .Network = "DOGE",
+        '    .Network = "ETH",
         '    .VariantID = 0
         '    }
         'Await h.GetAddressList().ConfigureAwait(False)
-        'Dim n = 5829656
-        'Await h.LookupNewTransactions(b, {dogeCoin}.ToList, n).ConfigureAwait(False)
+        'Dim n = 24427155
+        'Await h.LookupNewTransactions(b, {usdcCoin}.ToList, n).ConfigureAwait(False)
         '        Dim tList = "a4330951118b948c414b695cfce3288e25d9333904946671ad79664a5e2bf02b
         '6f9039cb95ef3a46855e2ea0ae734e012cf9773775a6a9c2a2276c39ec55ab6b
         '88112347b0ba7b0dd66511ea8232e44b96b1c065cc9bbff2263e7b065734b7fe
@@ -270,7 +313,7 @@ Public Class Form1
         ' 0x300A - d7a/J8/RUQdEyKbsewGNuqkQuW6R9IA3PvnjVejf+pgZkfH+ERT+U7StG3DOXamLRh3ru58cR4kGUmyIeMtFt/SNAtgTnqTPfv3GkWhyQbSQW11xufBp77bQj8ZOtFNG3dmXiQK5FvcU0FuLL2yZ6Fuzzts32r1pmfA/Dc5s3hecTLLm++zUIlrY/xCwrwve
         ' -------------------------
 
-        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler)).ConfigureAwait(False)
+        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler)).ConfigureAwait(False)
         'GasPriceHandler.GasPriceReady = True
         'GlobalStaffing.WalletPoolMgr.Load()
 
@@ -304,7 +347,7 @@ Public Class Form1
 
         'Await ReplenishmentTest().ConfigureAwait(False)
 
-        'Await ExecuteSteps(301955).ConfigureAwait(False)
+        Await ExecuteSteps(90009).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.LogArchivingHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.InvestHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonAgreementHandler))
@@ -331,7 +374,7 @@ Public Class Form1
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.TransactionDurationCheckHandler))
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 40)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingHandler)).ConfigureAwait(False)
-        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonIncomingTransactionHandler)).ConfigureAwait(False)
+        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonIncomingTransactionHandler)).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CustomerClosingHandler)).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.NftIncomeHandler)).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.NftFeeHandler))
@@ -359,6 +402,222 @@ Public Class Form1
         'Await MoveCustomersToReservePool().ConfigureAwait(False)
         'Await CreateOKXWallets().ConfigureAwait(False)
     End Sub
+
+    Private Async Function TransferVaultData() As Task
+        Dim pass = Encryptor.DecryptString128Bit("1U72eFBoud393zKj62ZhWQ==", Common.Key)
+        Dim vaultFrom = New DataManager("TransferData") With {
+                    .AccessKey = "Lp+G0JxxG6TpdBlT4bYxdbXe9Uwt4vyzDEHB3jGD5+u9YEVMnK7Jgn+11wcM6K3Lyw+gCpX6dhk3yQK6+e3kWQ==",
+                    .Username = "globalStaffing",
+                    .Password = "w8Bt4!2jh"}
+
+        Dim vaultTo = New DataManager("TransferData") With {
+                    .AccessKey = "kYfe0i/xVwLfGRN9LbQ6h83VASfjqI+eWu0rE4WsiAnDZd9GM2rmNiI24NKRTSIXixHAIFhtGcAIf5EWd8pDiA==",
+                    .Username = "miningcore",
+                    .Password = "w6U4YCb~A^"}
+        Dim DT = Await GlobalStaffing.DB.ExecuteTextDTAsync(HandlerBase.CN, "select * from users", {}).ConfigureAwait(False)
+        Dim users = DT.Select().Select(Function(x) New With {.id = x("id"), .twoFactorKeyID = x("twoFactorKeyID"), .SecretQuestionsID = x("secretQuestionsID")}).ToList()
+        For Each U In users
+            Dim needToSave = False
+            If Not String.IsNullOrEmpty(U.twoFactorKeyID.ToString()) Then
+                Dim newID = Await CopyVaultData(U.twoFactorKeyID.ToString, vaultFrom, vaultTo).ConfigureAwait(False)
+                U.twoFactorKeyID = newID
+                needToSave = True
+            End If
+            If Not String.IsNullOrEmpty(U.SecretQuestionsID.ToString()) Then
+                Dim newID = Await CopyVaultData(U.SecretQuestionsID.ToString, vaultFrom, vaultTo).ConfigureAwait(False)
+                U.SecretQuestionsID = newID
+                needToSave = True
+            End If
+            If needToSave Then
+                Await GlobalStaffing.DB.ExecuteTextDTAsync(HandlerBase.CN, "update users set twoFactorKeyID=@id1, secretQuestionsID=@id2 where id=@id", {
+                                                           New SqlParameter("@id", U.id),
+                                                           New SqlParameter("@id1", If(String.IsNullOrEmpty(U.twoFactorKeyID), DBNull.Value, U.twoFactorKeyID)),
+                                                           New SqlParameter("@id2", If(String.IsNullOrEmpty(U.SecretQuestionsID), DBNull.Value, U.SecretQuestionsID))}).ConfigureAwait(False)
+            End If
+        Next
+    End Function
+
+    Private Async Function CopyVaultData(keyID As String, vaultFrom As DataManager, vaultTo As DataManager) As Task(Of String)
+        Dim sKey = New StorageKey(keyID)
+        Dim data = Await vaultFrom.GetStringAsync(sKey).ConfigureAwait(False)
+        Dim res = Await vaultTo.AddStringAsync(data, Date.MinValue, eTimeLimitType.NoLimit)
+        Return res.EncodedKey
+    End Function
+
+    Private Async Function MigrateFromBB() As Task
+        Try
+            Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler)).ConfigureAwait(False)
+
+            Dim customersToMigrate = {346}
+            Dim cl = String.Join(",", customersToMigrate)
+            Dim pList As New List(Of SqlParameter) From
+            {
+                New SqlParameter("@ids", cl),
+                New SqlParameter("@getall", 0)
+            }
+            Dim dsCust As DataSet = Await GlobalStaffing.DB.ExecuteDSAsyncV2(HandlerBase.CN, "spGetCustomers", pList.ToArray()).ConfigureAwait(False)
+            dsCust.Relations.Add(New DataRelation("CustomerCoins", dsCust.Tables(0).Columns("id"), dsCust.Tables(1).Columns("customerID")))
+            dsCust.Relations.Add(New DataRelation("CustomerAccounts", dsCust.Tables(0).Columns("id"), dsCust.Tables(2).Columns("customerID")))
+            dsCust.Relations.Add(New DataRelation("LastBlocks", dsCust.Tables(0).Columns("id"), dsCust.Tables(4).Columns("customerID")))
+            Dim filter As String = ""
+            For Each cRow In dsCust.Tables(0).Select(filter)
+                Await MigrateCustomerFromBB(cRow).ConfigureAwait(False)
+            Next
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+    Private Async Function MigrateCustomerFromBB(cRow As DataRow) As Task
+        Try
+            Dim CustomerID = Common.ConvertInteger(cRow("id"))
+            Dim cacheApps As NamedCache = CacheFactory.GetCache(SessionBasket.CacheNameApps)
+            cacheApps.Remove("Apps" & CustomerID)
+            Dim cachePlaids As NamedCache = CacheFactory.GetCache(SessionBasket.CacheNamePlaids)
+            cachePlaids.Remove("Plaids" & CustomerID)
+
+            Dim dsPlaids = GlobalStaffing.SessionBasket.Plaids(CustomerID)
+            Dim Plaids = dsPlaids.Tables(1).Select.Select(Function(x) New PlaidAccount(x)).ToList()
+
+            Dim filter As String = "bbWallet is not null and isnull(coldstorageid,'')='' and isnull(bankName,'')<>''"
+            Dim Apps = SessionBasket.Apps(CustomerID).Select(filter).Select(Function(x) New CustomerApp(x, "")).ToList()
+
+            Dim Coins = cRow.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .Network = Row("network").ToString, .isCredit = GlobalStaffing.Common.ConvertBoolean(Row("isCredit")), .creditCustomerID = GlobalStaffing.Common.ConvertInteger(Row("creditCustomerID"))}).ToList()
+
+            Dim Wallets = cRow.GetChildRows("CustomerAccounts").Select(Function(Row) New CustomerAccount(Row, Apps, Plaids)).ToList()
+
+            Dim Theme = SessionBasket.CurrentTheme(cRow("themeURL"))
+
+            For Each A In Apps
+                Await UpdateCustomerApp(A, {New SqlParameter("@apiKey", "Migrating from BB")}).ConfigureAwait(False)
+                Dim B As WalletBasket = Nothing
+                Dim coin = Coins.FindCoin(A.bankName, A.Network)
+                If coin Is Nothing Then Throw New Exception($"Coin {A.bankName}({A.Network}) not found")
+                Dim bbCoin = Coins.FindCoin(A.bbCoinCode, "BB")
+                If bbCoin Is Nothing Then Throw New Exception($"Coin {A.bbCoinCode}(BB) not found")
+                Dim extData = New ExtData With {.ThemeId = Common.ConvertInteger(cRow("themeID"))}
+                If A.lockedType = eAppLockType.SubApp Then
+                    B = New WalletBasket() With {.CreateDate = Now}
+                    B.Wallet = Await GlobalStaffingCrypto.Crypto.CreateWallet(coin, Nothing, extData).ConfigureAwait(False)
+                    Dim key1 As VaultClient.IStorageKey = Await Common.SaveVaultStringAsync(B.Wallet.privateKey).ConfigureAwait(False)
+                    B.EncodedKey = key1.EncodedKey
+                End If
+                Dim newApp = A.Clone(B)
+                newApp.bbWallet = Nothing
+                newApp.bbSecretKeyID = Nothing
+                Dim replW = If(coin.isEthBlockchain, Theme.ethReplenishAddress, If(coin.isTronBlockchain, Theme.trxReplenishAddress, Nothing))
+                Dim replPK = If(coin.isEthBlockchain, Theme.ethReplenishKey, If(coin.isTronBlockchain, Theme.trxReplenishKey, Nothing))
+                Dim bal = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(newApp.bankID, coin, 0, extData).ConfigureAwait(False)
+                If bal > 0 Then
+                    Dim pool = Await ReservePoolMgr.LoadReservePoolByIdNoCacheAsync(Common.ConvertInteger(cRow("reserveID"))).ConfigureAwait(False)
+                    Dim w = pool.Wallets.FirstOrDefault(Function(x) x.network.ToLower = coin.Network.ToLower AndAlso x.coinCode.ToLower = coin.CoinCode.ToLower AndAlso x.Preferred)
+                    If w Is Nothing Then Throw New Exception($"Reserve wallet {coin.CoinCode}({coin.Network}) not found")
+                    Dim te = Await SendAsync(coin, newApp.bankID, newApp.SecretKey, w.address, bal, replW, replPK, extData).ConfigureAwait(False)
+                    Dim status = Await WaitTransaction(te, coin, extData).ConfigureAwait(False)
+                    If status <> eTransactionStatus.Complete Then
+                        Throw New Exception($"Send transaction failed on clearing {newApp.bankID}")
+                    End If
+                End If
+                bal = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(A.bbWallet, bbCoin, 0, extData).ConfigureAwait(False)
+                Dim decBal = CDec(bal / New BigInteger(Math.Pow(10, bbCoin.Decimals)))
+                If bal > 0 Then
+                    If coin.isEthBlockchain Then
+                        replW = Theme.ethReplenishAddressReserve
+                        replPK = Theme.ethReplenishKeyReserve
+                    End If
+                    Dim pool = Await ReservePoolMgr.LoadReservePoolByIdNoCacheAsync(Common.ConvertInteger(cRow("reserveID"))).ConfigureAwait(False)
+                    Dim w = pool.Wallets.FirstOrDefault(Function(x) x.network.ToLower = coin.Network.ToLower AndAlso x.coinCode.ToLower = coin.CoinCode.ToLower AndAlso x.Balance >= decBal)
+                    If w Is Nothing Then Throw New Exception($"Reserve wallet {coin.CoinCode}({coin.Network}) with balance enough not found")
+                    Dim te = Await SendAsync(coin, w.address, w.PrivateKey, newApp.bankID, bal, replW, replPK, extData).ConfigureAwait(False)
+                    Dim status = Await WaitTransaction(te, coin, extData).ConfigureAwait(False)
+                    If status <> eTransactionStatus.Complete Then
+                        Throw New Exception($"Send transaction failed on filling {newApp.bankID}")
+                    End If
+                End If
+
+                Await SaveCustomerApp(newApp).ConfigureAwait(False)
+                Await MarkDeletedCustomerApp(A).ConfigureAwait(False)
+            Next
+
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+    End Function
+
+    Private Shared Async Function SendAsync(coin As CryptoCoin, fromAddress As String, privateKey As String, toAddress As String, amount As BigInteger, Optional replenishWallet As String = Nothing, Optional replenishPK As String = Nothing, Optional extData As ExtData = Nothing) As Task(Of TransferEvent)
+        If testing Then
+            Dim txid As String
+            Select Case coin.Network.ToLower
+                Case "eth"
+                    txid = "0x3fe4f31e761f9f40acc4dfa2b2efb013680d047b087c950e1c139b6c39f759f6"
+                Case "btc"
+                    txid = "dc4f6103f924b91e79a4c23ddaa5fedcbdafcfd98806c3e72953fb7b31a91fae"
+                Case Else
+                    txid = Nothing
+            End Select
+            Return New TransferEvent(coin, TxID:=txid)
+        End If
+        If Not coin.IsNative() AndAlso Not String.IsNullOrEmpty(replenishWallet) AndAlso Not String.IsNullOrEmpty(replenishPK) Then
+            Dim gasCoin = (Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)).First(Function(x) x.IsNative AndAlso x.Network.ToLower = coin.Network.ToLower)
+            Dim bal = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(fromAddress, gasCoin).ConfigureAwait(False)
+            Dim p = GasMgr.NetworkFeeV2(coin, eTransferSpeed.Fast)
+            Dim fiatBal = Await CoinRates.ConvertAmountAsync(gasCoin.CoinCode, "USD", CDec(bal / New BigInteger(Math.Pow(10, gasCoin.Decimals)))).ConfigureAwait(False)
+            If fiatBal < 2 * p Then
+                Dim replAmount = Await CoinRates.ConvertAmountAsync("USD", gasCoin.CoinCode, p).ConfigureAwait(False)
+                Dim teGas = Await SendAsync(gasCoin, replenishWallet, replenishPK, fromAddress, replAmount, extData:=extData).ConfigureAwait(False)
+                Dim status As eTransactionStatus = Await WaitTransaction(teGas, gasCoin, extData).ConfigureAwait(False)
+
+                If status <> eTransactionStatus.Complete Then
+                    Throw New Exception("Gas replenishment failed")
+                End If
+
+            End If
+        End If
+
+        Dim te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(fromAddress, privateKey, Nothing, toAddress, coin, amount, "fast", Nothing, extData:=extData, allowDecreaseAmount:=True).ConfigureAwait(False)
+        If te.SignStatus <> eSignTransactionStatus.FullSigned Then
+            te = Await GlobalStaffingCrypto.Crypto.SignTransaction(coin, privateKey, te, extData).ConfigureAwait(False)
+        End If
+        te = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, privateKey, te, extData).ConfigureAwait(False)
+        Return te
+    End Function
+
+    Private Shared Async Function WaitTransaction(teGas As TransferEvent, gasCoin As CryptoCoin, extData As ExtData) As Task(Of eTransactionStatus)
+        Dim status = eTransactionStatus.Pending
+        While Not String.IsNullOrEmpty(teGas.TxID) AndAlso status <> eTransactionStatus.Complete AndAlso status <> eTransactionStatus.Cancelled
+            Dim bd = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(teGas.TxID, gasCoin, extData).ConfigureAwait(False)
+            If bd.blockNum = 0 Then
+                Await Task.Delay(250).ConfigureAwait(False)
+                status = bd.ConfirmStatus
+            Else
+                status = bd.ConfirmStatus
+                If status <> eTransactionStatus.Cancelled Then status = eTransactionStatus.Complete
+            End If
+        End While
+
+        Return status
+    End Function
+
+    Private Async Function MarkDeletedCustomerApp(A As CustomerApp) As Task
+        Dim pl As New List(Of SqlParameter) From
+        {
+            New SqlParameter("@id", A.ID),
+            New SqlParameter("@apiKey", If(Not String.IsNullOrEmpty(A.apiKey), A.apiKey, DBNull.Value))
+        }
+        'Dim DT = Await GlobalStaffing.DB.ExecuteTextDTAsync(HandlerBase.CN, "update customerApp set deleteDate=getdate(), apiKey=@apiKey where id=@id and deleteDate is null", pl.ToArray()).ConfigureAwait(False)
+    End Function
+
+    Private Async Function UpdateCustomerApp(A As CustomerApp, pList() As SqlParameter) As Task
+        Dim pl As New List(Of SqlParameter) From
+        {
+            New SqlParameter("@id", A.ID),
+            New SqlParameter("@customerID", A.customerID),
+            New SqlParameter("@groupID", A.groupID)
+        }
+        pl.AddRange(pList)
+        'Dim DT = Await GlobalStaffing.DB.ExecuteDTAsyncV2(HandlerBase.CN, "spSaveCustomerApp", pl.ToArray).ConfigureAwait(False)
+    End Function
 
     Private Shared Async Function LoadLostTransaction(coin As CryptoCoin, txID As String) As Task
         Dim h = New IncomingHandler()
@@ -476,7 +735,6 @@ Public Class Form1
 
     'Private Async Function ReplenishmentTest() As Task
     '    Try
-
     '        Dim C = CommonHandlerBase.CachedCustomers.FirstOrDefault(Function(x) x.ID = 59)
     '        If C Is Nothing Then Return
     '        Dim config As New ReplenishmentConfig With {.ReplenishmentType = eReplenishmentType.Regular}
@@ -617,7 +875,7 @@ Public Class Form1
         Dim dstPool = poolList.FirstOrDefault(Function(x) x.ID = poolIDToMove)
 
         Dim coins = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
-        Dim cs = ServiceFactory.GetCustomerService()
+        Dim cs = Biz.Services.ServiceFactory.GetCustomerService()
 
         Dim tasks As New List(Of KeyValuePair(Of ReserveWallet, Decimal))
         Dim walletsToMove As New List(Of ReserveWallet)
@@ -736,7 +994,7 @@ Public Class Form1
     Private Async Function MoveCustomersFromBBToPureBlockchain() As Task
         'Dim customersToMove = {5, 6, 7, 41, 49, 67, 73, 74, 139, 189, 212, 361}.ToList()
         Dim customersToMove = {7, 41, 49, 67, 73, 74, 139, 189, 212, 361}.ToList()
-        Dim cs = ServiceFactory.GetCustomerService()
+        Dim cs = Biz.Services.ServiceFactory.GetCustomerService()
         For Each id In customersToMove
 
             Dim C = Await cs.GetById(id).ConfigureAwait(False)
@@ -796,7 +1054,7 @@ Public Class Form1
             pl1.Add("fromWalletBB", A.bbWallet)
         End If
 
-        Await ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pl1.ToArray).ConfigureAwait(False)
+        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pl1.ToArray).ConfigureAwait(False)
     End Function
 
     Private Async Function SaveCustomerApp(A As CustomerApp) As Task
@@ -824,8 +1082,8 @@ Public Class Form1
         pl.Add(New SqlParameter("@providerId", A.Provider))
         pl.Add(New SqlParameter("@providerData", A.ProviderData))
         Dim CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pl.ToArray).ConfigureAwait(False)
-        A.ID = CInt(DT.Rows(0)("ID"))
+        'Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pl.ToArray).ConfigureAwait(False)
+        'A.ID = CInt(DT.Rows(0)("ID"))
 
     End Function
 
@@ -2114,6 +2372,8 @@ ZKl7zDN0oelO0V2HkK5TtNgJmAiVlG0neoJVYfXXjMn9//ndezksMRFL8vGQJJg1K1pxIJQtOZXOw/Te
                                                                                  Return False
 
                                                                              End Function
+        If HandlerBase.CN Is Nothing Then HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
         Using frm As New frmLost
             Dim coins = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
             frm.cboCoin.Items.AddRange(coins.OrderBy(Function(x) x.Network).ThenBy(Function(x) x.CoinCode).Select(Function(y) $"{y.CoinCode} ({y.Network})").ToArray)

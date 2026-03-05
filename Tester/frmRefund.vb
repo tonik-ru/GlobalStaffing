@@ -15,7 +15,7 @@
     End Sub
 
     Private Sub frmRefund_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        cboCoin.SelectedIndex = 0
+        'cboCoin.SelectedIndex = 0
     End Sub
 
     Private Sub btnAction_Click(sender As Object, e As EventArgs) Handles btnAction.Click
