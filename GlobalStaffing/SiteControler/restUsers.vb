@@ -2122,6 +2122,10 @@ Public Class restUsers
         Dim activeCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim output As New List(Of TransactionApproval)
 
+        If user Is Nothing Then
+            Return Request.CreateResponse(Net.HttpStatusCode.Forbidden)
+        End If
+
         Dim allowTransfer As Boolean = False
         Dim superUser As Boolean = user.SuperUser OrElse (activeCustomer IsNot Nothing AndAlso activeCustomer.MasterUserID = user.ID)
 

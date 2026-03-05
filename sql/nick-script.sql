@@ -18705,13 +18705,14 @@ as
 	where confirmStatus = -1 and dateadd(day,7,createDate) < getdate() 
 GO
 
-create or alter proc spGetAllUserWallets
+create or ALTER proc [dbo].[spGetAllUserWallets]
 @nonZeroBalance bit = 1,
 @onlyBB bit = 0,
 @onlyMpc bit = 0,
 @onlyReadOnly bit = 0
 as
 select 'account' = c.name, app.bankName, app.bankID 
+	,'name' = a.name 
 	,'coinBalance' = case when secretKeyID is null then ab.amountCoin else b.balance end
 	,'fiatBalance' = case when secretKeyID is null then ab.amountCoin else b.balance end * isnull(r.rate,1)
 	,c.tag
