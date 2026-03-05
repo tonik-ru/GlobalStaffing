@@ -117,7 +117,7 @@ Public Class restCommon
         If req.appID > 0 Then
             output = SessionBasket.ExchangeBankAccounts(req.appID)
         Else
-            output = SessionBasket.ExchangeBankAccounts(req.exchangeID, req.appID, req.secretKey, req.proxy)
+            output = SessionBasket.ExchangeBankAccounts(req.exchangeID, req.apiKey, req.secretKey, req.proxy)
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
