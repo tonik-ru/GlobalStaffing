@@ -142,7 +142,7 @@
 			{/if}
 			<ToggleSwitch label="Set as default exchange" bind:checked={$IntegrationsStore.setAsDefault} />
 			<div
-				class="relative mt-3 flex flex-col gap-4 overflow-hidden rounded-[18px] border border-[rgba(15,23,42,0.08)] bg-[radial-gradient(circle_at_top_right,rgba(148,163,184,0.16),transparent_34%),linear-gradient(180deg,#ffffff_0%,#f8fafc_100%)] p-4 shadow-[0_12px_30px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.85)] before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-[linear-gradient(90deg,#0f172a_0%,#475569_48%,#cbd5e1_100%)] before:content-[''] lg:flex-row lg:items-start lg:justify-between"
+				class="ss b-r relative mt-3 flex flex-col gap-4 overflow-hidden border border-[rgba(15,23,42,0.08)] bg-[radial-gradient(circle_at_top_right,rgba(148,163,184,0.16),transparent_34%),linear-gradient(180deg,#ffffff_0%,#f8fafc_100%)] p-4"
 			>
 				<div class="flex flex-1 flex-col gap-4">
 					<div class="flex items-start gap-3">
@@ -154,9 +154,7 @@
 						<div class="flex flex-col gap-1">
 							<div class="flex flex-wrap items-center gap-2">
 								<span class="fs95 t-6 lh-1">Security Setup</span>
-								<span
-									class="inline-flex items-center rounded-full bg-[rgba(15,23,42,0.06)] px-[10px] py-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#0f172a]"
-								>
+								<span class="inline-flex items-center rounded-full bg-[rgba(15,23,42,0.06)] px-[10px] py-1 text-[11px] font-semibold tracking-[0.04em] text-[#0f172a] uppercase">
 									Required before use
 								</span>
 							</div>
@@ -165,47 +163,48 @@
 					</div>
 
 					<div class={requiresDestinationWalletWhitelist ? 'grid gap-3 md:grid-cols-2' : 'grid gap-3'}>
-						<div
-							class="flex flex-col gap-[6px] rounded-[14px] border border-[rgba(148,163,184,0.22)] bg-[rgba(255,255,255,0.86)] p-[14px] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]"
-						>
-							<span class="text-[12px] font-bold uppercase tracking-[0.06em] leading-none text-[#0f172a]">API IP whitelist</span>
+						<div class="flex flex-col gap-[6px] rounded-[14px] border border-[rgba(148,163,184,0.22)] bg-[rgba(255,255,255,0.86)] p-[14px] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
+							<div class="mb-1 flex items-center gap-2">
+								<span class="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-[#0f172a] text-[11px] leading-none font-bold text-white">1</span>
+								<span class="text-[12px] leading-none font-bold tracking-[0.06em] text-[#0f172a] uppercase">API IP whitelist</span>
+							</div>
 							<span class="fs80 text-muted lh-sm">Add these IPs to your exchange API whitelist.</span>
 							<div class="flex flex-wrap gap-2 pt-2">
 								{#each whitelistIPs as ip}
 									<span
-										class="inline-flex items-center rounded-[10px] border border-[rgba(148,163,184,0.28)] bg-[#f8fafc] px-[10px] py-[7px] font-mono text-[12px] font-semibold leading-[1.2] text-[#0f172a]"
+										class="inline-flex items-center rounded-[10px] border border-[rgba(148,163,184,0.28)] bg-[#f8fafc] px-[10px] py-[7px] font-mono text-[12px] leading-[1.2] font-semibold text-[#0f172a]"
 									>
 										{ip}
 									</span>
 								{/each}
 							</div>
+							{#if !$IntegrationsUIStore.isNew}
+								<div class="pt-2">
+									<Button
+										text="Test Connection"
+										kind="default"
+										size="xs"
+										icon={$IntegrationsUIStore.connectionTestResult === 'success' ? 'check-black' : $IntegrationsUIStore.connectionTestResult === 'failed' ? 'close' : 'lucide/plug'}
+										iconClass={$IntegrationsUIStore.connectionTestResult === 'success' ? 'text-success' : 'text-danger'}
+										onClick={() => core.testConnection()}
+									/>
+								</div>
+							{/if}
 						</div>
 
 						{#if requiresDestinationWalletWhitelist}
-							<div
-								class="flex flex-col gap-[6px] rounded-[14px] border border-[rgba(148,163,184,0.22)] bg-[rgba(255,255,255,0.86)] p-[14px] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]"
-							>
-								<span class="text-[12px] font-bold uppercase tracking-[0.06em] leading-none text-[#0f172a]">Destination wallet whitelist</span>
-								<span class="fs80 text-muted lh-sm">
-									Whitelist your destination wallets in {isOKX ? 'OKX' : 'Kraken'} before they can be used for withdrawals.
+							<div class="flex flex-col gap-[6px] rounded-[14px] border border-[rgba(148,163,184,0.22)] bg-[rgba(255,255,255,0.86)] p-[14px] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
+								<div class="mb-1 flex items-center gap-2">
+									<span class="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-[#0f172a] text-[11px] leading-none font-bold text-white">2</span>
+									<span class="text-[12px] leading-none font-bold tracking-[0.06em] text-[#0f172a] uppercase">Destination wallet whitelist</span>
+								</div>
+								<span class="fs90 text-muted lh-md">
+									Whitelist your <span class="t-6">destination wallets in {isOKX ? 'OKX' : 'Kraken'}</span> before they can be used for withdrawals.
 								</span>
 							</div>
 						{/if}
 					</div>
 				</div>
-
-				{#if !$IntegrationsUIStore.isNew}
-					<div class="flex justify-start lg:justify-end">
-						<Button
-							text="Test Connection"
-							kind="white"
-							size="sm"
-							icon={$IntegrationsUIStore.connectionTestResult === 'success' ? 'check-black' : $IntegrationsUIStore.connectionTestResult === 'failed' ? 'close' : ''}
-							iconClass={$IntegrationsUIStore.connectionTestResult === 'success' ? 'text-success' : 'text-danger'}
-							onClick={() => core.testConnection()}
-						/>
-					</div>
-				{/if}
 			</div>
 		</div>
 	</Modal>

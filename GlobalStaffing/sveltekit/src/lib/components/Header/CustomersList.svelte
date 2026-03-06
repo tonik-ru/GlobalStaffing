@@ -4,7 +4,7 @@
 	import { switchCustomer, userInformation } from './services';
 	import { userLogoff } from '../Login/services';
 	import { Link, Button, Search, Action, SvgIcon } from '$lib/services/elements';
-	import { onMount, createEventDispatcher } from 'svelte';
+	import { onMount, onDestroy, createEventDispatcher } from 'svelte';
 	import { scale } from 'svelte/transition';
 	import { quintOut } from 'svelte/easing';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
@@ -26,7 +26,57 @@
 		userClipboard = '',
 		ref: any,
 		clipboard = false,
-		scrollBar: any;
+		scrollBar: any,
+		highlightedIndex = -1;
+
+	const getVisibleItems = (): HTMLElement[] => {
+		if (!ref) return [];
+		return (Array.from(ref.querySelectorAll('li')) as HTMLElement[]).filter((li) => !li.classList.contains('dn-i'));
+	};
+
+	const handleKeydown = (event: KeyboardEvent) => {
+		const items = getVisibleItems();
+		if (!items.length) return;
+
+		if (event.key === 'ArrowDown') {
+			event.preventDefault();
+			highlightedIndex = highlightedIndex < items.length - 1 ? highlightedIndex + 1 : 0;
+			updateHighlight(items);
+		} else if (event.key === 'ArrowUp') {
+			event.preventDefault();
+			highlightedIndex = highlightedIndex > 0 ? highlightedIndex - 1 : items.length - 1;
+			updateHighlight(items);
+		} else if (event.key === 'Enter' && highlightedIndex >= 0) {
+			event.preventDefault();
+			const actionDiv = items[highlightedIndex]?.querySelector('.company_btn') as HTMLElement;
+			if (actionDiv) actionDiv.click();
+		}
+	};
+
+	const updateHighlight = (items: HTMLElement[]) => {
+		items.forEach((li, i) => {
+			const btn = li.querySelector('.company_btn') as HTMLElement;
+			if (btn) btn.classList.toggle('kb-highlight', i === highlightedIndex);
+		});
+		// scroll highlighted item into view
+		if (scrollBar && items[highlightedIndex]) {
+			const el = items[highlightedIndex];
+			const containerRect = ref.getBoundingClientRect();
+			const elRect = el.getBoundingClientRect();
+			if (elRect.bottom > containerRect.bottom) {
+				scrollBar.scrollIntoView(el, { offsetBottom: 10 });
+			} else if (elRect.top < containerRect.top + 120) {
+				scrollBar.scrollIntoView(el, { offsetTop: 130 });
+			}
+		}
+	};
+
+	const resetHighlight = () => {
+		highlightedIndex = -1;
+		if (ref) {
+			ref.querySelectorAll('.kb-highlight').forEach((el: HTMLElement) => el.classList.remove('kb-highlight'));
+		}
+	};
 
 	$: if (customers !== undefined && ref) {
 		renderCustomers = true;
@@ -47,6 +97,7 @@
 				if (scrollBar) scrollBar.destroy();
 				document.removeEventListener('mousedown', handleMouseDown, true);
 				document.removeEventListener('mouseup', handleMouseUp, true);
+				document.removeEventListener('keydown', handleKeydown, true);
 			}
 		};
 	};
@@ -105,8 +156,13 @@
 	onMount(async () => {
 		document.addEventListener('mousedown', handleMouseDown, true);
 		document.addEventListener('mouseup', handleMouseUp, true);
+		document.addEventListener('keydown', handleKeydown, true);
 
 		userClipboard = await userInformation();
+	});
+
+	onDestroy(() => {
+		document.removeEventListener('keydown', handleKeydown, true);
 	});
 </script>
 
@@ -188,7 +244,7 @@
 
 		{#if customers}
 			<div>
-				<Search autoFocus element="bbCSw_list" child="li" className="w-full! mt-2" componentClass="bg-blur" on:complete={resetScrollBar} />
+				<Search autoFocus element="bbCSw_list" child="li" className="w-full! mt-2" componentClass="bg-blur" on:complete={() => { resetScrollBar(); resetHighlight(); }} />
 			</div>
 		{/if}
 	</div>
@@ -296,7 +352,8 @@
 		align-items: center;
 		justify-content: center;
 	}
-	:global(.company_btn:hover) {
+	:global(.company_btn:hover),
+	:global(.company_btn.kb-highlight) {
 		background: var(--bg-default);
 	}
 </style>
