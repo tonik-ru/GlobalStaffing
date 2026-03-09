@@ -12507,7 +12507,7 @@ BEGIN
 		--	SET @FILTER  += ' AND resolveBurnByMint = ' + CAST(@resolveBurnByMint AS nvarchar(20))
 		IF (@status IS NOT NULL)
 			SET @FILTER  += ' AND confirmStatus = ' + CAST(@status AS nvarchar(20))
-		IF (@txID IS NOT NULL)
+		IF (@requestID IS NOT NULL)
 			SET @FILTER  += ' AND requestID = ''' + @requestID + ''''
 
 		SET @SQL =
