@@ -1688,8 +1688,13 @@ Public Class restTransactions
             toBB = Acc.IsBB
         ElseIf req.profileID > 0 Then
             Profile = SessionBasket.Profiles.Select("id = " & req.profileID, "").Select(Function(x) New ProfileView1(x))(0)
-            preferredExchangeProviderType = Profile.preferredExchangeProviderType
-            preferredExchangeProviderAppID = Profile.preferredExchangeProviderAppID
+            If Profile.type = eDestinationProfileType.Withdraw Then
+                preferredExchangeProviderType = eExchangeProviderType.UserExchange
+                preferredExchangeProviderAppID = Profile.withdrawAppID
+            Else
+                preferredExchangeProviderType = Profile.preferredExchangeProviderType
+                preferredExchangeProviderAppID = Profile.preferredExchangeProviderAppID
+            End If
 
             toCoinCode = req.toCoinCode
             toNetwork = req.toNetwork
@@ -1733,7 +1738,7 @@ Public Class restTransactions
             End Select
 
             Dim systemSelected As Boolean = preferredExchangeProviderType = eExchangeProviderType.SystemExchange OrElse ActiveCustomer.allowSystemExchange
-            Dim userSelected As Boolean = output.exchangeProviders.Count > 0 AndAlso (preferredExchangeProviderType = eExchangeProviderType.UserExchange OrElse systemSelected = False)
+            Dim userSelected As Boolean = (output.exchangeProviders.Count > 0 OrElse preferredExchangeProviderAppID > 0) AndAlso (preferredExchangeProviderType = eExchangeProviderType.UserExchange OrElse systemSelected = False)
             Dim defiSelected As Boolean = preferredExchangeProviderType = eExchangeProviderType.None OrElse preferredExchangeProviderType = eExchangeProviderType.Defi  'OrElse (systemSelected = False AndAlso userSelected = False)
             Dim defiAvailable As Boolean = True
 
